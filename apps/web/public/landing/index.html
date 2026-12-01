@@ -11,11 +11,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-en="Queflow — tasks for teams and AI agents">Queflow — задачи команды и&nbsp;ИИ-агентов</title>
-<meta name="description" content="Ведите задачи команды, поручайте работу ИИ и&nbsp;решайте, что&nbsp;делать с&nbsp;результатом." data-en-content="Organize team tasks, delegate work to AI agents, and decide what to do with the result.">
+<meta name="description" content="Поручайте задачи агентам, проверяйте результаты и&nbsp;решайте, что&nbsp;принять, а&nbsp;что&nbsp;вернуть на&nbsp;доработку." data-en-content="Delegate tasks to agents, check their work, and decide what to accept or send back for revision.">
 <meta name="generator" content="8B Templates">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Queflow — задачи команды и&nbsp;ИИ-агентов" data-en-content="Queflow — tasks for teams and AI agents">
-<meta property="og:description" content="Ведите задачи команды, поручайте работу ИИ и&nbsp;решайте, что&nbsp;делать с&nbsp;результатом." data-en-content="Organize team tasks, delegate work to AI agents, and decide what to do with the result.">
+<meta property="og:description" content="Поручайте задачи агентам, проверяйте результаты и&nbsp;решайте, что&nbsp;принять, а&nbsp;что&nbsp;вернуть на&nbsp;доработку." data-en-content="Delegate tasks to agents, check their work, and decide what to accept or send back for revision.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../queflow-mark.png" type="image/png">
 <link rel="stylesheet" href="palette.css">
@@ -415,7 +415,12 @@
   .qf-lang button[aria-pressed="true"] { background: var(--color-1); color: var(--color-3); }
   .qf-lang button:focus-visible { outline-color: var(--color-7); outline-offset: -2px; }
   body.menu-is-open { overflow: hidden; }
-  #curve .cv-title { font-size: clamp(38px, 6.2vw, 93px); }
+  #curve .cv-title {
+    font-size: clamp(31px, 5.25vw, 76px);
+    font-stretch: min(calc(var(--m-wd) * 1%), 120%);
+    line-height: .98;
+    text-wrap: balance;
+  }
   #curve .cv-grid { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: clamp(24px, 4vw, 72px); align-items: start; }
   #curve .cv-copy { gap: clamp(18px, 2vw, 28px); }
   #curve .cv-copy > p { max-width: 39ch; }
@@ -426,11 +431,18 @@
   #curve .cv-product picture { display: block; min-width: 0; aspect-ratio: 8 / 5; border-radius: calc(var(--radius-1) - 6px); overflow: clip; background-color: var(--color-3); box-shadow: 0 16px 30px #23232338; }
   [data-screenshot] { width: 100%; height: 100%; object-fit: contain; }
   #coaches .qf-role-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 5vw, 76px); }
-  #coaches .qf-role { display: grid; align-content: start; justify-items: start; gap: 12px; }
+  #coaches .qf-role { display: grid; align-content: start; justify-items: center; gap: 12px; text-align: center; }
   #coaches .qf-role-mark { display: grid; place-items: center; width: clamp(86px, 11vw, 174px); aspect-ratio: 1; background: var(--color-4); color: var(--color-1); border-radius: 50%; font: 600 clamp(38px, 5vw, 78px) / 1 var(--font-1); }
   #coaches .qf-role:nth-child(2) .qf-role-mark { background: var(--color-2); }
   #coaches .qf-role:nth-child(3) .qf-role-mark { background: var(--color-5); }
-  #coaches .qf-role p { color: var(--color-8); max-width: 34ch; }
+  #coaches .qf-role h3 { text-wrap: balance; }
+  #coaches .qf-role p { color: var(--color-8); max-width: 30ch; text-wrap: pretty; }
+  @media (min-width: 768px) {
+    @supports (grid-template-rows: subgrid) {
+      #coaches .qf-role-list { row-gap: 12px; }
+      #coaches .qf-role { grid-row: span 4; grid-template-rows: subgrid; }
+    }
+  }
   #disciplines .ds-rows { margin-top: 0; }
   #disciplines .ds-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) clamp(112px, 15vw, 216px); }
   #disciplines .ds-name { font-size: clamp(26px, 4.7vw, 64px); }
@@ -459,7 +471,7 @@
 
   @media (max-width: 900px) {
     #curve .cv-grid { grid-template-columns: 1fr; }
-    #curve .cv-title { font-size: clamp(31px, 6.2vw, 56px); }
+    #coaches .qf-role .m-badge { font-stretch: 100%; padding-inline: 12px; }
   }
 
   @media (max-width: 767.98px) {
@@ -467,9 +479,9 @@
     #curve .cv-cues li { grid-template-columns: 122px minmax(0, 1fr); }
     #curve .cv-cues .m-badge { font-size: 13px; }
     #coaches .qf-role-list { grid-template-columns: 1fr; gap: 28px; }
-    #coaches .qf-role { grid-template-columns: 64px minmax(0, 1fr); }
+    #coaches .qf-role { grid-template-columns: 64px minmax(0, 1fr); justify-items: start; text-align: left; }
     #coaches .qf-role-mark { grid-row: span 3; width: 64px; font-size: 28px; }
-    #coaches .qf-role .m-badge { min-height: 34px; padding-inline: 14px; }
+    #coaches .qf-role .m-badge { min-height: 34px; }
     #disciplines .ds-row { grid-template-columns: minmax(0, 1fr) 64px; }
     #disciplines .ds-photo { width: 64px; height: 64px; }
     #app .ap-grid { grid-template-columns: 1fr; }
@@ -485,6 +497,7 @@
     .qf-lang button { width: 30px; }
     #curve .cv-title { font-size: clamp(26px, 8vw, 32px); }
     #curve .cv-cues li { grid-template-columns: minmax(0, 1fr); }
+    #coaches .qf-role .m-badge { font-size: 12px; }
     .m-btn__label { font-stretch: 100%; letter-spacing: 0; }
     .m-notch { padding-right: 4px; }
   }
@@ -513,7 +526,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 <header id="nav" class="nav" data-8b-section="navigation">
   <a class="nav-logo m-notch" href="#main" aria-label="Queflow, к&nbsp;началу страницы" data-en-label="Queflow, back to top"><img class="nav-mark" src="../queflow-mark.png" width="27" height="27" alt=""><span class="nav-word">Queflow</span></a>
   <nav class="nav-links" aria-label="Основная навигация" data-en-label="Main navigation">
-    <a class="m-text-4" href="#coaches" data-en="How it works">Как работает</a>
+    <a class="m-text-4" href="#coaches" data-en="Workflow example">Пример работы</a>
     <a class="m-text-4" href="#disciplines" data-en="Features">Возможности</a>
     <a class="m-text-4" href="#connect-ai" data-en="Connect AI">Подключение ИИ</a>
     <a class="m-text-4" href="#faq">FAQ</a>
@@ -529,7 +542,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   <div id="menu" class="menu" role="dialog" aria-modal="true" aria-label="Меню Queflow" data-en-label="Queflow menu" hidden>
     <div class="menu__top"><span class="menu__brand"><img class="nav-mark" src="../queflow-mark.png" width="27" height="27" alt="">Queflow</span><button class="m-icon-btn menu__close" type="button" aria-label="Закрыть меню" data-en-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <nav class="menu__links" aria-label="Мобильная навигация" data-en-label="Mobile navigation">
-      <a class="m-text-2" href="#coaches" data-en="How it works">Как работает</a>
+      <a class="m-text-2" href="#coaches" data-en="Workflow example">Пример работы</a>
       <a class="m-text-2" href="#disciplines" data-en="Features">Возможности</a>
       <a class="m-text-2" href="#connect-ai" data-en="Connect AI">Подключение ИИ</a>
       <a class="m-text-2" href="#faq">FAQ</a>
@@ -540,13 +553,13 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 
 <main id="main">
   <section id="curve" class="l-panel m-surface-2" data-8b-section="adaptive-plan">
-    <h1 class="m-text-2 cv-title" data-8b-motion="stretch"><span data-en="Delegate to AI.">Задачи для&nbsp;ИИ.</span><br><span data-en="You decide.">Решения за&nbsp;вами.</span></h1>
+    <h1 class="m-text-2 cv-title" data-8b-motion="stretch" data-en="A workspace for people and AI agents">Рабочее пространство для&nbsp;людей и&nbsp;ИИ‑агентов</h1>
     <div class="cv-grid l-panel__body">
       <div class="cv-copy">
-        <p class="m-text-5" data-en="Organize team tasks, delegate work to AI agents, and decide what to do with the result.">Ведите задачи команды, поручайте работу ИИ и&nbsp;решайте, что&nbsp;делать с&nbsp;результатом.</p>
+        <p class="m-text-5" data-en="Build a team where each AI agent has a clear role. Assign tasks to teammates and agents, discuss the results, and decide what's ready.">Соберите команду, где у&nbsp;каждого ИИ‑агента своя роль. Назначайте задачи коллегам и&nbsp;агентам, обсуждайте результаты и&nbsp;решайте, что&nbsp;готово.</p>
         <ul class="cv-cues" data-8b-items=":scope > li">
           <li><span class="m-badge" data-en="Task">Задача</span><p class="m-text" data-en="Keep the context and assignees on one card.">Контекст и&nbsp;исполнители в&nbsp;одной карточке.</p></li>
-          <li><span class="m-badge" data-en="Review">Проверка</span><p class="m-text" data-en="A separate agent checks the result against the task.">Отдельный агент сверяет результат с&nbsp;заданием.</p></li>
+          <li><span class="m-badge" data-en="Review">Проверка</span><p class="m-text" data-en="Set acceptance criteria and check the result against them.">Задавайте критерии и&nbsp;сверяйте с&nbsp;ними результат.</p></li>
           <li><span class="m-badge" data-en="Decision">Решение</span><p class="m-text" data-en="A person accepts the work or requests changes.">Человек принимает работу или&nbsp;возвращает её.</p></li>
         </ul>
         <div class="cv-actions">
@@ -560,18 +573,18 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   </section>
 
   <section id="coaches" class="l-panel m-surface-4" data-8b-section="coaches">
-    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="How Queflow">Как работает</span><br><span data-en="works">Queflow</span></h2></div>
+    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Example task">Пример задачи</span><br><span data-en="with review">с&nbsp;проверкой</span></h2></div>
     <div class="l-panel__body">
       <ol class="qf-role-list" data-8b-items=":scope > li">
         <li class="qf-role">
           <span class="qf-role-mark" aria-hidden="true">01</span>
-          <span class="m-badge" data-8b-motion="drop" style="--drop-rotate-from: 18deg" data-en="Worker">Исполнитель</span>
+          <span class="m-badge" data-8b-motion="drop" style="--drop-rotate-from: 18deg" data-en="AI worker">Агент‑исполнитель</span>
           <h3 class="m-text-3" data-en="Prepares the result">Готовит результат</h3>
           <p data-en="Gets the task, the context and the acceptance criteria.">Получает задачу с&nbsp;контекстом и&nbsp;критериями готовности.</p>
         </li>
         <li class="qf-role">
           <span class="qf-role-mark" aria-hidden="true">02</span>
-          <span class="m-badge" data-8b-motion="drop" style="--drop-rotate-from: -18deg" data-en="Reviewer">Ревьюер</span>
+          <span class="m-badge" data-8b-motion="drop" style="--drop-rotate-from: -18deg" data-en="AI reviewer">Агент‑ревьюер</span>
           <h3 class="m-text-3" data-en="Checks the work">Проверяет работу</h3>
           <p data-en="Checks the result against the task and records findings.">Сверяет результат с&nbsp;заданием и&nbsp;оставляет замечания.</p>
         </li>
@@ -596,7 +609,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         </li>
         <li class="ds-row m-surface-2">
           <h3 class="m-text-2 ds-name" style="--len:6" data-en="Agents">Агенты</h3>
-          <div class="ds-info"><p class="m-text" data-en="Connect a model and give the worker and reviewer their own instructions.">Подключение модели и&nbsp;свои инструкции для&nbsp;исполнителя и&nbsp;ревьюера.</p></div>
+          <div class="ds-info"><p class="m-text" data-en="Connect a model and create agents with instructions for different tasks.">Подключение модели и&nbsp;настройка агентов под&nbsp;разные задачи.</p></div>
           <div class="ds-photo qf-symbol qf-symbol--agents" aria-hidden="true"><b></b><b></b><b></b></div>
         </li>
         <li class="ds-row m-surface">
@@ -629,7 +642,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       </div>
       <div class="ap-notes">
         <div class="ap-note is-on"><h3 class="m-text-3" data-en="Tasks by status">Задачи по&nbsp;статусам</h3><p class="m-text" data-en="See who is working on each task, what needs review and what is done.">Видно, кто работает над&nbsp;задачей, что ждёт проверки и&nbsp;что уже готово.</p></div>
-        <div class="ap-note"><h3 class="m-text-3" data-en="Model and agents">Модель и&nbsp;агенты</h3><p class="m-text" data-en="Connect a model and set separate instructions for the worker and reviewer.">Подключите модель и&nbsp;задайте разные инструкции для&nbsp;исполнителя и&nbsp;ревьюера.</p></div>
+        <div class="ap-note"><h3 class="m-text-3" data-en="Model and agents">Модель и&nbsp;агенты</h3><p class="m-text" data-en="Connect a model. Give each agent its own instructions for work such as analysis, drafting, or review.">Подключите модель. Задайте каждому агенту свои инструкции, например для&nbsp;анализа, подготовки материалов или&nbsp;проверки.</p></div>
         <div class="ap-note"><h3 class="m-text-3" data-en="Result and review">Результат и&nbsp;проверка</h3><p class="m-text" data-en="The draft, agent review and your decision stay on the task card.">Черновик, проверка агента и&nbsp;ваше решение остаются в&nbsp;карточке задачи.</p></div>
       </div>
     </div>
