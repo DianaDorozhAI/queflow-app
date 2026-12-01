@@ -9,9 +9,10 @@ the DB but a plain float on the wire (display-only precision, MVP).
 from __future__ import annotations
 
 from datetime import date, datetime
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 # --- Company -----------------------------------------------------------------
 
@@ -81,11 +82,24 @@ class ContactOut(BaseModel):
 # --- Deal --------------------------------------------------------------------
 
 
+class DealStageOut(BaseModel):
+    id: str
+    name: str | None = None
+
+
+class DealStageRename(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+
+
+class DealStageCreate(DealStageRename):
+    after_stage: str | None = None
+
+
 class DealCreate(BaseModel):
     title: str = Field(min_length=1, max_length=500)
     company_id: UUID | None = None
     contact_id: UUID | None = None
-    stage: str = "lead"
+    stage: str | None = None
     value: float | None = None
     currency: str | None = None
     owner_id: UUID | None = None  # defaults to caller when omitted

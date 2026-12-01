@@ -6,6 +6,7 @@ import { managedAi, type AiAttempt, type AiState, type Task } from "../lib/api";
 import { useLang } from "../lib/i18n";
 import { qk } from "../lib/queryKeys";
 import { AgentProfileDialog } from "./AgentProfileDialog";
+import { AiLaunchTemplatesDialog } from "./AiLaunchTemplatesDialog";
 import { Button } from "./ui/Button";
 import { Textarea } from "./ui/Input";
 import { Select } from "./ui/Select";
@@ -44,6 +45,8 @@ export function TaskAiWorkflow({ task }: { task: Task }) {
   const [reviewer, setReviewer] = useState("");
   const [reviewEnabled, setReviewEnabled] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [feedback, setFeedback] = useState("");
   const query = useQuery({
     queryKey, queryFn: () => managedAi.workflow(task.id),
@@ -62,6 +65,16 @@ export function TaskAiWorkflow({ task }: { task: Task }) {
   }, [client, latest?.id, latest?.state, task.id, task.product_id]);
   const canStart = Boolean(query.data) && (!latest || latest.state === "approved" || latest.state === "cancelled");
   const { data: setup } = useQuery({ queryKey: qk.aiSetup(), queryFn: managedAi.setup, enabled: canStart });
+  const templatesQuery = useQuery({
+    queryKey: qk.aiTemplates(), queryFn: managedAi.templates, enabled: canStart && !!setup?.connected,
+  });
+  const templates = templatesQuery.data ?? [];
+  const profileIds = new Set(setup?.profiles.map(({ id }) => id));
+  const reviewId = reviewEnabled ? reviewer || null : null;
+  const activeTemplate = templates.find((item) => item.id === selectedTemplateId
+    && item.worker_id === worker && item.reviewer_id === reviewId);
+  const validSelection = profileIds.has(worker)
+    && (!reviewEnabled || (!!reviewId && profileIds.has(reviewId) && worker !== reviewId));
   const mutation = useMutation({
     mutationFn: (decision: Decision) => decision === "start"
       ? managedAi.start(task.id, worker, reviewEnabled ? reviewer : undefined)
@@ -109,13 +122,33 @@ export function TaskAiWorkflow({ task }: { task: Task }) {
       </div>}
     </>}
     {canStart && (setup?.connected ? <>
-      <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); mutation.mutate("start"); }}>
+      <form className="space-y-3" onSubmit={(event) => {
+        event.preventDefault();
+        if (validSelection && !mutation.isPending) mutation.mutate("start");
+      }}>
         <div className="qf-workflow-controls">
+          {templates.length > 0 && <Select id="ai-template" label={copy.template} value={activeTemplate?.id ?? ""}
+            onChange={(event) => {
+              const template = templates.find(({ id }) => id === event.target.value);
+              setSelectedTemplateId(template?.id ?? "");
+              if (!template) return;
+              setWorker(template.worker_id);
+              setReviewer(template.reviewer_id ?? "");
+              setReviewEnabled(template.reviewer_id !== null);
+            }}>
+            <option value="">{copy.selectTemplate}</option>
+            {templates.map((template) => <option key={template.id} value={template.id}
+              disabled={!profileIds.has(template.worker_id) || (!!template.reviewer_id && !profileIds.has(template.reviewer_id))}>
+              {template.name}
+            </option>)}
+          </Select>}
           <Select id="ai-worker" label={copy.worker} value={worker} required onChange={(event) => setWorker(event.target.value)}>
             <option value="">{copy.select}</option>
             {setup.profiles.map((profile) => <option key={profile.id} value={profile.id} disabled={profile.id === reviewer}>{profile.name}</option>)}
           </Select>
           <div className="flex flex-wrap gap-2">
+            {setup.profiles.length > 0 && <Button type="button" size="sm" variant="secondary"
+              onClick={() => setTemplatesOpen(true)}>{copy.templates}</Button>}
             <Button type="button" size="sm" variant="secondary" onClick={() => setProfileOpen(true)}>
               {copy.create}
             </Button>
@@ -135,11 +168,13 @@ export function TaskAiWorkflow({ task }: { task: Task }) {
           </Select>}
         </div>
         <p className="text-xs text-gray-600">{copy.soloHint}</p>
-        <Button type="submit" size="sm" loading={mutation.isPending} disabled={!worker || (reviewEnabled && (!reviewer || worker === reviewer))}>
+        <Button type="submit" size="sm" loading={mutation.isPending} disabled={!validSelection}>
           {latest ? copy.startAgain : copy.start}
         </Button>
       </form>
       {profileOpen && <AgentProfileDialog onClose={() => setProfileOpen(false)} onSaved={(profile) => setWorker(profile.id)} />}
+      {templatesOpen && <AiLaunchTemplatesDialog templates={templatesQuery} profiles={setup.profiles}
+        current={{ worker_id: worker, reviewer_id: reviewId }} copy={copy} onClose={() => setTemplatesOpen(false)} />}
     </> : setup && <div className="space-y-1 text-sm">
       <p className="text-gray-600">{copy.setupFirst}</p>
       <Link to="/agents" className="font-medium text-brand-700 underline">{copy.agentsLink}</Link>

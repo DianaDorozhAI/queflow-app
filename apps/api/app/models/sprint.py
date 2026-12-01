@@ -48,6 +48,9 @@ class Sprint(Base, TimestampMixin):
         index=True,
     )
     name: Mapped[str] = mapped_column(Text, nullable=False)
+    company_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("company.id", ondelete="SET NULL"), index=True
+    )
     goal: Mapped[str | None] = mapped_column(Text)
     starts_on: Mapped[date] = mapped_column(Date, nullable=False)
     ends_on: Mapped[date] = mapped_column(Date, nullable=False)

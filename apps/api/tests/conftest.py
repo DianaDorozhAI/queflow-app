@@ -90,6 +90,7 @@ _TEST_TABLES = (
     "model_connection",
     "managed_agent",
     "ai_attempt",
+    "ai_launch_template",
 )
 
 

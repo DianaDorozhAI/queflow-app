@@ -7,7 +7,7 @@ counted as zero hours) and about the future (never drawn).
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
@@ -402,7 +402,7 @@ async def test_burndown_excludes_unestimated_and_stops_at_today(client):
     """A sprint running right now: completed hours leave the curve, unestimated
     tasks are reported but never counted, and no point is drawn past today."""
     headers, product_id, area_id = await _bootstrap(client)
-    today = date.today()
+    today = datetime.now(UTC).date()
     starts = today - timedelta(days=2)
     ends = today + timedelta(days=5)
     sprint = (

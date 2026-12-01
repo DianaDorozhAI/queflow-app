@@ -170,8 +170,8 @@ const en = {
   "priority.high": "High",
 
   // ── Task ↔ CRM client/company link ────────────────────────────────────────
-  "task.client": "Client / DB",
-  "task.noClient": "— none —",
+  "task.client": "CRM company",
+  "task.noClient": "No company",
 
   // ── Processes (epic-like grouping tasks) ──────────────────────────────────
   "process.inProcess": "In process",

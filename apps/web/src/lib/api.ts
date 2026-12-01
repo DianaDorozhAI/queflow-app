@@ -363,6 +363,7 @@ export const tasks = {
     status?: string;
     assignee_id?: string;
     deal_id?: string;
+    company_id?: string;
     /** Filter to the children of a given process (parent task). */
     parent_id?: string;
     /** Filter to one sprint. */
@@ -431,12 +432,26 @@ export interface AiWorkflow {
   attempts: AiAttempt[];
 }
 
+export interface AiLaunchTemplateInput {
+  name: string;
+  worker_id: string;
+  reviewer_id: string | null;
+}
+
+export interface AiLaunchTemplate extends AiLaunchTemplateInput {
+  id: string;
+}
+
 export const managedAi = {
   setup: (): Promise<AiSetup> => request("/ai/setup"),
   connect: (body: { api_key?: string; model: string; provider: AiProvider }): Promise<AiSetup> =>
     request("/ai/connection", { method: "PUT", body }),
   saveProfile: (body: Omit<AiProfile, "id">, id?: string): Promise<AiProfile> =>
     request(id ? `/ai/profiles/${id}` : "/ai/profiles", { method: id ? "PUT" : "POST", body }),
+  templates: (): Promise<AiLaunchTemplate[]> => request("/ai/templates"),
+  saveTemplate: (body: AiLaunchTemplateInput, id?: string): Promise<AiLaunchTemplate> =>
+    request(id ? `/ai/templates/${id}` : "/ai/templates", { method: id ? "PUT" : "POST", body }),
+  deleteTemplate: (id: string): Promise<void> => request(`/ai/templates/${id}`, { method: "DELETE" }),
   workflow: (taskId: string): Promise<AiWorkflow> => request(`/ai/tasks/${taskId}`),
   start: (taskId: string, worker_id: string, reviewer_id?: string): Promise<AiWorkflow> =>
     request(`/ai/tasks/${taskId}/start`, { method: "POST", body: { worker_id, reviewer_id } }),
@@ -465,6 +480,7 @@ export interface Sprint {
   id: string;
   workspace_id: string;
   product_id: string;
+  company_id?: string | null;
   name: string;
   goal?: string | null;
   starts_on: string;
@@ -480,6 +496,7 @@ export interface Sprint {
 
 export interface CreateSprintPayload {
   product_id: string;
+  company_id?: string | null;
   name: string;
   goal?: string | null;
   starts_on: string;
@@ -490,6 +507,7 @@ export interface CreateSprintPayload {
 
 export interface PatchSprintPayload {
   name?: string;
+  company_id?: string | null;
   goal?: string | null;
   starts_on?: string;
   ends_on?: string;
@@ -521,7 +539,7 @@ export interface SprintCloseResult {
 }
 
 export const sprints = {
-  list: (params?: { product_id?: string; state?: SprintState }): Promise<Sprint[]> => {
+  list: (params?: { product_id?: string; company_id?: string; state?: SprintState }): Promise<Sprint[]> => {
     const qs = params
       ? "?" + new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined) as [string, string][]).toString()
       : "";
@@ -735,8 +753,8 @@ export interface CreateCompanyPayload {
 
 export interface PatchCompanyPayload {
   name?: string;
-  domain?: string;
-  notes?: string;
+  domain?: string | null;
+  notes?: string | null;
 }
 
 export interface Contact {
@@ -764,14 +782,37 @@ export interface CreateContactPayload {
 
 export interface PatchContactPayload {
   display_name?: string;
-  company_id?: string;
-  email?: string;
-  phone?: string;
-  title?: string;
-  notes?: string;
+  company_id?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  title?: string | null;
+  notes?: string | null;
 }
 
-export type DealStage = "lead" | "qualified" | "proposal" | "won" | "lost";
+export type DealStage = string;
+
+export interface DealStageOption {
+  id: DealStage;
+  name: string | null;
+}
+
+export type CrmImportKind = "companies" | "contacts";
+
+export interface CrmImportReport {
+  rows: {
+    line: number;
+    name: string;
+    company: string | null;
+    status: "ready" | "duplicate" | "invalid";
+    reason: string | null;
+  }[];
+  ready: number;
+  duplicates: number;
+  invalid: number;
+}
+
+export const crmImport = (kind: CrmImportKind, file: File, preview: boolean) =>
+  uploadFile<CrmImportReport>(`/${kind}/import?preview=${preview}`, file);
 
 export interface Deal {
   id: string;
@@ -794,26 +835,26 @@ export interface Deal {
 
 export interface CreateDealPayload {
   title: string;
-  company_id?: string;
-  contact_id?: string;
+  company_id?: string | null;
+  contact_id?: string | null;
   stage?: DealStage;
-  value?: number;
-  currency?: string;
+  value?: number | null;
+  currency?: string | null;
   owner_id?: string;
-  expected_close?: string;
-  notes?: string;
+  expected_close?: string | null;
+  notes?: string | null;
 }
 
 export interface PatchDealPayload {
   title?: string;
-  company_id?: string;
-  contact_id?: string;
+  company_id?: string | null;
+  contact_id?: string | null;
   stage?: DealStage;
-  value?: number;
-  currency?: string;
+  value?: number | null;
+  currency?: string | null;
   owner_id?: string;
-  expected_close?: string;
-  notes?: string;
+  expected_close?: string | null;
+  notes?: string | null;
   board_order?: number;
 }
 
@@ -855,6 +896,17 @@ export const contacts = {
 };
 
 export const deals = {
+  stages: (): Promise<DealStageOption[]> => request("/deals/stages"),
+
+  addStage: (name: string, after_stage: string | null): Promise<DealStageOption[]> =>
+    request("/deals/stages", { method: "POST", body: { name, after_stage } }),
+
+  renameStage: (id: string, name: string): Promise<DealStageOption[]> =>
+    request(`/deals/stages/${id}`, { method: "PATCH", body: { name } }),
+
+  removeStage: (id: string, target: string): Promise<DealStageOption[]> =>
+    request(`/deals/stages/${id}${target ? `?move_to=${encodeURIComponent(target)}` : ""}`, { method: "DELETE" }),
+
   list: (params?: { stage?: DealStage; company_id?: string }): Promise<Deal[]> => {
     const qs = params
       ? "?" + new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined) as [string, string][]).toString()

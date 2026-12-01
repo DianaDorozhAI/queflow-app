@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-A self-hosted workspace for delegating tasks to AI and reviewing the result. One agent drafts, a second reviews, and a person accepts the result or requests changes.
+A self-hosted workspace for tasks shared by people and AI agents. Run an agent with an optional AI review, then accept the result or request changes.
 
 **[Open the website](https://dianadorozhai.github.io/queflow-app/)** · **[Download Queflow](https://github.com/DianaDorozhAI/queflow-app/releases/latest)** · [Install locally](#install-locally) · [Product case study](docs/CASE-STUDY.md)
 
@@ -13,8 +13,9 @@ A self-hosted workspace for delegating tasks to AI and reviewing the result. One
 ## What it includes
 
 - Tasks grouped by status, priority matrix, road map, sprints, activity journal, and CRM.
-- Model connections and reusable worker and reviewer profiles.
+- Model connections, reusable agent profiles, and personal launch templates.
 - Human approval and revision requests, with each attempt recorded on the task.
+- CRM with CSV import, custom deal stages, and company links to contacts, deals, tasks, and sprints.
 - REST and MCP for external agents. Russian and English interfaces.
 
 ## Install locally

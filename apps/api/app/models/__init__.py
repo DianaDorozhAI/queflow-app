@@ -8,7 +8,7 @@ from app.models.agent import (
     PersonalAccessToken,
     Webhook,
 )
-from app.models.ai import AiAttempt, ManagedAgent, ModelConnection
+from app.models.ai import AiAttempt, AiLaunchTemplate, ManagedAgent, ModelConnection
 from app.models.base import Base
 from app.models.core import (
     Member,
@@ -25,6 +25,7 @@ from app.models.task_event import TaskEvent
 __all__ = [
     "Base",
     "AiAttempt",
+    "AiLaunchTemplate",
     "ManagedAgent",
     "ModelConnection",
     "Workspace",

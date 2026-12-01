@@ -1,8 +1,8 @@
 """Deal endpoints: list (filtered by stage / company), create, detail, patch
 (incl. stage moves + board_order), soft-delete (human JWT).
 
-Workspace-scoped (404 cross-workspace). ``stage`` is validated against
-``DEAL_STAGES`` (422 otherwise); ``owner_id`` defaults to the caller. Company /
+Workspace-scoped (404 cross-workspace). A deal's stage must exist in the
+workspace pipeline; ``owner_id`` defaults to the caller. Company /
 contact / owner references must belong to the workspace. ``DealOut`` carries the
 joined ``company_name`` for pipeline cards.
 """
@@ -11,18 +11,27 @@ from __future__ import annotations
 
 from decimal import Decimal
 from typing import Annotated
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, Query, Response, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_session
 from app.models import Deal, Member
-from app.schemas.crm import DealCreate, DealOut, DealPatch
+from app.schemas.crm import (
+    DealCreate,
+    DealOut,
+    DealPatch,
+    DealStageCreate,
+    DealStageOut,
+    DealStageRename,
+)
 from app.services.auth import get_current_member
 from app.services.crm import (
+    crm_workspace,
     get_owned_deal,
+    pipeline_stages,
     reject_null_fields,
     serialize_deal,
     validate_deal_refs,
@@ -30,6 +39,67 @@ from app.services.crm import (
 )
 
 router = APIRouter(prefix="/deals", tags=["deals"])
+Human = Annotated[Member, Depends(get_current_member)]
+Session = Annotated[AsyncSession, Depends(get_session)]
+
+
+@router.get("/stages", response_model=list[DealStageOut])
+async def list_stages(current: Human, session: Session) -> list[DealStageOut]:
+    return pipeline_stages(await crm_workspace(session, current.workspace_id))
+
+
+@router.post("/stages", response_model=list[DealStageOut], status_code=201)
+async def add_stage(body: DealStageCreate, current: Human, session: Session) -> list[DealStageOut]:
+    workspace = await crm_workspace(session, current.workspace_id, lock=True)
+    stages = pipeline_stages(workspace)
+    if len(stages) >= 24:
+        raise HTTPException(422, "too_many_stages")
+    at = len(stages)
+    if body.after_stage is not None:
+        validate_stage(body.after_stage, stages)
+        at = next(index + 1 for index, item in enumerate(stages) if item.id == body.after_stage)
+    stages.insert(at, DealStageOut(id=uuid4().hex, name=body.name))
+    workspace.crm_stages = [stage.model_dump() for stage in stages]
+    return stages
+
+
+@router.patch("/stages/{stage_id}", response_model=list[DealStageOut])
+async def rename_stage(
+    stage_id: str, body: DealStageRename, current: Human, session: Session
+) -> list[DealStageOut]:
+    workspace = await crm_workspace(session, current.workspace_id, lock=True)
+    stages = pipeline_stages(workspace)
+    validate_stage(stage_id, stages)
+    next(stage for stage in stages if stage.id == stage_id).name = body.name
+    workspace.crm_stages = [stage.model_dump() for stage in stages]
+    return stages
+
+
+@router.delete("/stages/{stage_id}", response_model=list[DealStageOut])
+async def remove_stage(
+    stage_id: str,
+    current: Human,
+    session: Session,
+    move_to: Annotated[str | None, Query()] = None,
+) -> list[DealStageOut]:
+    workspace = await crm_workspace(session, current.workspace_id, lock=True)
+    stages = pipeline_stages(workspace)
+    validate_stage(stage_id, stages)
+    remaining = [stage for stage in stages if stage.id != stage_id]
+    if not remaining:
+        raise HTTPException(422, "last_stage")
+    affected = (
+        Deal.workspace_id == current.workspace_id,
+        Deal.stage == stage_id,
+        Deal.is_deleted.is_(False),
+    )
+    if move_to is not None:
+        validate_stage(move_to, remaining)
+        await session.execute(update(Deal).where(*affected).values(stage=move_to))
+    elif await session.scalar(select(Deal.id).where(*affected).limit(1)) is not None:
+        raise HTTPException(409, "stage_has_deals")
+    workspace.crm_stages = [stage.model_dump() for stage in remaining]
+    return remaining
 
 
 @router.get("", response_model=list[DealOut])
@@ -58,7 +128,10 @@ async def create_deal(
     current: Annotated[Member, Depends(get_current_member)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> DealOut:
-    validate_stage(body.stage)
+    workspace = await crm_workspace(session, current.workspace_id, lock=True)
+    stages = pipeline_stages(workspace)
+    stage = stages[0].id if body.stage is None else body.stage
+    validate_stage(stage, stages)
     # Owner defaults to the creating member when omitted.
     owner_id = body.owner_id if body.owner_id is not None else current.id
     await validate_deal_refs(
@@ -74,7 +147,7 @@ async def create_deal(
         title=body.title,
         company_id=body.company_id,
         contact_id=body.contact_id,
-        stage=body.stage,
+        stage=stage,
         value=Decimal(str(body.value)) if body.value is not None else None,
         currency=body.currency,
         owner_id=owner_id,
@@ -106,12 +179,12 @@ async def update_deal(
     current: Annotated[Member, Depends(get_current_member)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> DealOut:
-    deal = await get_owned_deal(session, deal_id, current.workspace_id)
     fields_set = body.model_fields_set
-
     reject_null_fields(body, fields_set, ("title", "stage", "board_order"))
-    if "stage" in fields_set:
-        validate_stage(body.stage)  # non-None guaranteed by reject_null_fields
+    if body.stage is not None:
+        workspace = await crm_workspace(session, current.workspace_id, lock=True)
+        validate_stage(body.stage, pipeline_stages(workspace))
+    deal = await get_owned_deal(session, deal_id, current.workspace_id)
     # Re-validate any reference the client is changing to a non-null value.
     await validate_deal_refs(
         session,

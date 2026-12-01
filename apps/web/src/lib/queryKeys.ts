@@ -16,6 +16,7 @@ export const qk = {
   // Phase 2A — agents
   agents: () => ["agents"] as const,
   aiSetup: () => ["ai-setup"] as const,
+  aiTemplates: () => ["ai-templates"] as const,
   aiWorkflow: (taskId: string) => ["ai-workflow", taskId] as const,
   agentKeys: (agentId: string) => ["agents", agentId, "keys"] as const,
   taskDetail: (taskId: string) => ["task-detail", taskId] as const,
@@ -24,6 +25,10 @@ export const qk = {
   companies: () => ["companies"] as const,
   contacts: () => ["contacts"] as const,
   deals: () => ["deals"] as const,
+  deal: (dealId: string) => ["deal", dealId] as const,
+  dealStages: () => ["deal-stages"] as const,
+  companyTasks: (companyId: string) => ["tasks", "company", companyId] as const,
+  companySprints: (companyId: string) => ["sprints", "company", companyId] as const,
   dealTasks: (dealId: string) => ["deal-tasks", dealId] as const,
   // Activity Journal (audit log)
   events: (limit: number, offset: number) => ["events", limit, offset] as const,

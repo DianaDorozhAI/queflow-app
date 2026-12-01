@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 class SprintCreate(BaseModel):
     product_id: UUID
+    company_id: UUID | None = None
     name: str = Field(min_length=1, max_length=120)
     goal: str | None = None
     starts_on: date
@@ -31,6 +32,7 @@ class SprintPatch(BaseModel):
     """Every field optional — only provided keys are applied."""
 
     name: str | None = Field(default=None, min_length=1, max_length=120)
+    company_id: UUID | None = None
     goal: str | None = None
     starts_on: date | None = None
     ends_on: date | None = None
@@ -66,6 +68,7 @@ class SprintOut(BaseModel):
     id: UUID
     workspace_id: UUID
     product_id: UUID
+    company_id: UUID | None = None
     name: str
     goal: str | None = None
     starts_on: date

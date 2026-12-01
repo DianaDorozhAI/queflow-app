@@ -3,8 +3,9 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { clsx } from "clsx";
+import { Link } from "react-router-dom";
 import {
+  contacts,
   deals,
   tasks,
   ApiError,
@@ -12,40 +13,14 @@ import {
   type DealStage,
 } from "../../lib/api";
 import { qk } from "../../lib/queryKeys";
-import { useT } from "../../lib/i18n";
-import type { TranslationKey } from "../../locales/en";
+import { crmPath, stageLabel } from "../../lib/crm";
+import { crmCopy } from "../../lib/crmCopy";
+import { useLang, useT } from "../../lib/i18n";
 import { LoadingState, ErrorState, EmptyState } from "../ui/StateViews";
 import { Select } from "../ui/Select";
 import { Button } from "../ui/Button";
 import { CreateTaskModal } from "../CreateTaskModal";
-
-// ---------------------------------------------------------------------------
-// Stage select (inline edit)
-// ---------------------------------------------------------------------------
-
-const DEAL_STAGES: DealStage[] = ["lead", "qualified", "proposal", "won", "lost"];
-
-const stageColors: Record<DealStage, string> = {
-  lead: "bg-gray-100 text-gray-600",
-  qualified: "bg-blue-100 text-blue-700",
-  proposal: "bg-purple-100 text-purple-700",
-  won: "bg-green-100 text-green-700",
-  lost: "bg-red-100 text-red-600",
-};
-
-function StageBadge({ stage }: { stage: DealStage }) {
-  const t = useT();
-  return (
-    <span
-      className={clsx(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
-        stageColors[stage],
-      )}
-    >
-      {t(`crm.stage.${stage}` as TranslationKey)}
-    </span>
-  );
-}
+import { DealFormDialog } from "./DealFormDialog";
 
 // ---------------------------------------------------------------------------
 // Task status chip
@@ -136,14 +111,22 @@ interface Props {
 export function DealDrawer({ dealId, onClose, productId }: Props) {
   const isOpen = dealId !== null;
   const t = useT();
+  const { lang } = useLang();
+  const copy = crmCopy[lang];
   const queryClient = useQueryClient();
   const [createTaskOpen, setCreateTaskOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const dealQuery = useQuery({
-    queryKey: ["deal", dealId ?? ""],
+    queryKey: qk.deal(dealId ?? ""),
     queryFn: () => deals.get(dealId!),
     enabled: !!dealId,
   });
+  const stages = useQuery({ queryKey: qk.dealStages(), queryFn: deals.stages, enabled: isOpen }).data ?? [];
+  const contactQuery = useQuery({
+    queryKey: qk.contacts(), queryFn: () => contacts.list(), enabled: !!dealQuery.data?.contact_id,
+  });
+  const contact = contactQuery.data?.find((item) => item.id === dealQuery.data?.contact_id);
 
   const patchStageMutation = useMutation({
     mutationFn: (stage: DealStage) => deals.patch(dealId!, { stage }),
@@ -226,27 +209,23 @@ export function DealDrawer({ dealId, onClose, productId }: Props) {
             return (
               <div className="flex flex-col gap-5">
                 {/* Title */}
-                <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-lg font-semibold text-gray-900">{deal.title}</h3>
+                  {stages.length > 0 && <Button type="button" size="sm" variant="secondary"
+                    onClick={() => setEditing(true)}>{copy.dealEdit}</Button>}
                 </div>
 
                 {/* Stage — editable */}
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-medium text-gray-500">
-                    {t("crm.drawer.stage")}
-                  </span>
-                  <div className="flex items-center gap-3">
-                    <StageBadge stage={deal.stage} />
                     <Select
+                      label={t("crm.drawer.stage")}
                       value={deal.stage}
-                      onChange={(e) =>
-                        patchStageMutation.mutate(e.target.value as DealStage)
-                      }
-                      className="w-44"
+                      disabled={patchStageMutation.isPending || stages.length === 0}
+                      onChange={(e) => patchStageMutation.mutate(e.target.value)}
                     >
-                      {DEAL_STAGES.map((s) => (
-                        <option key={s} value={s}>
-                          {t(`crm.stage.${s}` as TranslationKey)}
+                      {stages.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {stageLabel(s, t)}
                         </option>
                       ))}
                     </Select>
@@ -255,17 +234,23 @@ export function DealDrawer({ dealId, onClose, productId }: Props) {
                         {t("crm.drawer.saving")}
                       </span>
                     )}
-                  </div>
+                    {patchStageMutation.isError && <p role="alert" className="text-sm text-red-700">{copy.stageError}</p>}
                 </div>
 
                 {/* Meta fields */}
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
-                  {deal.company_name && (
+                  {deal.company_id && deal.company_name && (
                     <>
                       <dt className="text-xs font-medium text-gray-500">{t("crm.drawer.company")}</dt>
-                      <dd className="text-sm text-gray-800">{deal.company_name}</dd>
+                      <dd className="text-sm"><Link className="qf-crm-record-name"
+                        to={crmPath("companies", deal.company_id)} onClick={onClose}>{deal.company_name}</Link></dd>
                     </>
                   )}
+                  {contact && <>
+                    <dt className="text-xs font-medium text-gray-500">{t("crm.drawer.contact")}</dt>
+                    <dd className="text-sm"><Link className="qf-crm-record-name"
+                      to={crmPath("contacts", contact.company_id)} onClick={onClose}>{contact.display_name}</Link></dd>
+                  </>}
                   {(deal.value !== undefined && deal.value !== null) && (
                     <>
                       <dt className="text-xs font-medium text-gray-500">{t("crm.drawer.value")}</dt>
@@ -305,14 +290,17 @@ export function DealDrawer({ dealId, onClose, productId }: Props) {
       </div>
 
       {/* New task modal — prefilled with this deal */}
-      {productId && (
+      {productId && createTaskOpen && (
         <CreateTaskModal
-          open={createTaskOpen}
+          open
           onClose={() => setCreateTaskOpen(false)}
           productId={productId}
           dealId={dealId ?? undefined}
+          defaultCompanyId={dealQuery.data?.company_id ?? undefined}
         />
       )}
+      {editing && dealQuery.data && <DealFormDialog deal={dealQuery.data} stages={stages}
+        onClose={() => setEditing(false)} />}
     </>
   );
 }

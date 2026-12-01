@@ -27,7 +27,7 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   deals,
   companies,
@@ -45,10 +45,16 @@ import {
 } from "../lib/api";
 import { qk } from "../lib/queryKeys";
 import { useAuth } from "../lib/auth";
-import { useT } from "../lib/i18n";
+import { crmPath, stageLabel, type CrmTab } from "../lib/crm";
+import { crmCopy } from "../lib/crmCopy";
+import { useLang, useT } from "../lib/i18n";
 import { isEmbedded } from "../lib/embed";
 import type { TranslationKey } from "../locales/en";
 import { DealDrawer } from "../components/crm/DealDrawer";
+import { DealFormDialog } from "../components/crm/DealFormDialog";
+import { CrmImportDialog } from "../components/crm/CrmImportDialog";
+import { PipelineStagesDialog } from "../components/crm/PipelineStagesDialog";
+import { CompanyRelated } from "../components/crm/CompanyRelated";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Select } from "../components/ui/Select";
@@ -59,12 +65,6 @@ import {
   EmptyState,
 } from "../components/ui/StateViews";
 import "./workspace-views.css";
-
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
-const DEAL_STAGES: DealStage[] = ["lead", "qualified", "proposal", "won", "lost"];
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -196,19 +196,25 @@ function PipelineColumn({ stage, stageLabel, deals: colDeals, onCardClick }: Pip
 
 interface PipelineTabProps {
   onDealClick: (id: string) => void;
+  companyId?: string;
 }
 
-function PipelineTab({ onDealClick }: PipelineTabProps) {
+function PipelineTab({ onDealClick, companyId }: PipelineTabProps) {
   const t = useT();
+  const { lang } = useLang();
+  const copy = crmCopy[lang];
   const queryClient = useQueryClient();
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [activeDealId, setActiveDealId] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const dealsQuery = useQuery({
     queryKey: qk.deals(),
     queryFn: () => deals.list(),
   });
+  const stagesQuery = useQuery({ queryKey: qk.dealStages(), queryFn: deals.stages });
 
   const patchStage = useMutation({
     mutationFn: ({ id, stage }: { id: string; stage: DealStage }) =>
@@ -250,22 +256,22 @@ function PipelineTab({ onDealClick }: PipelineTabProps) {
         overData?.sortable?.containerId ??
         (over.id as string);
 
-      if (!targetStage || !DEAL_STAGES.includes(targetStage as DealStage)) return;
+      if (!targetStage || !stagesQuery.data?.some(({ id }) => id === targetStage)) return;
 
       const deal = dealsQuery.data?.find((d) => d.id === active.id);
       if (!deal || deal.stage === targetStage) return;
 
-      patchStage.mutate({ id: deal.id, stage: targetStage as DealStage });
+      patchStage.mutate({ id: deal.id, stage: targetStage });
     },
-    [dealsQuery.data, patchStage],
+    [dealsQuery.data, patchStage, stagesQuery.data],
   );
 
-  if (dealsQuery.isLoading) {
+  if (dealsQuery.isLoading || stagesQuery.isLoading) {
     return <LoadingState message={t("crm.pipeline.loading")} />;
   }
 
-  if (dealsQuery.isError) {
-    const err = dealsQuery.error;
+  if (dealsQuery.isError || stagesQuery.isError) {
+    const err = dealsQuery.error ?? stagesQuery.error;
     if (err instanceof ApiError && err.status === 401) {
       logout();
       navigate("/auth");
@@ -274,16 +280,27 @@ function PipelineTab({ onDealClick }: PipelineTabProps) {
     return (
       <ErrorState
         message={t("crm.pipeline.error")}
-        onRetry={() => dealsQuery.refetch()}
+        onRetry={() => { dealsQuery.refetch(); stagesQuery.refetch(); }}
       />
     );
   }
 
   const allDeals = dealsQuery.data ?? [];
+  const stages = stagesQuery.data ?? [];
+  const visibleDeals = companyId ? allDeals.filter((deal) => deal.company_id === companyId) : allDeals;
 
   const activeDeal = allDeals.find((d) => d.id === activeDealId);
 
   return (
+    <>
+    <div className="qf-crm-directory-toolbar">
+      <h2>{t("crm.tab.pipeline")} <span className="qf-crm-count">{visibleDeals.length}</span></h2>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" size="sm" variant="secondary" onClick={() => setSettingsOpen(true)}>{copy.stages}</Button>
+        <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>{t("crm.pipeline.newDeal")}</Button>
+      </div>
+    </div>
+    {patchStage.isError && <p role="alert" className="qf-view-note">{copy.stageError}</p>}
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
@@ -291,15 +308,15 @@ function PipelineTab({ onDealClick }: PipelineTabProps) {
       onDragEnd={handleDragEnd}
       onDragCancel={() => setActiveDealId(null)}
     >
-      {allDeals.length === 0 && <p className="qf-view-note">{t("crm.pipeline.empty")}</p>}
+      {visibleDeals.length === 0 && <p className="qf-view-note">{t("crm.pipeline.empty")}</p>}
       <div className="qf-crm-pipeline" aria-label={t("crm.tab.pipeline")} tabIndex={0} role="region">
-        {DEAL_STAGES.map((stage) => {
-          const colDeals = allDeals.filter((d) => d.stage === stage);
+        {stages.map((stage) => {
+          const colDeals = visibleDeals.filter((d) => d.stage === stage.id);
           return (
             <PipelineColumn
-              key={stage}
-              stage={stage}
-              stageLabel={t(`crm.stage.${stage}` as TranslationKey)}
+              key={stage.id}
+              stage={stage.id}
+              stageLabel={stageLabel(stage, t)}
               deals={colDeals}
               onCardClick={onDealClick}
             />
@@ -311,6 +328,9 @@ function PipelineTab({ onDealClick }: PipelineTabProps) {
         {activeDeal ? <DealCard deal={activeDeal} isDragging /> : null}
       </DragOverlay>
     </DndContext>
+    {createOpen && <DealFormDialog stages={stages} companyId={companyId} onClose={() => setCreateOpen(false)} />}
+    {settingsOpen && <PipelineStagesDialog stages={stages} allDeals={allDeals} onClose={() => setSettingsOpen(false)} />}
+    </>
   );
 }
 
@@ -348,8 +368,8 @@ function CompanyModal({ open, onClose, existing }: CompanyModalProps) {
       if (isEdit) {
         const body: PatchCompanyPayload = {};
         if (name !== existing!.name) body.name = name;
-        if (domain !== (existing!.domain ?? "")) body.domain = domain || undefined;
-        if (notes !== (existing!.notes ?? "")) body.notes = notes || undefined;
+        if (domain !== (existing!.domain ?? "")) body.domain = domain || null;
+        if (notes !== (existing!.notes ?? "")) body.notes = notes || null;
         return companies.patch(existing!.id, body);
       }
       const body: CreateCompanyPayload = {
@@ -361,6 +381,8 @@ function CompanyModal({ open, onClose, existing }: CompanyModalProps) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.companies() });
+      queryClient.invalidateQueries({ queryKey: qk.deals() });
+      queryClient.invalidateQueries({ queryKey: ["deal"] });
       handleClose();
     },
     onError: (err) => {
@@ -429,13 +451,16 @@ function CompanyModal({ open, onClose, existing }: CompanyModalProps) {
 // Companies tab
 // ---------------------------------------------------------------------------
 
-function CompaniesTab() {
+function CompaniesTab({ companyId }: { companyId?: string }) {
   const t = useT();
+  const { lang } = useLang();
+  const copy = crmCopy[lang];
   const queryClient = useQueryClient();
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<Company | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   const companiesQuery = useQuery({
     queryKey: qk.companies(),
@@ -446,6 +471,8 @@ function CompaniesTab() {
     mutationFn: (id: string) => companies.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.companies() });
+      queryClient.invalidateQueries({ queryKey: qk.deals() });
+      queryClient.invalidateQueries({ queryKey: ["deal"] });
     },
   });
 
@@ -473,15 +500,18 @@ function CompaniesTab() {
     );
   }
 
-  const list = companiesQuery.data ?? [];
+  const list = (companiesQuery.data ?? []).filter((company) => !companyId || company.id === companyId);
 
   return (
     <>
       <div className="qf-crm-directory-toolbar">
         <h2>{t("crm.tab.companies")} <span className="qf-crm-count">{list.length}</span></h2>
+        <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setImportOpen(true)}>{copy.importCsv}</Button>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
           {t("crm.companies.newCompany")}
         </Button>
+        </div>
       </div>
 
       {list.length === 0 ? (
@@ -520,6 +550,8 @@ function CompaniesTab() {
                     {company.notes ?? "—"}
                   </td>
                   <td className="qf-crm-row-actions">
+                    <Link to={crmPath("companies", company.id)} className="qf-crm-record-name me-3"
+                      onClick={(event) => event.stopPropagation()}>{copy.companyLinks}</Link>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleDelete(company); }}
@@ -537,6 +569,7 @@ function CompaniesTab() {
       )}
 
       <CompanyModal open={createOpen} onClose={() => setCreateOpen(false)} />
+      {importOpen && <CrmImportDialog kind="companies" onClose={() => setImportOpen(false)} />}
       {editing && (
         <CompanyModal
           open
@@ -557,15 +590,16 @@ interface ContactModalProps {
   onClose: () => void;
   existing?: Contact;
   companiesList: Company[];
+  initialCompanyId?: string;
 }
 
-function ContactModal({ open, onClose, existing, companiesList }: ContactModalProps) {
+function ContactModal({ open, onClose, existing, companiesList, initialCompanyId }: ContactModalProps) {
   const t = useT();
   const queryClient = useQueryClient();
   const isEdit = !!existing;
 
   const [displayName, setDisplayName] = useState(existing?.display_name ?? "");
-  const [companyId, setCompanyId] = useState(existing?.company_id ?? "");
+  const [companyId, setCompanyId] = useState(existing?.company_id ?? initialCompanyId ?? "");
   const [email, setEmail] = useState(existing?.email ?? "");
   const [phone, setPhone] = useState(existing?.phone ?? "");
   const [title, setTitle] = useState(existing?.title ?? "");
@@ -574,7 +608,7 @@ function ContactModal({ open, onClose, existing, companiesList }: ContactModalPr
 
   const reset = () => {
     setDisplayName(existing?.display_name ?? "");
-    setCompanyId(existing?.company_id ?? "");
+    setCompanyId(existing?.company_id ?? initialCompanyId ?? "");
     setEmail(existing?.email ?? "");
     setPhone(existing?.phone ?? "");
     setTitle(existing?.title ?? "");
@@ -589,11 +623,11 @@ function ContactModal({ open, onClose, existing, companiesList }: ContactModalPr
       if (isEdit) {
         const body: PatchContactPayload = {};
         if (displayName !== existing!.display_name) body.display_name = displayName;
-        if (companyId !== (existing!.company_id ?? "")) body.company_id = companyId || undefined;
-        if (email !== (existing!.email ?? "")) body.email = email || undefined;
-        if (phone !== (existing!.phone ?? "")) body.phone = phone || undefined;
-        if (title !== (existing!.title ?? "")) body.title = title || undefined;
-        if (notes !== (existing!.notes ?? "")) body.notes = notes || undefined;
+        if (companyId !== (existing!.company_id ?? "")) body.company_id = companyId || null;
+        if (email !== (existing!.email ?? "")) body.email = email || null;
+        if (phone !== (existing!.phone ?? "")) body.phone = phone || null;
+        if (title !== (existing!.title ?? "")) body.title = title || null;
+        if (notes !== (existing!.notes ?? "")) body.notes = notes || null;
         return contacts.patch(existing!.id, body);
       }
       const body: CreateContactPayload = {
@@ -654,7 +688,6 @@ function ContactModal({ open, onClose, existing, companiesList }: ContactModalPr
           label={t("crm.contacts.company")}
           value={companyId}
           onChange={(e) => setCompanyId(e.target.value)}
-          placeholder={t("crm.contacts.selectCompany")}
         >
           <option value="">{t("crm.contacts.noCompany")}</option>
           {companiesList.map((c) => (
@@ -702,15 +735,19 @@ function ContactModal({ open, onClose, existing, companiesList }: ContactModalPr
 
 interface ContactsTabProps {
   companiesList: Company[];
+  companyId?: string;
 }
 
-function ContactsTab({ companiesList }: ContactsTabProps) {
+function ContactsTab({ companiesList, companyId }: ContactsTabProps) {
   const t = useT();
+  const { lang } = useLang();
+  const copy = crmCopy[lang];
   const queryClient = useQueryClient();
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<Contact | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   const contactsQuery = useQuery({
     queryKey: qk.contacts(),
@@ -750,15 +787,18 @@ function ContactsTab({ companiesList }: ContactsTabProps) {
     );
   }
 
-  const list = contactsQuery.data ?? [];
+  const list = (contactsQuery.data ?? []).filter((contact) => !companyId || contact.company_id === companyId);
 
   return (
     <>
       <div className="qf-crm-directory-toolbar">
         <h2>{t("crm.tab.contacts")} <span className="qf-crm-count">{list.length}</span></h2>
+        <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setImportOpen(true)}>{copy.importCsv}</Button>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
           {t("crm.contacts.newContact")}
         </Button>
+        </div>
       </div>
 
       {list.length === 0 ? (
@@ -799,7 +839,10 @@ function ContactsTab({ companiesList }: ContactsTabProps) {
                     <button type="button" className="qf-crm-record-name">{contact.display_name}</button>
                   </th>
                   <td>
-                    {contact.company_id ? (companiesById.get(contact.company_id)?.name ?? "—") : t("crm.contacts.noCompany")}
+                    {contact.company_id && companiesById.has(contact.company_id) ? (
+                      <Link to={crmPath("companies", contact.company_id)} className="qf-crm-record-name"
+                        onClick={(event) => event.stopPropagation()}>{companiesById.get(contact.company_id)?.name}</Link>
+                    ) : t("crm.contacts.noCompany")}
                   </td>
                   <td>{contact.email ?? "—"}</td>
                   <td>{contact.phone ?? "—"}</td>
@@ -821,7 +864,8 @@ function ContactsTab({ companiesList }: ContactsTabProps) {
         </div>
       )}
 
-      <ContactModal open={createOpen} onClose={() => setCreateOpen(false)} companiesList={companiesList} />
+      {createOpen && <ContactModal open onClose={() => setCreateOpen(false)} companiesList={companiesList} initialCompanyId={companyId} />}
+      {importOpen && <CrmImportDialog kind="contacts" onClose={() => setImportOpen(false)} />}
       {editing && (
         <ContactModal
           open
@@ -838,16 +882,26 @@ function ContactsTab({ companiesList }: ContactsTabProps) {
 // Tab type
 // ---------------------------------------------------------------------------
 
-type Tab = "pipeline" | "companies" | "contacts";
-
 // ---------------------------------------------------------------------------
 // CrmPage
 // ---------------------------------------------------------------------------
 
 export function CrmPage() {
   const t = useT();
+  const { lang } = useLang();
+  const copy = crmCopy[lang];
 
-  const [activeTab, setActiveTab] = useState<Tab>("pipeline");
+  const [search, setSearch] = useSearchParams();
+  const tabParam = search.get("tab");
+  const companyParam = search.get("company");
+  const activeTab = tabParam === "companies" || tabParam === "contacts" ? tabParam : "pipeline";
+  const setActiveTab = (next: CrmTab) => {
+    setSearch((old) => {
+      const params = new URLSearchParams(old);
+      params.set("tab", next);
+      return params;
+    });
+  };
   const [selectedDealId, setSelectedDealId] = useState<string | null>(null);
   const embedded = isEmbedded();
 
@@ -864,8 +918,9 @@ export function CrmPage() {
     queryFn: () => companies.list(),
   });
   const companiesList = companiesQuery.data ?? [];
+  const company = companiesList.find((item) => item.id === companyParam);
 
-  const tabs: { key: Tab; label: TranslationKey }[] = [
+  const tabs: { key: CrmTab; label: TranslationKey }[] = [
     { key: "pipeline", label: "crm.tab.pipeline" },
     { key: "companies", label: "crm.tab.companies" },
     { key: "contacts", label: "crm.tab.contacts" },
@@ -922,15 +977,31 @@ export function CrmPage() {
               </button>
             ))}
           </div>
+          {companiesList.length > 0 && <Select id="crm-company-filter" label={copy.company} value={company?.id ?? ""}
+            onChange={(event) => {
+              const next = event.target.value;
+              setSearch((old) => {
+                const params = new URLSearchParams(old);
+                if (next) params.set("company", next);
+                else params.delete("company");
+                return params;
+              });
+            }}>
+            <option value="">{copy.allCompanies}</option>
+            {companiesList.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </Select>}
         </div>
         <div id="crm-panel-pipeline" aria-labelledby="crm-tab-pipeline" role="tabpanel" hidden={activeTab !== "pipeline"}>
-          {activeTab === "pipeline" && <PipelineTab onDealClick={setSelectedDealId} />}
+          {activeTab === "pipeline" && <PipelineTab onDealClick={setSelectedDealId} companyId={company?.id} />}
         </div>
         <div id="crm-panel-companies" aria-labelledby="crm-tab-companies" role="tabpanel" hidden={activeTab !== "companies"}>
-          {activeTab === "companies" && <CompaniesTab />}
+          {activeTab === "companies" && <>
+            {company && <CompanyRelated key={company.id} company={company} productId={productId} />}
+            <CompaniesTab companyId={company?.id} />
+          </>}
         </div>
         <div id="crm-panel-contacts" aria-labelledby="crm-tab-contacts" role="tabpanel" hidden={activeTab !== "contacts"}>
-          {activeTab === "contacts" && <ContactsTab companiesList={companiesList} />}
+          {activeTab === "contacts" && <ContactsTab companiesList={companiesList} companyId={company?.id} />}
         </div>
       </main>
 

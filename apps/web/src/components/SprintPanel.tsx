@@ -8,7 +8,9 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { clsx } from "clsx";
-import { sprints as sprintsApi, type Sprint } from "../lib/api";
+import { Link } from "react-router-dom";
+import { companies, sprints as sprintsApi, type Sprint } from "../lib/api";
+import { crmPath } from "../lib/crm";
 import { qk } from "../lib/queryKeys";
 import { useT, useLang } from "../lib/i18n";
 import { capacityReading, daysLeft, formatHours, formatWindow, sprintStateClass, sprintTone } from "../lib/sprints";
@@ -25,6 +27,10 @@ interface Props {
 export function SprintPanel({ sprint, onEdit, onClose }: Props) {
   const t = useT();
   const { lang } = useLang();
+  const companiesQuery = useQuery({
+    queryKey: qk.companies(), queryFn: companies.list, enabled: !!sprint.company_id,
+  });
+  const company = companiesQuery.data?.find((item) => item.id === sprint.company_id);
 
   const burndownQuery = useQuery({
     queryKey: qk.sprintBurndown(sprint.id),
@@ -47,6 +53,8 @@ export function SprintPanel({ sprint, onEdit, onClose }: Props) {
           </span>
           <span className="ml-auto text-xs text-gray-600">{formatWindow(sprint, lang)}</span>
         </div>
+        {company && <Link className="qf-crm-record-name mb-2 inline-flex text-sm"
+          to={crmPath("companies", company.id)}>{company.name}</Link>}
 
         {sprint.goal ? (
           <p className="mb-3 text-sm leading-relaxed text-gray-600">{sprint.goal}</p>

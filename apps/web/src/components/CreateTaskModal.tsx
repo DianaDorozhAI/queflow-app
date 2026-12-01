@@ -43,6 +43,7 @@ interface Props {
   defaultStatus?: string;
   /** Optional deal to link the created task to */
   dealId?: string;
+  defaultCompanyId?: string;
   /** When set, the modal opens in «Задача» mode with «входит в процесс»
    *  pre-selected to this process; the kind toggle and the process field are
    *  locked. Used by the drawer's «+ Добавить подзадачу». */
@@ -57,6 +58,7 @@ export function CreateTaskModal({
   productId,
   defaultStatus,
   dealId,
+  defaultCompanyId,
   initialParentId,
 }: Props) {
   const queryClient = useQueryClient();
@@ -77,7 +79,7 @@ export function CreateTaskModal({
   const [sprintId, setSprintId] = useState<string | undefined>();
   const [estimate, setEstimate] = useState<string>("");
   const [parentId, setParentId] = useState<string | undefined>();
-  const [companyId, setCompanyId] = useState<string | undefined>();
+  const [companyId, setCompanyId] = useState(defaultCompanyId);
   const [customFields, setCustomFields] = useState<Record<string, unknown>>({});
   const [files, setFiles] = useState<Record<string, File>>({});
   // Universal attachments (drag-drop / paste / browse) for ANY task type —
@@ -238,6 +240,7 @@ export function CreateTaskModal({
       if (dealId) {
         queryClient.invalidateQueries({ queryKey: qk.dealTasks(dealId) });
       }
+      if (companyId) queryClient.invalidateQueries({ queryKey: qk.companyTasks(companyId) });
       handleClose();
     },
     onError: (err) => {
@@ -293,7 +296,7 @@ export function CreateTaskModal({
     setAssigneeId(undefined);
     setDueDate(undefined);
     setParentId(undefined);
-    setCompanyId(undefined);
+    setCompanyId(defaultCompanyId);
     setCustomFields({});
     setFiles({});
     setAttachFiles([]);

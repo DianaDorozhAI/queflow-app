@@ -25,6 +25,7 @@ class Workspace(Base, TimestampMixin):
     id: Mapped[uuid.UUID] = uuid_pk()
     name: Mapped[str] = mapped_column(Text, nullable=False)
     slug: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    crm_stages: Mapped[list[dict[str, str | None]] | None] = mapped_column(JSONB(none_as_null=True))
 
     members: Mapped[list["Member"]] = relationship(back_populates="workspace")
     products: Mapped[list["Product"]] = relationship(back_populates="workspace")

@@ -9,7 +9,7 @@
 
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { WorkspaceHeader } from "../components/WorkspaceHeader";
 import {
   products,
@@ -118,10 +118,13 @@ export function TimelinePage() {
   const t = useT();
   const embedded = isEmbedded();
 
-  const [view, setView] = useState<ViewMode>("roadmap");
+  const [search] = useSearchParams();
+  const linkedSprint = search.get("sprint");
+  const linkedProduct = search.get("product");
+  const [view, setView] = useState<ViewMode>(linkedSprint ? "sprint" : "roadmap");
   const [mode, setMode] = useState<ScaleMode>("week");
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
-  const [sprintId, setSprintId] = useState<string | null>(null);
+  const [sprintId, setSprintId] = useState<string | null>(linkedSprint);
   const [dialog, setDialog] = useState<SprintDialogMode | null>(null);
   const [rescheduleError, setRescheduleError] = useState<string | null>(null);
 
@@ -131,7 +134,7 @@ export function TimelinePage() {
     queryKey: qk.products(),
     queryFn: () => products.list(),
   });
-  const productId = productsQuery.data?.[0]?.id;
+  const productId = productsQuery.data?.find((product) => product.id === linkedProduct)?.id ?? productsQuery.data?.[0]?.id;
 
   const statusesQuery = useQuery({
     queryKey: productId ? qk.statuses(productId) : ["noop"],

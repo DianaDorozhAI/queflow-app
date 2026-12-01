@@ -170,8 +170,8 @@ const ru = {
   "priority.high": "Высокий",
 
   // ── Task ↔ CRM client/company link ────────────────────────────────────────
-  "task.client": "Клиент / БД",
-  "task.noClient": "— нет —",
+  "task.client": "Компания CRM",
+  "task.noClient": "Без компании",
 
   // ── Processes (задачи-контейнеры, как эпики) ──────────────────────────────
   "process.inProcess": "Входит в процесс",
@@ -324,7 +324,7 @@ const ru = {
   // ── Deal drawer ───────────────────────────────────────────────────────────
   "crm.drawer.title": "Детали сделки",
   "crm.drawer.close": "Закрыть",
-  "crm.drawer.stage": "Стадия",
+  "crm.drawer.stage": "Этап",
   "crm.drawer.company": "Компания",
   "crm.drawer.contact": "Контакт",
   "crm.drawer.value": "Сумма",

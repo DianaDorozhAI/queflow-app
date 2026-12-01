@@ -5,10 +5,11 @@
 // named open sprint, or back to the backlog, with the count shown either way.
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { sprints as sprintsApi, ApiError, type Sprint, type SprintState } from "../lib/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { sprints as sprintsApi, companies, ApiError, type Sprint, type SprintState } from "../lib/api";
+import { crmCopy } from "../lib/crmCopy";
 import { qk } from "../lib/queryKeys";
-import { useT } from "../lib/i18n";
+import { useLang, useT } from "../lib/i18n";
 import { carryOverTargets } from "../lib/sprints";
 import { Modal } from "./ui/Modal";
 import { Button } from "./ui/Button";
@@ -23,6 +24,7 @@ interface Props {
   productId: string;
   /** The sprint being edited or closed; ignored in create mode. */
   sprint?: Sprint | null;
+  initialCompanyId?: string;
   /** All sprints of the product — the carry-over picker reads from these. */
   allSprints: Sprint[];
   onClose: () => void;
@@ -32,12 +34,16 @@ interface Props {
 
 const STATES: SprintState[] = ["planned", "active", "closed"];
 
-export function SprintModal({ open, mode, productId, sprint, allSprints, onClose, onSaved }: Props) {
+export function SprintModal({ open, mode, productId, sprint, initialCompanyId, allSprints, onClose, onSaved }: Props) {
   const t = useT();
+  const { lang } = useLang();
+  const copy = crmCopy[lang];
   const queryClient = useQueryClient();
+  const companyQuery = useQuery({ queryKey: qk.companies(), queryFn: companies.list, enabled: open && mode !== "close" });
 
   const [name, setName] = useState("");
   const [goal, setGoal] = useState("");
+  const [companyId, setCompanyId] = useState("");
   const [startsOn, setStartsOn] = useState("");
   const [endsOn, setEndsOn] = useState("");
   const [capacity, setCapacity] = useState("");
@@ -56,6 +62,7 @@ export function SprintModal({ open, mode, productId, sprint, allSprints, onClose
         `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       setName("");
       setGoal("");
+      setCompanyId(initialCompanyId ?? "");
       setStartsOn(iso(today));
       setEndsOn(iso(in14));
       setCapacity("");
@@ -63,16 +70,21 @@ export function SprintModal({ open, mode, productId, sprint, allSprints, onClose
     } else if (sprint) {
       setName(sprint.name);
       setGoal(sprint.goal ?? "");
+      setCompanyId(sprint.company_id ?? "");
       setStartsOn(sprint.starts_on);
       setEndsOn(sprint.ends_on);
       setCapacity(sprint.capacity_hours ?? "");
       setState(sprint.state);
       setCarryTo("");
     }
-  }, [open, mode, sprint]);
+  }, [open, mode, sprint, initialCompanyId]);
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: qk.sprints(productId) });
+    if (companyId) queryClient.invalidateQueries({ queryKey: qk.companySprints(companyId) });
+    if (sprint?.company_id && sprint.company_id !== companyId) {
+      queryClient.invalidateQueries({ queryKey: qk.companySprints(sprint.company_id) });
+    }
     queryClient.invalidateQueries({ queryKey: ["tasks"] });
     if (sprint) queryClient.invalidateQueries({ queryKey: qk.sprintBurndown(sprint.id) });
   };
@@ -84,6 +96,7 @@ export function SprintModal({ open, mode, productId, sprint, allSprints, onClose
       if (mode === "create") {
         return sprintsApi.create({
           product_id: productId,
+          company_id: companyId || null,
           name: name.trim(),
           goal: goal.trim() || null,
           starts_on: startsOn,
@@ -93,6 +106,7 @@ export function SprintModal({ open, mode, productId, sprint, allSprints, onClose
         });
       }
       return sprintsApi.patch(sprint!.id, {
+        company_id: companyId !== (sprint?.company_id ?? "") ? companyId || null : undefined,
         name: name.trim(),
         goal: goal.trim() || null,
         starts_on: startsOn,
@@ -200,6 +214,11 @@ export function SprintModal({ open, mode, productId, sprint, allSprints, onClose
               placeholder="S-32"
               required
             />
+            <Select label={copy.company} value={companyId} disabled={!companyQuery.isSuccess}
+              onChange={(event) => setCompanyId(event.target.value)}>
+              <option value="">{copy.noCompany}</option>
+              {companyQuery.data?.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}
+            </Select>
             <Textarea
               label={t("sprint.goal")}
               value={goal}

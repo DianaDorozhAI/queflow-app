@@ -25,6 +25,7 @@ from app.schemas.sprint import (
     SprintPatch,
 )
 from app.services.auth import get_current_member
+from app.services.crm import assert_company_in_workspace
 from app.services.sprints import (
     assert_product_in_workspace,
     assert_single_active,
@@ -59,6 +60,7 @@ async def list_sprints(
     current: Annotated[Member, Depends(get_current_member)],
     session: Annotated[AsyncSession, Depends(get_session)],
     product_id: Annotated[UUID | None, Query()] = None,
+    company_id: Annotated[UUID | None, Query()] = None,
     state: Annotated[str | None, Query()] = None,
 ) -> list[SprintOut]:
     """Sprints of the caller's workspace, newest window first. Each carries its
@@ -66,6 +68,8 @@ async def list_sprints(
     stmt = select(Sprint).where(Sprint.workspace_id == current.workspace_id)
     if product_id is not None:
         stmt = stmt.where(Sprint.product_id == product_id)
+    if company_id is not None:
+        stmt = stmt.where(Sprint.company_id == company_id)
     if state is not None:
         validate_state(state)
         stmt = stmt.where(Sprint.state == state)
@@ -82,6 +86,8 @@ async def create_sprint(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> SprintOut:
     await assert_product_in_workspace(session, body.product_id, current.workspace_id)
+    if body.company_id is not None:
+        await assert_company_in_workspace(session, body.company_id, current.workspace_id)
 
     state = body.state or "planned"
     validate_state(state)
@@ -91,6 +97,7 @@ async def create_sprint(
     sprint = Sprint(
         workspace_id=current.workspace_id,
         product_id=body.product_id,
+        company_id=body.company_id,
         name=body.name,
         goal=body.goal,
         starts_on=body.starts_on,
@@ -123,6 +130,8 @@ async def update_sprint(
 ) -> SprintOut:
     sprint = await get_owned_sprint(session, sprint_id, current.workspace_id)
     fields_set = body.model_fields_set
+    if body.company_id is not None:
+        await assert_company_in_workspace(session, body.company_id, current.workspace_id)
 
     if "state" in fields_set and body.state is not None:
         validate_state(body.state)

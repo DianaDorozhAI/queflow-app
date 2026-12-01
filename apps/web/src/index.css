@@ -167,7 +167,6 @@
   margin-bottom: 20px;
 }
 
-.qf-board-intro > div:first-child { background: color-mix(in srgb, var(--qf-lime) 43%, var(--qf-paper)); }
 
 .qf-board-intro .qf-open-tasks {
   display: flex;

@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,8 +18,19 @@ from app.models import Company, Member
 from app.schemas.crm import CompanyCreate, CompanyOut, CompanyPatch
 from app.services.auth import get_current_member
 from app.services.crm import get_owned_company, reject_null_fields
+from app.services.crm_import import ImportReport, import_crm_csv
 
 router = APIRouter(prefix="/companies", tags=["companies"])
+
+
+@router.post("/import", response_model=ImportReport)
+async def import_companies(
+    file: Annotated[UploadFile, File()],
+    current: Annotated[Member, Depends(get_current_member)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+    preview: Annotated[bool, Query()] = True,
+) -> ImportReport:
+    return await import_crm_csv(session, current.workspace_id, file, "companies", preview=preview)
 
 
 @router.get("", response_model=list[CompanyOut])

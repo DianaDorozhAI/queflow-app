@@ -4,13 +4,13 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, SecretStr, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_session
-from app.models import AiAttempt, ManagedAgent, Member, ModelConnection, Task
+from app.models import AiAttempt, AiLaunchTemplate, ManagedAgent, Member, ModelConnection, Task
 from app.services import ai_workflows, model_provider
 from app.services.auth import get_current_member
 
@@ -50,6 +50,15 @@ class SetupOut(BaseModel):
 class StartIn(BaseModel):
     worker_id: UUID
     reviewer_id: UUID | None = None
+
+
+class LaunchTemplateIn(StartIn):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+
+
+class LaunchTemplateOut(LaunchTemplateIn):
+    id: UUID
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DecisionIn(BaseModel):
@@ -204,6 +213,73 @@ async def edit_profile(
         body.model,
     )
     return _profile_out(profile, agent)
+
+
+async def _owned_template(
+    session: AsyncSession, member: Member, template_id: UUID
+) -> AiLaunchTemplate:
+    template = await session.scalar(
+        select(AiLaunchTemplate)
+        .where(AiLaunchTemplate.id == template_id, AiLaunchTemplate.owner_id == member.id)
+        .with_for_update()
+    )
+    if template is None:
+        raise HTTPException(404, "template_not_found")
+    return template
+
+
+async def _validate_template(
+    body: LaunchTemplateIn, current: Member, session: AsyncSession
+) -> None:
+    if body.worker_id == body.reviewer_id:
+        raise HTTPException(422, "distinct_agents_required")
+    await _owned_profile(session, current, body.worker_id)
+    if body.reviewer_id is not None:
+        await _owned_profile(session, current, body.reviewer_id)
+
+
+@router.get("/templates", response_model=list[LaunchTemplateOut])
+async def list_templates(current: Human, session: Session) -> list[LaunchTemplateOut]:
+    _require_human(current)
+    templates = await session.scalars(
+        select(AiLaunchTemplate)
+        .where(AiLaunchTemplate.owner_id == current.id)
+        .order_by(AiLaunchTemplate.name, AiLaunchTemplate.id)
+    )
+    return [LaunchTemplateOut.model_validate(template) for template in templates]
+
+
+@router.post("/templates", status_code=201, response_model=LaunchTemplateOut)
+async def create_template(
+    body: LaunchTemplateIn, current: Human, session: Session
+) -> LaunchTemplateOut:
+    _require_human(current)
+    await _validate_template(body, current, session)
+    template = AiLaunchTemplate(owner_id=current.id, **body.model_dump())
+    session.add(template)
+    await session.flush()
+    return LaunchTemplateOut.model_validate(template)
+
+
+@router.put("/templates/{template_id}", response_model=LaunchTemplateOut)
+async def edit_template(
+    template_id: UUID, body: LaunchTemplateIn, current: Human, session: Session
+) -> LaunchTemplateOut:
+    _require_human(current)
+    template = await _owned_template(session, current, template_id)
+    await _validate_template(body, current, session)
+    template.name = body.name
+    template.worker_id = body.worker_id
+    template.reviewer_id = body.reviewer_id
+    return LaunchTemplateOut.model_validate(template)
+
+
+@router.delete("/templates/{template_id}", status_code=204)
+async def delete_template(template_id: UUID, current: Human, session: Session) -> Response:
+    _require_human(current)
+    template = await _owned_template(session, current, template_id)
+    await session.delete(template)
+    return Response(status_code=204)
 
 
 async def _task(session: AsyncSession, current: Member, task_id: UUID, lock=False) -> Task:

@@ -12,6 +12,64 @@ from app.services import ai_workflows, model_provider
 
 
 @pytest.mark.asyncio
+async def test_launch_templates_are_reusable_and_private(client, monkeypatch):
+    monkeypatch.setattr(settings, "model_encryption_key", Fernet.generate_key().decode())
+
+    async def fake_complete(**_):
+        return "OK"
+
+    monkeypatch.setattr(model_provider, "complete", fake_complete)
+    owner = await _signup(client)
+    stranger = await _signup(client, slug="unrelated", email="owner@unrelated.example")
+    connection = {"api_key": "test-provider-key", "model": "worker-model"}
+    for member in (owner, stranger):
+        saved = await client.put("/ai/connection", headers=member, json=connection)
+        assert saved.status_code == 200
+    _, agent, task_id, _, _ = await _bootstrap_agent_task(client, owner)
+    assert (
+        await client.patch(f"/tasks/{task_id}", headers=owner, json={"assignee_id": None})
+    ).status_code == 200
+
+    profiles = []
+    for name in ("Analyst", "Reviewer"):
+        response = await client.post(
+            "/ai/profiles", headers=owner, json={"name": name, "instructions": "Check the task."}
+        )
+        assert response.status_code == 201
+        profiles.append(response.json()["id"])
+    worker, reviewer = profiles
+    body = {"name": " Weekly analysis ", "worker_id": worker, "reviewer_id": reviewer}
+    path = "/ai/templates"
+    saved = await client.post(path, headers=owner, json=body)
+    assert saved.status_code == 201 and saved.json()["name"] == "Weekly analysis"
+    template = saved.json()
+    template_path = f"{path}/{template['id']}"
+    assert (await client.get(path, headers=owner)).json() == [template]
+    assert (await client.get(path, headers=stranger)).json() == []
+    assert (await client.get(path, headers=agent)).status_code == 401
+    assert (await client.put(template_path, headers=stranger, json=body)).status_code == 404
+    assert (await client.delete(template_path, headers=stranger)).status_code == 404
+    assert (await client.post(path, headers=stranger, json=body)).status_code == 404
+    duplicate_agent = {**body, "reviewer_id": worker}
+    assert (await client.post(path, headers=owner, json=duplicate_agent)).status_code == 422
+
+    workflow = f"/ai/tasks/{task_id}"
+    assert (await client.get(workflow, headers=owner)).json()["attempts"] == []
+    changed = await client.put(
+        template_path, headers=owner, json={**body, "name": "Solo analysis", "reviewer_id": None}
+    )
+    assert changed.status_code == 200 and changed.json()["reviewer_id"] is None
+    selection = {
+        key: changed.json()[key] for key in ("worker_id", "reviewer_id")
+    }
+    started = await client.post(f"{workflow}/start", headers=owner, json=selection)
+    assert started.status_code == 201 and started.json()["attempts"][0]["reviewer"] is None
+    assert (await client.delete(template_path, headers=owner)).status_code == 204
+    assert (await client.get(path, headers=owner)).json() == []
+    assert len((await client.get(workflow, headers=owner)).json()["attempts"]) == 1
+
+
+@pytest.mark.asyncio
 async def test_managed_workflow_with_human_rework(client, session_factory, monkeypatch):
     monkeypatch.setattr(settings, "model_encryption_key", Fernet.generate_key().decode())
     contexts = []

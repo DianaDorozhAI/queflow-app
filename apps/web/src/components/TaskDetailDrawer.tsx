@@ -8,6 +8,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { clsx } from "clsx";
+import { Link } from "react-router-dom";
 import {
   taskDetail,
   tasks,
@@ -26,6 +27,7 @@ import {
   type Member,
 } from "../lib/api";
 import { qk } from "../lib/queryKeys";
+import { crmPath } from "../lib/crm";
 import { sprints as sprintsApi } from "../lib/api";
 import { flattenAreas } from "../lib/areaUtils";
 import { sprintTone } from "../lib/sprints";
@@ -554,9 +556,14 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
       }
       return tasks.patch(taskId!, body);
     },
-    onSuccess: () => {
+    onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: qk.taskDetail(taskId!) });
       queryClient.invalidateQueries({ queryKey: qk.tasks(productId) });
+      if (currentTask?.company_id) queryClient.invalidateQueries({ queryKey: qk.companyTasks(currentTask.company_id) });
+      if (saved.company_id && saved.company_id !== currentTask?.company_id) {
+        queryClient.invalidateQueries({ queryKey: qk.companyTasks(saved.company_id) });
+      }
+      if (saved.deal_id) queryClient.invalidateQueries({ queryKey: qk.dealTasks(saved.deal_id) });
       // Refresh the audit log («История») — the edit produced new events.
       queryClient.invalidateQueries({ queryKey: qk.taskEvents(taskId!) });
       setEditMode(false);
@@ -572,6 +579,8 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
     mutationFn: () => tasks.delete(taskId!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.tasks(productId) });
+      if (currentTask?.company_id) queryClient.invalidateQueries({ queryKey: qk.companyTasks(currentTask.company_id) });
+      if (currentTask?.deal_id) queryClient.invalidateQueries({ queryKey: qk.dealTasks(currentTask.deal_id) });
       setConfirmDelete(false);
       setDeleteError(null);
       onClose();
@@ -694,10 +703,7 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
               (task.area_id
                 ? flatAreas.find((a) => a.id === task.area_id)?.label ?? task.area_id
                 : t("drawer.noArea"));
-            const resolvedClientName = task.company_id
-              ? companiesQuery.data?.find((c) => c.id === task.company_id)?.name ??
-                task.company_id
-              : t("task.noClient");
+            const resolvedClientName = companiesQuery.data?.find((c) => c.id === task.company_id)?.name;
             const resolvedReporterName = task.reporter_id
               ? membersQuery.data?.find((m) => m.id === task.reporter_id)?.display_name ??
                 task.reporter_id
@@ -939,7 +945,10 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
                         <div><dt>{t("createTask.dueDate")}</dt><dd><time dateTime={task.due_date}>{task.due_date}</time></dd></div>
                       )}
                       {(task.area_id || task.area_path) && <div><dt>{t("drawer.fieldArea")}</dt><dd>{resolvedAreaName}</dd></div>}
-                      {task.company_id && <div><dt>{t("task.client")}</dt><dd>{resolvedClientName}</dd></div>}
+                      {task.company_id && resolvedClientName && <div>
+                        <dt>{t("task.client")}</dt>
+                        <dd><Link className="qf-crm-record-name" to={crmPath("companies", task.company_id)}>{resolvedClientName}</Link></dd>
+                      </div>}
                       {!isProcess && task.parent_id && (
                         <div>
                           <dt>{t("process.inProcess")}</dt>

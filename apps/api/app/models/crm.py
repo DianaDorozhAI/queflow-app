@@ -2,8 +2,7 @@
 
 Mirrors the Task pattern: ``uuid_pk`` PKs, ``TimestampMixin``, a soft-delete
 ``is_deleted`` flag, and an indexed ``workspace_id``. Pipeline ``stage`` is a
-plain ``String`` (validated in the service layer against ``DEAL_STAGES``, NOT a
-DB CHECK) so per-workspace configurable stages stay a single migration away.
+plain ``String`` validated against the workspace's pipeline.
 """
 
 import uuid
@@ -16,8 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin, uuid_pk
 
-# Fixed this increment (config later). Validated in app/services/crm.py, like
-# task status — keeps the path open for per-workspace stages without an enum.
+# Stable keys for the stages of workspaces without a custom pipeline.
 DEAL_STAGES = ("lead", "qualified", "proposal", "won", "lost")
 
 
@@ -75,7 +73,7 @@ class Deal(Base, TimestampMixin):
     contact_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("contact.id", ondelete="SET NULL")
     )
-    # Validated against DEAL_STAGES in the service layer (not a DB CHECK).
+    # Validated against the workspace pipeline in the service layer.
     stage: Mapped[str] = mapped_column(String(32), nullable=False, default="lead", index=True)
     # display-only precision (MVP); serialized as a float in JSON.
     value: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))

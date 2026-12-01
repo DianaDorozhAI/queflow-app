@@ -184,7 +184,8 @@ button.qf-gantt-group:hover { background: var(--qf-view-accent); }
 
 .qf-crm-pipeline {
   display: grid;
-  grid-template-columns: repeat(5, minmax(210px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(210px, 1fr);
   gap: 12px;
   overflow: auto;
   padding: 2px 2px 12px;
@@ -313,10 +314,54 @@ button.qf-gantt-group:hover { background: var(--qf-view-accent); }
 .qf-crm-table tbody tr:hover { background: var(--qf-paper); }
 .qf-crm-table tbody td { color: var(--qf-view-muted); }
 .qf-crm-record-name { color: var(--qf-ink); font-weight: 620; text-align: left; }
+.qf-crm-record-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .qf-crm-record-notes { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qf-crm-row-actions { text-align: right; }
 .qf-crm-delete { border-radius: 999px; padding: 6px 9px; color: #a33145; font-size: .78rem; white-space: nowrap; }
 .qf-crm-delete:hover { background: #f9e9ed; }
+.qf-crm-related { margin-bottom: 20px; }
+.qf-crm-related-list, .qf-crm-stage-form, .qf-crm-import-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  border-radius: 16px;
+  padding: 14px;
+  background: var(--qf-paper);
+}
+.qf-crm-stage-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--qf-line);
+  border-radius: 14px;
+}
+.qf-crm-stage-form { margin-top: 16px; }
+.qf-crm-import-field { font-size: .875rem; overflow: hidden; }
+.qf-crm-import-field label {
+  justify-self: start;
+  padding: 8px 14px;
+  border: 1px solid var(--qf-line);
+  border-radius: 999px;
+  background: white;
+  color: var(--qf-ink);
+  font-weight: 580;
+  cursor: pointer;
+}
+.qf-crm-import-field input:focus-visible + label { outline: 2px solid var(--qf-focus); outline-offset: 2px; }
+.qf-crm-import-field input:disabled + label { opacity: .6; cursor: wait; }
+.qf-crm-import-preview {
+  max-height: 18rem;
+  overflow: auto;
+  border: 1px solid var(--qf-line);
+  border-radius: 14px;
+}
+.qf-crm-import-preview th:nth-child(2) { width: 42%; }
+.qf-crm-import-preview th, .qf-crm-import-preview td { padding-inline: clamp(8px, 2vw, 14px); }
+.qf-crm-import-preview td { overflow-wrap: anywhere; }
+.qf-crm-import-preview thead { position: sticky; top: 0; }
 
 @media (max-width: 700px) {
   .qf-timeline-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

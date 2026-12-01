@@ -48,6 +48,106 @@ async def _feature_task(client, headers, *, deal_id=None) -> dict:
     return resp.json()
 
 
+@pytest.mark.asyncio
+async def test_custom_pipeline_moves_deals_and_isolates_workspaces(client):
+    headers = await _signup(client, "stages", "stages@example.com")
+    other = await _signup(client, "other-stages", "other@example.com")
+    stages_url = "/deals/stages"
+    defaults = (await client.get(stages_url, headers=headers)).json()
+    assert [stage["id"] for stage in defaults] == ["lead", "qualified", "proposal", "won", "lost"]
+    added = await client.post(
+        stages_url, headers=headers, json={"name": "Follow-up", "after_stage": "qualified"}
+    )
+    assert added.status_code == 201
+    stage_id = added.json()[2]["id"]
+    stage_url = f"{stages_url}/{stage_id}"
+    renamed = await client.patch(stage_url, headers=headers, json={"name": "Waiting for reply"})
+    assert renamed.status_code == 200 and renamed.json()[2]["name"] == "Waiting for reply"
+    created = await client.post(
+        "/deals", headers=headers, json={"title": "Deal", "stage": stage_id}
+    )
+    assert created.status_code == 201
+    assert (await client.get(stages_url, headers=other)).json() == defaults
+    blocked = await client.delete(stage_url, headers=headers)
+    assert blocked.status_code == 409 and blocked.json()["detail"] == "stage_has_deals"
+    moved = await client.delete(f"{stage_url}?move_to=proposal", headers=headers)
+    assert moved.status_code == 200 and moved.json() == defaults
+    deal = await client.get(f"/deals/{created.json()['id']}", headers=headers)
+    assert deal.json()["stage"] == "proposal"
+    assert (await client.delete(f"{stages_url}/lead", headers=headers)).status_code == 200
+    default_deal = await client.post("/deals", headers=headers, json={"title": "New default"})
+    assert default_deal.status_code == 201 and default_deal.json()["stage"] == "qualified"
+
+
+@pytest.mark.asyncio
+async def test_csv_import_links_contacts_and_company_lists_tasks_and_sprints(client):
+    headers = await _signup(client, "import-test", "import@example.com")
+    other = await _signup(client, "other-import", "other@example.com")
+    companies_csv = {
+        "file": (
+            "companies.csv",
+            ("Название;Домен;Заметки\n"
+             'Север;sever.test;"Проверка; заметка"\n'
+             "Дубль;https://www.sever.test/;\n").encode("cp1251"),
+            "text/csv",
+        )
+    }
+    preview = await client.post("/companies/import", headers=headers, files=companies_csv)
+    assert preview.status_code == 200
+    assert preview.json()["ready"] == 1 and preview.json()["duplicates"] == 1
+    assert (await client.get("/companies", headers=headers)).json() == []
+    imported = await client.post(
+        "/companies/import?preview=false", headers=headers, files=companies_csv
+    )
+    assert imported.status_code == 200 and imported.json()["ready"] == 1
+    company = (await client.get("/companies", headers=headers)).json()[0]
+    assert company["notes"] == "Проверка; заметка"
+
+    contacts_csv = {
+        "file": (
+            "contacts.csv",
+            ("Name,Company,Email\n"
+             "Anna,SEVER.TEST,Anna@example.test\n"
+             "Anna again,Север,anna@example.test\n"
+             "Orphan,unknown.test,orphan@example.test\n").encode("utf-8-sig"),
+            "text/csv",
+        )
+    }
+    result = await client.post(
+        "/contacts/import?preview=false", headers=headers, files=contacts_csv
+    )
+    assert result.status_code == 200
+    assert [row["status"] for row in result.json()["rows"]] == ["ready", "duplicate", "invalid"]
+    repeated = await client.post(
+        "/contacts/import?preview=false", headers=headers, files=contacts_csv
+    )
+    assert repeated.json()["ready"] == 0
+    company_id = company["id"]
+    contact = (await client.get(f"/contacts?company_id={company_id}", headers=headers)).json()[0]
+    assert contact["display_name"] == "Anna"
+    task = await _feature_task(client, headers)
+    patch = await client.patch(
+        f"/tasks/{task['id']}", headers=headers, json={"company_id": company_id}
+    )
+    assert patch.status_code == 200
+    sprint_data = {
+        "name": "Customer sprint",
+        "product_id": task["product_id"],
+        "company_id": company_id,
+        "starts_on": "2026-12-01",
+        "ends_on": "2026-12-14",
+    }
+    sprint = await client.post("/sprints", headers=headers, json=sprint_data)
+    assert sprint.status_code == 201 and sprint.json()["company_id"] == company_id
+    assert len((await client.get(f"/sprints?company_id={company_id}", headers=headers)).json()) == 1
+    assert len((await client.get(f"/tasks?company_id={company_id}", headers=headers)).json()) == 1
+    assert (await client.get(f"/sprints?company_id={company_id}", headers=other)).json() == []
+    clear = await client.patch(
+        f"/sprints/{sprint.json()['id']}", headers=headers, json={"company_id": None}
+    )
+    assert clear.status_code == 200 and clear.json()["company_id"] is None
+
+
 # --- Company CRUD ------------------------------------------------------------
 
 

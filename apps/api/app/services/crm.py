@@ -11,8 +11,9 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Company, Contact, Deal, Member
+from app.models import Company, Contact, Deal, Member, Workspace
 from app.models.crm import DEAL_STAGES
+from app.schemas.crm import DealStageOut
 
 # 422 by numeric literal — same rationale as services/tasks.py (the named
 # Starlette constant was renamed/deprecated; the literal is warning-free).
@@ -82,9 +83,27 @@ async def get_owned_deal(session: AsyncSession, deal_id: UUID, workspace_id: UUI
 # --- Validation --------------------------------------------------------------
 
 
-def validate_stage(stage: str) -> None:
-    if stage not in DEAL_STAGES:
-        valid = ", ".join(DEAL_STAGES)
+async def crm_workspace(
+    session: AsyncSession, workspace_id: UUID, *, lock: bool = False
+) -> Workspace:
+    workspace = await session.get(
+        Workspace, workspace_id, with_for_update=lock, populate_existing=lock
+    )
+    if workspace is None:
+        raise _not_found("Workspace not found")
+    return workspace
+
+
+def pipeline_stages(workspace: Workspace) -> list[DealStageOut]:
+    if workspace.crm_stages is None:
+        return [DealStageOut(id=key) for key in DEAL_STAGES]
+    return [DealStageOut.model_validate(item) for item in workspace.crm_stages]
+
+
+def validate_stage(stage: str, stages: list[DealStageOut]) -> None:
+    keys = [item.id for item in stages]
+    if stage not in keys:
+        valid = ", ".join(keys)
         raise _unprocessable(f"Invalid stage '{stage}'; expected one of {valid}")
 
 

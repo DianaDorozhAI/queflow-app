@@ -66,7 +66,7 @@ _TABLES = (
     "company", "contact", "deal", "sprint", "task",
     "comment", "attachment",
     "api_key", "personal_access_token", "agent_session", "agent_activity", "member_channel",
-    "task_event", "model_connection", "managed_agent", "ai_attempt",
+    "task_event", "model_connection", "managed_agent", "ai_attempt", "ai_launch_template",
 )
 
 session_factory = async_sessionmaker(bind=engine, expire_on_commit=False, autoflush=False)
@@ -96,11 +96,24 @@ def _upgrade_dev_task_columns(sync_conn) -> None:
 
 
 async def _init_db() -> None:
+    from sqlalchemy import text
+
     from app.models import Base
+
     tables = [Base.metadata.tables[name] for name in _TABLES]
     async with engine.begin() as conn:
         await conn.run_sync(lambda c: Base.metadata.create_all(c, tables=tables))
         await conn.run_sync(_upgrade_dev_task_columns)
+        for table, field, definition in (
+            ("workspace", "crm_stages", "JSON"),
+            ("sprint", "company_id", "CHAR(36) REFERENCES company(id) ON DELETE SET NULL"),
+        ):
+            columns = await conn.execute(text(f"PRAGMA table_info({table})"))
+            if field not in {row[1] for row in columns}:
+                await conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {field} {definition}"))
+        await conn.execute(
+            text("CREATE INDEX IF NOT EXISTS ix_sprint_company_id ON sprint (company_id)")
+        )
 
 
 def main() -> None:
