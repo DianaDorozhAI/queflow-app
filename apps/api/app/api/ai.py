@@ -49,7 +49,7 @@ class SetupOut(BaseModel):
 
 class StartIn(BaseModel):
     worker_id: UUID
-    reviewer_id: UUID
+    reviewer_id: UUID | None = None
 
 
 class DecisionIn(BaseModel):
@@ -64,7 +64,7 @@ class AttemptOut(BaseModel):
     state: str
     created_at: datetime
     worker: str
-    reviewer: str
+    reviewer: str | None
     draft: str | None
     review: ai_workflows.ReviewResult | None
     feedback: str | None
@@ -234,7 +234,7 @@ def _attempt_out(attempt: AiAttempt) -> AttemptOut:
                 )
             },
             "worker": attempt.snapshot["work"]["name"],
-            "reviewer": attempt.snapshot["review"]["name"],
+            "reviewer": attempt.snapshot.get("review", {}).get("name"),
         }
     )
 
@@ -297,7 +297,10 @@ async def start(task_id: UUID, body: StartIn, current: Human, session: Session) 
         "initial_status": task.status,
         "provider": connection.provider,
     }
-    for stage, key in (("work", body.worker_id), ("review", body.reviewer_id)):
+    profiles = {"work": body.worker_id}
+    if body.reviewer_id is not None:
+        profiles["review"] = body.reviewer_id
+    for stage, key in profiles.items():
         profile, agent = await _owned_profile(session, current, key)
         snapshot[stage] = {
             "id": str(key),
@@ -352,7 +355,7 @@ async def decide(task_id: UUID, body: DecisionIn, current: Human, session: Sessi
                     "previous_review": latest.review,
                 },
             }
-        draft = latest.draft if body.decision == "retry" else None
+        draft = latest.draft if body.decision == "retry" and "review" in snapshot else None
         session.add(
             AiAttempt(
                 task_id=task_id,

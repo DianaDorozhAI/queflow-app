@@ -89,10 +89,12 @@ const ru = {
 
   // ── Agents page ───────────────────────────────────────────────────────────
   "agents.title": "Агенты",
-  "agents.subtitle": "Управление AI-агентами и их API-ключами.",
-  "agents.create": "+ Создать агента",
-  "agents.noAgents": "Агентов пока нет. Создайте первого.",
-  "agents.createAgent": "Создать агента",
+  "agents.subtitle": "Агенты, которые получают назначенные задачи через REST API или MCP.",
+  "agents.noAgents": "Внешних агентов пока нет.",
+  "agents.createAgent": "Подключить внешнего агента",
+  "agents.createExternalDescription": "После создания выпустите ключ, чтобы агент мог получать назначенные задачи через REST API или MCP.",
+  "agents.createExternalSubmit": "Создать подключение",
+  "agents.externalNameExample": "Например, агент поддержки",
   "agents.loadingAgents": "Загрузка агентов…",
   "agents.failedAgents": "Не удалось загрузить агентов.",
   "agents.displayName": "Отображаемое имя",

@@ -89,10 +89,12 @@ const en = {
 
   // ── Agents page ───────────────────────────────────────────────────────────
   "agents.title": "Agents",
-  "agents.subtitle": "Manage AI agent members and their API keys.",
-  "agents.create": "+ Create agent",
-  "agents.noAgents": "No agents yet. Create one to get started.",
-  "agents.createAgent": "Create agent",
+  "agents.subtitle": "Agents that receive assigned tasks through the REST API or MCP.",
+  "agents.noAgents": "No external agents yet.",
+  "agents.createAgent": "Connect an external agent",
+  "agents.createExternalDescription": "After creating the connection, issue a key so your agent can receive assigned tasks through the REST API or MCP.",
+  "agents.createExternalSubmit": "Create connection",
+  "agents.externalNameExample": "e.g. Support agent",
   "agents.loadingAgents": "Loading agents…",
   "agents.failedAgents": "Failed to load agents.",
   "agents.displayName": "Display name",

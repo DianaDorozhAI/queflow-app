@@ -234,8 +234,11 @@ function CreateAgentModal({ open, onClose }: CreateAgentModalProps) {
   return (
     <Modal
       open={open}
-      onClose={handleClose}
+      onClose={() => {
+        if (!createMutation.isPending) handleClose();
+      }}
       title={t("agents.createAgent")}
+      description={t("agents.createExternalDescription")}
       footer={
         <>
           <Button
@@ -251,7 +254,7 @@ function CreateAgentModal({ open, onClose }: CreateAgentModalProps) {
             loading={createMutation.isPending}
             disabled={!displayName.trim()}
           >
-            {t("common.create")}
+            {t("agents.createExternalSubmit")}
           </Button>
         </>
       }
@@ -264,10 +267,10 @@ function CreateAgentModal({ open, onClose }: CreateAgentModalProps) {
         <Input
           label={t("agents.displayName")}
           required
-          placeholder="e.g. code-review-bot"
+          placeholder={t("agents.externalNameExample")}
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
-          autoFocus
+          data-modal-autofocus
         />
         {error && (
           <p
@@ -389,12 +392,7 @@ export function AgentsPage() {
     const agents = agentsQuery.data ?? [];
 
     if (agents.length === 0) {
-      return (
-        <EmptyState
-          message={t("agents.noAgents")}
-          action={{ label: t("agents.createAgent"), onClick: () => setCreateModalOpen(true) }}
-        />
-      );
+      return <EmptyState message={t("agents.noAgents")} />;
     }
 
     return (
@@ -429,7 +427,7 @@ export function AgentsPage() {
               <p className="text-sm text-gray-500">{t("agents.subtitle")}</p>
             </div>
             <Button onClick={() => setCreateModalOpen(true)} size="sm">
-              {t("agents.create")}
+              {t("agents.createAgent")}
             </Button>
            </div>
            {renderBody()}

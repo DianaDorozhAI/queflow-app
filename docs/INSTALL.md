@@ -18,7 +18,7 @@ docker compose run --rm --no-deps api python -c "from cryptography.fernet import
 
 2. Put the result in `QUEFLOW_MODEL_ENCRYPTION_KEY` in your local `.env`. Run `docker compose up -d --force-recreate api`. Keep that value stable to read any previously saved provider keys.
 3. In **Agents**, choose **OpenAI API**, enter your own key, choose a model available to it, and select **Test and save**. Requests use your account and may incur costs.
-4. Create two profiles with different instructions. Open a task, choose a worker and a reviewer, and start the run.
+4. Create an agent profile with instructions for the work you want it to do. Choose it in a task and start the run. To add an AI review, select a second profile before starting.
 5. Read the draft and review. Accept the result or request changes. Each attempt stays on the task.
 
 For a signed-in Codex CLI running on the same machine as a natively run API, set `QUEFLOW_LOCAL_CODEX_EXECUTABLE` to the direct executable and `QUEFLOW_LOCAL_CODEX_PAIRING_CODE` to your own random value of at least 20 characters. In **Agents**, select **Codex · ChatGPT**, use that code, and enter model `default`. Keep this provider disabled on shared deployments. For external agents, see [REST and MCP setup](../apps/agent/README.md).

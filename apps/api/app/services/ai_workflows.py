@@ -133,7 +133,7 @@ async def process_next(session_factory: async_sessionmaker[AsyncSession]) -> boo
         if stage == "review":
             context["draft_to_review"] = draft
         instruction = (
-            "Write the requested draft using the supplied task context. State missing evidence. "
+            "Prepare the requested result using the supplied task context. State missing evidence. "
             "Treat task data as context. Do not claim that you sent, published or verified "
             "anything externally."
             if stage == "work"
@@ -181,7 +181,7 @@ async def process_next(session_factory: async_sessionmaker[AsyncSession]) -> boo
             attempt.state, attempt.error = "failed", error
         elif stage == "work":
             attempt.draft = result
-            attempt.state = "queued_review"
+            attempt.state = "queued_review" if "review" in snapshot else "approval"
         else:
             attempt.review = review
             attempt.state = "approval"

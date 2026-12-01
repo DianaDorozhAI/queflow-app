@@ -5,6 +5,7 @@ import { aiCopy, aiError, type AiCopy } from "../lib/aiCopy";
 import { managedAi, type AiAttempt, type AiState, type Task } from "../lib/api";
 import { useLang } from "../lib/i18n";
 import { qk } from "../lib/queryKeys";
+import { AgentProfileDialog } from "./AgentProfileDialog";
 import { Button } from "./ui/Button";
 import { Textarea } from "./ui/Input";
 import { Select } from "./ui/Select";
@@ -41,6 +42,8 @@ export function TaskAiWorkflow({ task }: { task: Task }) {
   const queryKey = qk.aiWorkflow(task.id);
   const [worker, setWorker] = useState("");
   const [reviewer, setReviewer] = useState("");
+  const [reviewEnabled, setReviewEnabled] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [feedback, setFeedback] = useState("");
   const query = useQuery({
     queryKey, queryFn: () => managedAi.workflow(task.id),
@@ -61,7 +64,7 @@ export function TaskAiWorkflow({ task }: { task: Task }) {
   const { data: setup } = useQuery({ queryKey: qk.aiSetup(), queryFn: managedAi.setup, enabled: canStart });
   const mutation = useMutation({
     mutationFn: (decision: Decision) => decision === "start"
-      ? managedAi.start(task.id, worker, reviewer)
+      ? managedAi.start(task.id, worker, reviewEnabled ? reviewer : undefined)
       : managedAi.decide(task.id, latest!.id, decision, decision === "changes" ? feedback.trim() : ""),
     onSuccess: (next) => {
       setFeedback("");
@@ -80,10 +83,11 @@ export function TaskAiWorkflow({ task }: { task: Task }) {
       {latest && <span role="status" className="qf-workflow-state text-xs font-medium">{copy.states[latest.state]}</span>}
     </div>
     {latest && <>
-      <ol className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
+      <ol className="qf-workflow-stages gap-2 text-xs">
         {[[copy.worker, latest.worker], [copy.reviewer, latest.reviewer],
           [copy.human, latest.state === "approved" || latest.state === "approval" ? copy.states[latest.state] : "—"]]
-          .map(([label, value]) => <li key={label} className="rounded-md bg-white p-2">
+          .filter(([, value]) => value !== null)
+          .map(([label, value]) => <li key={label} className="bg-white p-2">
             <span className="text-gray-600">{label}</span><p className="break-words font-medium">{value}</p>
           </li>)}
       </ol>
@@ -104,24 +108,39 @@ export function TaskAiWorkflow({ task }: { task: Task }) {
           onClick={() => mutation.mutate("cancel")}>{copy.stop}</Button>
       </div>}
     </>}
-    {canStart && (setup?.connected && setup.profiles.length >= 2 ? (
+    {canStart && (setup?.connected ? <>
       <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); mutation.mutate("start"); }}>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="qf-workflow-controls">
           <Select id="ai-worker" label={copy.worker} value={worker} required onChange={(event) => setWorker(event.target.value)}>
             <option value="">{copy.select}</option>
             {setup.profiles.map((profile) => <option key={profile.id} value={profile.id} disabled={profile.id === reviewer}>{profile.name}</option>)}
           </Select>
-          <Select id="ai-reviewer" label={copy.reviewer} value={reviewer} required onChange={(event) => setReviewer(event.target.value)}>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" variant="secondary" onClick={() => setProfileOpen(true)}>
+              {copy.create}
+            </Button>
+            {setup.profiles.length >= 2 && <Button type="button" size="sm" variant="secondary"
+              aria-expanded={reviewEnabled} aria-controls={reviewEnabled ? "ai-reviewer" : undefined}
+              onClick={() => {
+                if (reviewEnabled) setReviewer("");
+                setReviewEnabled(!reviewEnabled);
+              }}>
+              {reviewEnabled ? copy.omitReview : copy.addReview}
+            </Button>}
+          </div>
+          {reviewEnabled && <Select id="ai-reviewer" label={copy.reviewer} value={reviewer}
+            required onChange={(event) => setReviewer(event.target.value)}>
             <option value="">{copy.select}</option>
             {setup.profiles.map((profile) => <option key={profile.id} value={profile.id} disabled={profile.id === worker}>{profile.name}</option>)}
-          </Select>
+          </Select>}
         </div>
-        <p className="text-xs text-gray-600">{copy.context}</p>
-        <Button type="submit" size="sm" loading={mutation.isPending} disabled={!worker || !reviewer || worker === reviewer}>
+        <p className="text-xs text-gray-600">{copy.soloHint}</p>
+        <Button type="submit" size="sm" loading={mutation.isPending} disabled={!worker || (reviewEnabled && (!reviewer || worker === reviewer))}>
           {latest ? copy.startAgain : copy.start}
         </Button>
       </form>
-    ) : setup && <div className="space-y-1 text-sm">
+      {profileOpen && <AgentProfileDialog onClose={() => setProfileOpen(false)} onSaved={(profile) => setWorker(profile.id)} />}
+    </> : setup && <div className="space-y-1 text-sm">
       <p className="text-gray-600">{copy.setupFirst}</p>
       <Link to="/agents" className="font-medium text-brand-700 underline">{copy.agentsLink}</Link>
     </div>)}

@@ -295,6 +295,59 @@ textarea.qf-control { border-radius: 16px; }
 }
 
 .qf-filter-reset:hover { background: color-mix(in srgb, var(--qf-lilac) 25%, var(--qf-paper)); }
+
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  select:not([multiple], [size]),
+  select:not([multiple], [size])::picker(select) {
+    appearance: base-select;
+  }
+
+  .qf-filter-panel select:not([multiple], [size]) {
+    appearance: base-select;
+    background-image: none;
+    padding-inline-end: 14px;
+  }
+
+  select:not([multiple], [size]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  select:not([multiple], [size])::picker-icon {
+    flex-shrink: 0;
+    color: var(--qf-quiet-ink);
+  }
+
+  select:not([multiple], [size])::picker(select) {
+    margin-block: 4px;
+    max-width: min(32rem, calc(100vw - 24px));
+    max-height: min(20rem, 55dvh);
+    padding: 5px;
+    border: 1px solid var(--qf-line);
+    border-radius: 16px;
+    background: white;
+    color: var(--qf-ink);
+    box-shadow: 0 12px 30px rgb(34 34 34 / 16%);
+  }
+
+  select:not([multiple], [size]) option {
+    min-height: 36px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  select:not([multiple], [size]) option:checked { background: var(--qf-soft-lime); }
+  select:not([multiple], [size]) option:not(:disabled):hover { background: var(--qf-soft-lilac); }
+  select:not([multiple], [size]) option:focus-visible {
+    outline: 2px solid var(--qf-focus);
+    outline-offset: -2px;
+  }
+}
 .qf-board-search :is(input, button):focus-visible, .qf-filter-panel :is(button, select):focus-visible,
 .qf-lane button:focus-visible { outline: 2px solid var(--qf-focus); outline-offset: 2px; }
 
@@ -578,6 +631,55 @@ textarea.qf-control { border-radius: 16px; }
 .qf-drawer-close { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #fff; color: var(--qf-ink); }
 .qf-drawer-close:hover { background: var(--qf-lime); }
 .qf-drawer-close:focus-visible { outline: 2px solid var(--qf-focus); outline-offset: 2px; }
+.qf-modal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: clamp(12px, 3vw, 32px);
+  border: 0;
+  background: transparent;
+  color: var(--qf-ink);
+}
+.qf-modal[open] { display: grid; place-items: center; }
+.qf-modal::backdrop { background: rgb(34 34 34 / 42%); backdrop-filter: blur(3px); }
+.qf-modal-panel {
+  --qf-modal-padding: clamp(16px, 4vw, 24px);
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 34rem);
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--qf-line);
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 24px 72px rgb(34 34 34 / 24%);
+}
+.qf-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: var(--qf-modal-padding);
+  background: var(--qf-paper);
+}
+.qf-modal-header h2 { font: 600 clamp(1.25rem, 4vw, 1.65rem)/1.16 "TikTok Sans", Geist, sans-serif; }
+.qf-modal-header p { margin-top: 7px; color: var(--qf-graphite); font-size: .875rem; line-height: 1.45; }
+.qf-modal-header button { flex-shrink: 0; }
+.qf-modal-body { min-height: 0; overflow-y: auto; padding: 16px var(--qf-modal-padding); }
+.qf-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px var(--qf-modal-padding);
+  border-top: 1px solid var(--qf-line);
+  background: var(--qf-paper);
+}
 .qf-drawer-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px clamp(12px, 2.4vw, 20px) 20px; }
 
 .qf-task-hero {
@@ -616,9 +718,10 @@ textarea.qf-control { border-radius: 16px; }
   overflow-wrap: anywhere;
 }
 
-.qf-workflow { border-color: transparent; background: var(--qf-soft-lilac); border-radius: 20px; }
-.qf-workflow section { border-color: transparent; border-radius: 15px; }
-.qf-workflow ol > li { border-radius: 14px; background: #fff; }
+.qf-workflow { border-color: var(--qf-line); background: white; border-radius: 20px; }
+.qf-workflow-controls { display: grid; gap: 10px; padding: 12px; border-radius: 16px; background: var(--qf-paper); }
+.qf-workflow-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); }
+.qf-workflow ol > li, .qf-workflow section { border: 0; border-radius: 14px; background: var(--qf-paper); }
 .qf-workflow-state { background: var(--qf-lime); color: var(--qf-ink); padding: 5px 9px; border-radius: 999px; }
 
 @media (max-width: 640px) {

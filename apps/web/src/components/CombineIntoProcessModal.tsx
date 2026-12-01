@@ -180,7 +180,7 @@ export function CombineIntoProcessModal({
             placeholder={t("combine.processNamePlaceholder")}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            autoFocus
+            data-modal-autofocus
           />
         ) : processes.length === 0 ? (
           <p className="rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-500">

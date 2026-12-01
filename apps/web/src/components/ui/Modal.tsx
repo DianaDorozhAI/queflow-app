@@ -1,69 +1,71 @@
-import { useEffect, type ReactNode } from "react";
-import { clsx } from "clsx";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useT } from "../../lib/i18n";
 
 interface Props {
   open: boolean;
   onClose: () => void;
   title: string;
+  description?: string;
   children: ReactNode;
-  /** Optional footer with actions */
   footer?: ReactNode;
 }
 
-export function Modal({ open, onClose, title, children, footer }: Props) {
-  // Close on Escape
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+export function Modal({ open, onClose, title, description, children, footer }: Props) {
+  const t = useT();
+  const id = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    if (!returnFocus.current && document.activeElement instanceof HTMLElement) {
+      returnFocus.current = document.activeElement;
+    }
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>("[data-modal-autofocus]")?.focus();
+    return () => {
+      dialog.close();
+      queueMicrotask(() => {
+        if (dialogRef.current?.open) return;
+        const target = returnFocus.current;
+        returnFocus.current = null;
+        if (target?.isConnected) target.focus({ preventScroll: true });
+      });
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
+    <dialog
+      ref={dialogRef}
+      className="qf-modal"
+      aria-labelledby={id}
+      aria-describedby={description ? `${id}-description` : undefined}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      {/* Panel */}
-      <div
-        className={clsx(
-          "relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col rounded-xl bg-white shadow-xl",
-        )}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
-          <h2 id="modal-title" className="text-base font-semibold text-gray-900">
-            {title}
-          </h2>
-          <button
-            onClick={onClose}
-            className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-            aria-label="Close"
-          >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div className="qf-modal-panel">
+        <header className="qf-modal-header">
+          <div className="min-w-0">
+            <h2 id={id}>{title}</h2>
+            {description && <p id={`${id}-description`}>{description}</p>}
+          </div>
+          <button type="button" className="qf-drawer-close" onClick={onClose} aria-label={t("drawer.close")}>
+            <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
-        </div>
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {/* Footer */}
-        {footer && (
-          <div className="flex justify-end gap-2 border-t border-gray-200 px-5 py-3">{footer}</div>
-        )}
+        </header>
+        <div className="qf-modal-body">{children}</div>
+        {footer && <footer className="qf-modal-footer">{footer}</footer>}
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { managedAi, type AiProfile, type AiProvider, type AiSetup } from "../lib/api";
+import { managedAi, type AiProvider, type AiSetup } from "../lib/api";
 import { aiCopy, aiError, type AiCopy } from "../lib/aiCopy";
 import { qk } from "../lib/queryKeys";
 import { useLang } from "../lib/i18n";
+import { AgentProfileDialog } from "./AgentProfileDialog";
 import { Button } from "./ui/Button";
-import { Input, Textarea } from "./ui/Input";
+import { Input } from "./ui/Input";
 import { Select } from "./ui/Select";
 import { LoadingState, ErrorState } from "./ui/StateViews";
 
@@ -48,37 +49,6 @@ function ConnectionForm({ setup, copy }: { setup: AiSetup; copy: AiCopy }) {
   );
 }
 
-function ProfileForm({ profile, copy, onClose }: { profile?: AiProfile; copy: AiCopy; onClose: () => void }) {
-  const client = useQueryClient();
-  const [name, setName] = useState(profile?.name ?? "");
-  const [model, setModel] = useState(profile?.model ?? "");
-  const [instructions, setInstructions] = useState(profile?.instructions ?? "");
-  const mutation = useMutation({
-    mutationFn: () => managedAi.saveProfile({ name: name.trim(), model: model.trim() || null, instructions: instructions.trim() }, profile?.id),
-    onSuccess: () => {
-      client.invalidateQueries({ queryKey: qk.aiSetup() });
-      client.invalidateQueries({ queryKey: qk.members() });
-      onClose();
-    },
-  });
-  return (
-    <form className="space-y-3 rounded-xl border border-brand-100 bg-brand-50/50 p-4"
-      onSubmit={(event) => { event.preventDefault(); mutation.mutate(); }}>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Input label={copy.name} required maxLength={200} value={name} onChange={(event) => setName(event.target.value)} />
-        <Input label={copy.modelOverride} maxLength={120} placeholder={copy.defaultModel} value={model} onChange={(event) => setModel(event.target.value)} />
-      </div>
-      <Textarea label={copy.instructions} required rows={3} maxLength={8000} value={instructions}
-        onChange={(event) => setInstructions(event.target.value)} />
-      {mutation.isError && <p role="alert" className="text-sm text-red-700">{aiError(copy, mutation.error)}</p>}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" loading={mutation.isPending} disabled={!name.trim() || !instructions.trim()}>{copy.save}</Button>
-        <Button type="button" size="sm" variant="secondary" onClick={onClose}>{copy.cancel}</Button>
-      </div>
-    </form>
-  );
-}
-
 export function ManagedAgents() {
   const { lang } = useLang();
   const copy = aiCopy[lang];
@@ -116,8 +86,8 @@ export function ManagedAgents() {
             <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(profile.id)}>{copy.edit}</Button>
           </div>
         ))}
-        {setup.connected && editing && <ProfileForm key={editing} profile={setup.profiles.find((profile) => profile.id === editing)}
-          copy={copy} onClose={() => setEditing(null)} />}
+        {setup.connected && editing && <AgentProfileDialog key={editing}
+          profile={setup.profiles.find((profile) => profile.id === editing)} onClose={() => setEditing(null)} />}
       </section>
     </div>
   );

@@ -419,7 +419,7 @@ export interface AiAttempt {
   state: AiState;
   created_at: string;
   worker: string;
-  reviewer: string;
+  reviewer: string | null;
   draft: string | null;
   review: { verdict: "ready" | "changes_needed" | "unable_to_verify"; findings: string; evidence: string[] } | null;
   feedback: string | null;
@@ -438,7 +438,7 @@ export const managedAi = {
   saveProfile: (body: Omit<AiProfile, "id">, id?: string): Promise<AiProfile> =>
     request(id ? `/ai/profiles/${id}` : "/ai/profiles", { method: id ? "PUT" : "POST", body }),
   workflow: (taskId: string): Promise<AiWorkflow> => request(`/ai/tasks/${taskId}`),
-  start: (taskId: string, worker_id: string, reviewer_id: string): Promise<AiWorkflow> =>
+  start: (taskId: string, worker_id: string, reviewer_id?: string): Promise<AiWorkflow> =>
     request(`/ai/tasks/${taskId}/start`, { method: "POST", body: { worker_id, reviewer_id } }),
   decide: (taskId: string, attempt_id: string, decision: "approve" | "changes" | "retry" | "cancel", feedback = ""): Promise<AiWorkflow> =>
     request(`/ai/tasks/${taskId}/decision`, { method: "POST", body: { attempt_id, decision, feedback } }),

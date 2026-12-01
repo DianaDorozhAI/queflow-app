@@ -129,3 +129,72 @@ async def test_managed_workflow_with_human_rework(client, session_factory, monke
     assert approved.status_code == 200
     assert approved.json()["attempts"][0]["state"] == "approved"
     assert (await client.get(task_path, headers=human)).json()["status"] == "done"
+
+
+@pytest.mark.asyncio
+async def test_solo_run_returns_to_the_human_after_rework(client, session_factory, monkeypatch):
+    monkeypatch.setattr(settings, "model_encryption_key", Fernet.generate_key().decode())
+    inputs = []
+
+    async def fake_complete(
+        *, key, model, instructions, context, max_tokens=1700, json_result=False
+    ):
+        if max_tokens == 16:
+            return "OK"
+        assert not json_result
+        assert instructions.endswith("Summarize customer feedback.")
+        inputs.append(json.loads(context))
+        return "Summary of feedback"
+
+    monkeypatch.setattr(model_provider, "complete", fake_complete)
+    human = await _signup(client)
+    _, _, task_id, _, _ = await _bootstrap_agent_task(client, human)
+    task_path = f"/tasks/{task_id}"
+    workflow = f"/ai/tasks/{task_id}"
+    assert (
+        await client.patch(task_path, headers=human, json={"assignee_id": None})
+    ).status_code == 200
+    connected = await client.put(
+        "/ai/connection",
+        headers=human,
+        json={"api_key": "test-provider-key", "model": "worker-model"},
+    )
+    assert connected.status_code == 200
+    analyst = await client.post(
+        "/ai/profiles",
+        headers=human,
+        json={"name": "Feedback analyst", "instructions": "Summarize customer feedback."},
+    )
+    assert analyst.status_code == 201
+    started = await client.post(
+        f"{workflow}/start", headers=human, json={"worker_id": analyst.json()["id"]}
+    )
+    assert started.status_code == 201
+    first = started.json()["attempts"][0]
+    assert first["reviewer"] is None
+
+    assert await ai_workflows.process_next(session_factory)
+    assert not await ai_workflows.process_next(session_factory)
+    current = (await client.get(workflow, headers=human)).json()["attempts"][0]
+    assert current["state"] == "approval"
+    assert current["draft"] == "Summary of feedback" and current["review"] is None
+    assert (await client.get(task_path, headers=human)).json()["status"] == "awaiting_review"
+
+    revised = await client.post(
+        f"{workflow}/decision",
+        headers=human,
+        json={"attempt_id": first["id"], "decision": "changes", "feedback": "Add an example."},
+    )
+    assert revised.status_code == 200
+    second = revised.json()["attempts"][0]
+    assert await ai_workflows.process_next(session_factory)
+    assert not await ai_workflows.process_next(session_factory)
+    assert len(inputs) == 2 and inputs[1]["feedback"] == "Add an example."
+    approved = await client.post(
+        f"{workflow}/decision",
+        headers=human,
+        json={"attempt_id": second["id"], "decision": "approve"},
+    )
+    assert approved.status_code == 200
+    assert approved.json()["attempts"][0]["reviewer"] is None
+    assert (await client.get(task_path, headers=human)).json()["status"] == "done"
