@@ -1,0 +1,906 @@
+<!doctype html>
+<!--
+  Free website template by 8B: https://8b.com/templates/kurvo/
+  Source: https://github.com/8bsite/fitness-app-landing-page-template
+  MIT License (code) https://8b.com/ · Product screenshots: Queflow demo workspace · Fonts: Google Fonts (OFL)
+  Adapted for Queflow from revision d12a9797d67fc67bb24229a25464cb28f521e651. See LICENSE-8B.txt.
+  Scroll motion: CSS scroll-driven animations and an inline script, no libraries.
+-->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Queflow — tasks for teams and AI agents">Queflow — задачи команды и&nbsp;ИИ-агентов</title>
+<meta name="description" content="Ведите задачи команды, поручайте работу ИИ и&nbsp;решайте, что&nbsp;делать с&nbsp;результатом." data-en-content="Organize team tasks, delegate work to AI agents, and decide what to do with the result.">
+<meta name="generator" content="8B Templates">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Queflow — задачи команды и&nbsp;ИИ-агентов" data-en-content="Queflow — tasks for teams and AI agents">
+<meta property="og:description" content="Ведите задачи команды, поручайте работу ИИ и&nbsp;решайте, что&nbsp;делать с&nbsp;результатом." data-en-content="Organize team tasks, delegate work to AI agents, and decide what to do with the result.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../queflow-mark.png" type="image/png">
+<link rel="stylesheet" href="palette.css">
+<link rel="preload" href="tiktok-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(geist-cyrillic.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(geist-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'TikTok Sans';
+  font-style: normal;
+  font-weight: 500 600;
+  font-stretch: 75% 150%;
+  font-display: swap;
+  src: url(tiktok-sans-cyrillic.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'TikTok Sans';
+  font-style: normal;
+  font-weight: 500 600;
+  font-stretch: 75% 150%;
+  font-display: swap;
+  src: url(tiktok-sans-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style data-8b-part="layers">@layer tokens, base, atoms, layout, sections, scenes;</style>
+<style data-8b-part="tokens">
+@layer tokens {
+:root {
+  --font-1: "TikTok Sans", "TikTok Sans Fallback", "Arial", sans-serif;
+  --font-2: "Geist", "Geist Fallback", "Arial", sans-serif;
+  --radius-1: 26px;
+  --radius-2: 999px;
+  --radius-3: 18px;
+  --space-1: 12px;
+  --space-2: clamp(20px, 2.6vw, 36px);
+}
+}
+</style>
+<style data-8b-part="base">
+@layer base {
+  /* font fallbacks */
+  @font-face { font-family: "TikTok Sans Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); font-weight: 550 799; size-adjust: 129%; ascent-override: 77.5%; descent-override: 23.3%; line-gap-override: 0%; }
+  @font-face { font-family: "TikTok Sans Fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); font-weight: 100 549; size-adjust: 121.6%; ascent-override: 82.3%; descent-override: 24.7%; line-gap-override: 0%; }
+  @font-face { font-family: "Geist Fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); font-weight: 100 549; size-adjust: 98.9%; ascent-override: 102.1%; descent-override: 30.3%; line-gap-override: 0%; }
+  @font-face { font-family: "Geist Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); font-weight: 550 799; size-adjust: 97%; ascent-override: 104.1%; descent-override: 30.9%; line-gap-override: 0%; }
+  /* end font fallbacks */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--color-1); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; background: var(--color-1); color: var(--color-3); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  img, svg { display: block; max-width: 100%; }
+  img { height: auto; }
+  a { color: inherit; }
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote, dl, dd { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-1); }
+}
+</style>
+<style data-8b-part="system">
+@layer atoms {
+.m-text { font-family: var(--font-2); font-size: 16px; font-weight: 400; line-height: 1.5; letter-spacing: normal; text-transform: none; font-style: normal; }
+.m-text-2 { --m-wd: 150; font-family: var(--font-1); font-size: clamp(28px, 4.6vw, 72px); font-weight: 600; font-stretch: calc(var(--m-wd) * 1%); line-height: .92; letter-spacing: -.01em; text-transform: uppercase; font-style: normal; }
+.m-text-3 { font-family: var(--font-1); font-size: clamp(20px, 1.7vw, 26px); font-weight: 500; font-stretch: 125%; line-height: 1.1; letter-spacing: -.01em; text-transform: none; font-style: normal; }
+.m-text-4 { font-family: var(--font-2); font-size: 12px; font-weight: 500; line-height: 1.35; letter-spacing: .06em; text-transform: uppercase; font-style: normal; }
+.m-text-5 { font-family: var(--font-2); font-size: clamp(18px, 1.5vw, 22px); font-weight: 400; line-height: 1.4; letter-spacing: -.005em; text-transform: none; font-style: normal; }
+
+.m-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: var(--radius-2); background: var(--color-1); color: var(--color-3); text-decoration: none; white-space: nowrap; }
+.m-btn__label { font-family: var(--font-1); font-size: 13px; font-weight: 600; font-stretch: 110%; line-height: 1; letter-spacing: .04em; text-transform: uppercase; transition: font-stretch .35s cubic-bezier(.3, .7, .2, 1); }
+.m-btn-2 { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: var(--radius-2); background: var(--color-5); color: var(--color-1); text-decoration: none; white-space: nowrap; }
+.m-btn-3 { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 26px 0 calc(var(--m-notch-run, 35px) + 22px); color: var(--color-1); text-decoration: none; white-space: nowrap; }
+.m-btn-3::before { content: ""; position: absolute; z-index: -1; top: 0; left: 0; bottom: 0; right: -2px; border-radius: 8px 0 0 var(--radius-3); background: var(--color-5); transform-origin: 0 100%; transform: skewX(calc(-1 * var(--m-notch-skew, 0deg))); }
+.m-btn-3 .m-btn__label { font-size: clamp(14px, 1.15vw, 17px); }
+.m-btn-3__icon { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; transition: rotate .4s cubic-bezier(.3, .7, .2, 1); }
+.m-btn:focus-visible, .m-btn-2:focus-visible, .m-btn-3:focus-visible, .m-icon-btn:focus-visible { outline-offset: -6px; }
+@media (hover: hover) {
+  .m-btn:hover .m-btn__label, .m-btn-2:hover .m-btn__label, .m-btn-3:hover .m-btn__label { font-stretch: 150%; }
+  .m-btn-3:hover .m-btn-3__icon { rotate: 45deg; }
+}
+.m-link { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-2); font-size: 15px; font-weight: 500; line-height: 1.3; letter-spacing: normal; text-transform: none; text-decoration: none; }
+.m-link__label { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat; padding-bottom: 3px; transition: background-size .45s cubic-bezier(.3, .7, .2, 1), background-position 0s .45s; }
+@media (hover: hover) {
+  .m-link:hover .m-link__label { background-size: 0 1.5px; background-position: 100% 100%; transition: background-size .45s cubic-bezier(.3, .7, .2, 1); }
+}
+.m-icon-btn { position: relative; display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid currentColor; color: inherit; text-decoration: none; overflow: hidden; isolation: isolate; }
+.m-icon-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: var(--color-5); scale: 0; transition: scale .4s cubic-bezier(.3, .7, .2, 1); }
+.m-icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: rotate .4s cubic-bezier(.3, .7, .2, 1), color .3s; }
+@media (hover: hover) {
+  .m-icon-btn:hover { color: var(--color-1); border-color: var(--color-1); }
+  .m-icon-btn:hover::before { scale: 1; }
+  .m-icon-btn:hover svg { rotate: 90deg; }
+}
+.m-badge { display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; border: 1.5px solid currentColor; border-radius: var(--radius-2); font-family: var(--font-1); font-size: 14px; font-weight: 500; font-stretch: 120%; line-height: 1; letter-spacing: .04em; text-transform: uppercase; font-style: normal; white-space: nowrap; }
+.m-badge-2 { display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; border: 1.5px solid var(--color-1); border-radius: var(--radius-2); background: var(--color-1); color: var(--color-3); font-family: var(--font-1); font-size: 14px; font-weight: 500; font-stretch: 120%; line-height: 1; letter-spacing: .04em; text-transform: uppercase; font-style: normal; white-space: nowrap; }
+.m-badge-3 { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: var(--radius-2); background: var(--color-5); color: var(--color-1); font-family: var(--font-1); font-size: 13px; font-weight: 600; font-stretch: 115%; line-height: 1; letter-spacing: .02em; text-transform: none; font-style: normal; white-space: nowrap; }
+
+.m-surface { position: relative; border-radius: var(--radius-1); background: var(--color-2); color: var(--color-1); }
+.m-surface-2 { position: relative; border-radius: var(--radius-1); background: var(--color-3); color: var(--color-1); }
+.m-surface-3 { position: relative; border-radius: var(--radius-1); background: var(--color-4); color: var(--color-1); }
+.m-surface-4 { position: relative; border-radius: var(--radius-1); background: var(--color-6); color: var(--color-3); }
+.m-surface-5 { position: relative; border-radius: var(--radius-1); background: var(--color-5); color: var(--color-1); }
+.m-notch { --m-notch-run: 35px; position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 64px; padding: 14px 18px 16px var(--space-2); color: var(--color-3); }
+.m-notch::before { content: ""; position: absolute; z-index: -1; top: -2px; left: -2px; bottom: 0; right: calc(-1 * var(--m-notch-run)); background: var(--color-1); clip-path: polygon(0 0, 100% 0, calc(100% - var(--m-notch-run)) 100%, 0 100%); }
+.m-notch .m-text-2 { background-color: var(--color-1); }
+.m-notch::after { content: ""; position: absolute; z-index: -1; top: calc(100% - 2px); left: -2px; width: calc(var(--radius-1) + 2px); height: calc(var(--radius-1) + 2px); background: var(--color-1); -webkit-mask: radial-gradient(circle at 100% 100%, transparent var(--radius-1), var(--color-1) calc(var(--radius-1) + .5px)); mask: radial-gradient(circle at 100% 100%, transparent var(--radius-1), var(--color-1) calc(var(--radius-1) + .5px)); }
+.m-notch-2 { --m-notch-h: 76px; --m-notch-run: 35px; --m-notch-skew: atan2(var(--m-notch-run), var(--m-notch-h)); position: absolute; right: 0; bottom: 0; isolation: isolate; display: flex; height: var(--m-notch-h); padding: 10px 0 0 10px; }
+.m-notch-2::before { content: ""; position: absolute; z-index: -1; top: 0; left: calc(-1 * var(--m-notch-run)); right: -2px; bottom: -2px; border-top-left-radius: var(--radius-3); background: var(--color-1); transform-origin: 0 calc(100% - 2px); transform: skewX(calc(-1 * var(--m-notch-skew))); }
+.m-notch-2::after { content: ""; position: absolute; z-index: -1; right: -2px; bottom: calc(100% - 2px); width: calc(var(--radius-1) + 2px); height: calc(var(--radius-1) + 2px); background: var(--color-1); -webkit-mask: radial-gradient(circle at 0 0, transparent var(--radius-1), var(--color-1) calc(var(--radius-1) + .5px)); mask: radial-gradient(circle at 0 0, transparent var(--radius-1), var(--color-1) calc(var(--radius-1) + .5px)); }
+.m-notch-2 > .m-btn-3 { flex: 1; margin-left: calc(-1 * var(--m-notch-run)); }
+.m-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 3px solid currentColor; }
+}
+</style>
+<style data-8b-part="section:nav">
+@layer sections {
+  #nav { position: fixed; z-index: 50; top: var(--space-1); left: var(--space-1); right: var(--space-1); display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; transition: translate .5s cubic-bezier(.3, .7, .2, 1); }
+  #nav > * { pointer-events: auto; }
+  #nav.is-hidden { translate: 0 calc(-100% - 2 * var(--space-1)); }
+  #nav .nav-logo { gap: 10px; text-decoration: none; min-height: 70px; padding-right: 26px; }
+  #nav .nav-logo::before { border-top-left-radius: calc(var(--radius-1) + 2px); }
+  #nav .nav-mark { width: 27px; height: 27px; flex: none; object-fit: contain; background: var(--color-5); border-radius: 50%; }
+  #nav .nav-word { font-family: var(--font-1); font-size: 22px; font-weight: 600; font-stretch: 130%; letter-spacing: .01em; line-height: 1; }
+  #nav .nav-links { position: absolute; left: 50%; top: 11px; translate: -50% 0; display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-2); color: var(--color-1); background: transparent; transition: background-color .35s, color .35s; }
+  #nav.is-solid .nav-links { background: var(--color-1); color: var(--color-3); }
+  #nav .nav-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: var(--radius-2); text-decoration: none; }
+  #nav .nav-links a:focus-visible { outline-offset: -4px; background-color: var(--color-5); color: var(--color-1); }
+  #nav .nav-links a::after { content: ""; display: block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: currentColor; scale: 0; transition: scale .3s; }
+  #nav .nav-cta { margin-top: 11px; margin-right: 11px; }
+  #nav.is-solid .nav-cta { background: var(--color-5); color: var(--color-1); }
+  #nav .nav-menu { display: none; margin-top: 11px; margin-right: 11px; background: var(--color-1); color: var(--color-3); border-color: var(--color-1); }
+  @media (hover: hover) { #nav .nav-links a:hover::after { scale: 1; } }
+  @media (max-width: 900px) {
+    #nav .nav-links, #nav .nav-cta { display: none; }
+    #nav .nav-menu { display: inline-grid; }
+    #nav .nav-logo { min-height: 62px; }
+  }
+  #nav .menu { pointer-events: auto; position: fixed; inset: 0; z-index: 60; display: grid; align-content: space-between; gap: 32px; padding: calc(var(--space-1) + 20px); background: var(--color-1); color: var(--color-3); }
+  #nav .menu[hidden] { display: none; }
+  #nav .menu__top { display: flex; justify-content: space-between; align-items: center; }
+  #nav .menu__brand { display: flex; align-items: center; gap: 6px; font-family: var(--font-1); font-size: 22px; font-weight: 600; font-stretch: 130%; }
+  #nav .menu__links { display: grid; gap: 6px; }
+  #nav .menu__links a { font-size: clamp(34px, 11vw, 64px); text-decoration: none; }
+}
+</style>
+<style data-8b-part="layout">
+@layer layout {
+  .l-panel { padding: 0 var(--space-2) var(--space-2); }
+  .l-panel:has(> .m-notch) { border-top-left-radius: 0; }
+  .l-panel > .m-notch { margin-left: calc(-1 * var(--space-2)); max-width: calc(100% + var(--space-2) - 40px); }
+  .l-panel__body { margin-top: clamp(28px, 5vw, 64px); }
+}
+</style>
+<style data-8b-part="section:curve">
+@layer sections {
+  #curve .cv-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 80px); align-items: end; }
+  #curve .cv-copy { display: grid; gap: 28px; align-content: start; justify-items: start; }
+  #curve .cv-cues { display: grid; gap: 14px; width: 100%; }
+  #curve .cv-cues li { display: grid; grid-template-columns: 128px 1fr; gap: 16px; align-items: center; padding-top: 14px; border-top: 1.5px solid var(--color-1); }
+  #curve .cv-cues .m-badge { justify-self: start; }
+  #curve .cv-chart { position: relative; }
+  #curve .cv-days { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(8px, 1.2vw, 16px); }
+  #curve .cv-days li { display: grid; grid-template-rows: clamp(300px, 46svh, 440px) auto auto; gap: 8px; }
+  #curve .cv-track { position: relative; border-radius: var(--radius-2); background: linear-gradient(to top, var(--color-2), transparent 70%); }
+  #curve .cv-bar { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--cv-h) * 100%); min-height: 14px; border-radius: var(--radius-2); background: var(--color-4); transform-origin: 50% 100%; }
+  #curve .is-easy .cv-bar { background: var(--color-7); }
+  #curve .is-rest .cv-bar { background: transparent; border: 1.5px dashed var(--color-9); }
+  #curve .is-today .cv-bar { background: var(--color-5); }
+  #curve .cv-day { color: var(--color-9); }
+  #curve .is-today .cv-day { color: var(--color-1); }
+  #curve .cv-name { font-size: 13px; line-height: 1.3; }
+  #curve .cv-name b { display: block; font-weight: 500; }
+  #curve .cv-line { position: absolute; left: 0; right: 0; top: 0; height: clamp(300px, 46svh, 440px); width: 100%; overflow: visible; pointer-events: none; }
+  #curve .cv-line polyline { fill: none; stroke: var(--color-1); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  #curve .cv-caption { margin-top: 18px; color: var(--color-9); }
+  #curve { padding-top: calc(70px + var(--space-2)); }
+  #curve .cv-title { font-size: clamp(34px, 5.6vw, 88px); }
+  @media (max-width: 900px) {
+    #curve { padding-top: calc(62px + var(--space-2)); }
+    #curve .cv-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 767.98px) {
+    #curve .cv-days { grid-template-columns: 1fr; gap: 10px; }
+    #curve .cv-days li { grid-template-rows: auto auto; grid-template-columns: 44px 1fr; column-gap: 12px; row-gap: 4px; }
+    #curve .cv-track { grid-column: 2; grid-row: 2; height: 18px; background: linear-gradient(to right, var(--color-2), transparent 80%); }
+    #curve .cv-bar { top: 0; height: auto; width: calc(var(--cv-h) * 100%); min-width: 18px; right: auto; transform-origin: 0 50%; }
+    #curve .cv-day { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+    #curve .cv-name { grid-column: 2; grid-row: 1; }
+    #curve .cv-name b { display: inline; margin-right: 6px; }
+    #curve .cv-line { display: none; }
+    #curve .cv-cues li { grid-template-columns: 1fr; gap: 8px; }
+  }
+}
+</style>
+<style data-8b-part="section:disciplines">
+@layer sections {
+  #disciplines { overflow: clip; }
+  #disciplines .ds-lead { max-width: 44ch; }
+  #disciplines .ds-rows { display: grid; gap: var(--space-1); margin-top: clamp(28px, 4vw, 56px); }
+  #disciplines .ds-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) clamp(160px, 22vw, 320px); align-items: center; gap: clamp(16px, 2.4vw, 40px); min-height: clamp(130px, 13vw, 176px); padding: 14px 14px 14px clamp(24px, 3vw, 48px); border-radius: var(--radius-2); clip-path: inset(0% 0% 0% 0% round 999px); }
+  #disciplines .ds-name { font-size: max(28px, min(68px, calc((78vw - 220px) * .555 / (var(--len) * .95)))); }
+  #disciplines .ds-info { display: grid; gap: 10px; justify-items: start; }
+  #disciplines .ds-row.m-surface-4 .ds-info p { color: var(--color-8); }
+  #disciplines .ds-photo { position: relative; align-self: stretch; border-radius: var(--radius-2); overflow: hidden; }
+  #disciplines .ds-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  @media (min-width: 768px) { #disciplines .ds-photo img { object-position: 50% var(--ds-y, 50%); } }
+  @media (max-width: 767.98px) {
+    #disciplines .ds-row { grid-template-columns: minmax(0, 1fr) 84px; grid-template-areas: "name name" "info photo"; gap: 14px 12px; padding: 22px 18px 20px 24px; border-radius: 44px; clip-path: inset(0% 0% 0% 0% round 44px); }
+    #disciplines .ds-name { grid-area: name; font-size: min(44px, calc((100vw - 110px) / (var(--len) * .95))); }
+    #disciplines .ds-info { grid-area: info; }
+    #disciplines .ds-photo { grid-area: photo; align-self: center; width: 84px; height: 84px; border-radius: 50%; }
+  }
+}
+</style>
+<style data-8b-part="section:app">
+@layer sections {
+  #app .ap-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); }
+  #app .ap-stage { align-self: start; display: grid; justify-items: center; }
+  #app .ap-phone { position: relative; width: min(300px, 76vw); padding: 12px; border-radius: 46px; background: var(--color-1); }
+  #app .ap-screen { position: relative; border-radius: 35px; overflow: hidden; background: var(--color-3); }
+  #app .ap-view { display: flex; flex-direction: column; gap: 12px; aspect-ratio: 276 / 596; padding: 44px 18px 20px; background: var(--color-3); clip-path: inset(0% 0% 0% 0%); }
+  #app .ap-view + .ap-view { border-top: 12px solid var(--color-1); }
+  #app .ap-view header { display: flex; justify-content: space-between; align-items: center; }
+  #app .ap-view .m-text-3 { font-size: 20px; }
+  #app .ap-card { display: grid; gap: 6px; padding: 16px; border-radius: var(--radius-3); background: var(--color-4); }
+  #app .ap-card--dark { background: var(--color-1); color: var(--color-3); }
+  #app .ap-steps { display: grid; gap: 8px; }
+  #app .ap-steps li { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--color-2); font-size: 14px; }
+  #app .ap-start { margin-top: auto; }
+  #app .ap-ring { position: relative; font-stretch: 100%; width: 170px; aspect-ratio: 1; margin: 6px auto 0; }
+  #app .ap-ring svg { width: 100%; height: 100%; rotate: -90deg; }
+  #app .ap-ring circle { fill: none; stroke-width: 14; }
+  #app .ap-ring .ap-ring__track { stroke: var(--color-2); }
+  #app .ap-ring .ap-ring__value { stroke: var(--color-4); stroke-linecap: round; }
+  #app .ap-ring strong { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-family: var(--font-1); font-size: 40px; font-weight: 600; font-stretch: 120%; line-height: 1; }
+  #app .ap-ring strong small { font-stretch: 100%; font-family: var(--font-2); font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+  #app .ap-facts { display: grid; gap: 8px; }
+  #app .ap-facts li { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--color-2); font-size: 14px; }
+  #app .ap-bubble { max-width: 86%; padding: 12px 14px; border-radius: 18px 18px 18px 4px; background: var(--color-2); font-size: 14px; line-height: 1.4; }
+  #app .ap-bubble--me { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: var(--color-4); }
+  #app .ap-who { display: flex; align-items: center; gap: 10px; }
+  #app .ap-who .m-avatar { width: 36px; height: 36px; border-width: 0; }
+  #app .ap-notes { display: grid; gap: 0; }
+  #app .ap-note { display: grid; gap: 14px; align-content: center; min-height: 64svh; padding-left: 28px; border-left: 1.5px solid var(--color-1); position: relative; }
+  #app .ap-note::before { content: ""; position: absolute; left: -9px; top: calc(50% - 9px); width: 16px; height: 16px; border-radius: 50%; background: var(--color-2); border: 1.5px solid var(--color-1); transition: background-color .3s, scale .3s; }
+  #app .ap-note.is-on::before { background: var(--color-5); scale: 1.35; }
+  #app .ap-note p { max-width: 38ch; }
+  #app .ap-note > * { background-color: var(--color-2); }
+  #app .ap-lead { max-width: 44ch; }
+  @media (max-width: 767.98px) {
+    #app .ap-grid { grid-template-columns: 1fr; }
+    #app .ap-phone { width: min(270px, 74vw); }
+    #app .ap-note { min-height: 0; padding: 18px 0 18px 24px; }
+  }
+}
+</style>
+<style data-8b-part="section:faq">
+@layer sections {
+  #faq .fq-grid { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: clamp(24px, 4vw, 64px); }
+  #faq .fq-side p { color: var(--color-8); max-width: 34ch; }
+  #faq .fq-side .m-link { margin-top: 20px; }
+  #faq details { border-top: 1.5px solid var(--color-8); }
+  #faq details:last-child { border-bottom: 1.5px solid var(--color-8); }
+  #faq summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; cursor: pointer; list-style: none; }
+  #faq summary::-webkit-details-marker { display: none; }
+  #faq summary::after { content: ""; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(currentColor, currentColor) center / 12px 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 12px no-repeat; transition: rotate .35s, background-color .3s; }
+  #faq details[open] summary::after { rotate: 45deg; }
+  #faq details p { padding: 0 48px 24px 0; color: var(--color-8); max-width: 62ch; }
+  @media (hover: hover) { #faq summary:hover::after { background-color: var(--color-5); color: var(--color-1); border-color: var(--color-5); } }
+  @media (max-width: 767.98px) { #faq .fq-grid { grid-template-columns: 1fr; } #faq details p { padding-right: 0; } }
+}
+</style>
+<style data-8b-part="section:contact">
+@layer sections {
+  #contact { overflow: hidden; }
+  #contact .ct-shade { position: absolute; inset: -2px; background: var(--color-6); clip-path: inset(0% 100% 100% 0% round 26px); }
+  #contact > .m-notch, #contact .ct-body { position: relative; z-index: 1; }
+  #contact .ct-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); padding-bottom: clamp(70px, 10vw, 110px); }
+  #contact .ct-lead { max-width: 30ch; }
+  #contact .ct-lines { display: grid; gap: 4px; align-content: start; }
+  #contact .ct-lines a, #contact .ct-lines address { font-family: var(--font-1); font-size: clamp(20px, 2.1vw, 30px); font-weight: 500; font-stretch: 125%; font-style: normal; line-height: 1.25; text-decoration: none; }
+  #contact .ct-social { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 24px; }
+  #contact .ct-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  #contact .ct-tab { z-index: 1; --m-notch-h: 76px; width: clamp(240px, 24vw, 320px); }
+  @media (max-width: 767.98px) {
+    #contact .ct-body { grid-template-columns: 1fr; padding-bottom: 100px; }
+    #contact .ct-tab { --m-notch-h: 70px; width: 70%; }
+  }
+}
+</style>
+<style data-8b-part="section:footer">
+@layer sections {
+  #footer { padding: clamp(32px, 4vw, 56px) calc(var(--space-1) + var(--space-2)) 28px; color: var(--color-3); }
+  #footer .ft-brand { display: flex; align-items: center; gap: .11em; font-size: min(20vw, calc((100vw - 2 * (var(--space-1) + var(--space-2))) / 7.6)); }
+  #footer .ft-mark { display: block; flex: none; width: .87em; height: auto; filter: brightness(0) invert(1); }
+  #footer .ft-word { font-size: inherit; line-height: .9; white-space: nowrap; text-transform: none; }
+  #footer .ft-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; margin-top: 32px; padding-top: 20px; border-top: 1.5px solid var(--color-6); color: var(--color-8); }
+  #footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  #footer nav a { text-decoration: none; padding-bottom: 2px; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size .45s cubic-bezier(.3, .7, .2, 1), background-position 0s .45s; }
+  @media (hover: hover) { #footer nav a:hover { background-size: 0 1px; background-position: 100% 100%; transition: background-size .45s cubic-bezier(.3, .7, .2, 1); } }
+}
+</style>
+<style data-8b-part="motion">
+@layer scenes {
+[data-8b-live] { --ease-power3-out: linear(0, 0.0963, 0.1855, 0.2679, 0.3439, 0.4138, 0.478, 0.5367, 0.5904, 0.6392, 0.6836, 0.7237, 0.7599, 0.7924, 0.8215, 0.8474, 0.8704, 0.8907, 0.9085, 0.924, 0.9375, 0.9491, 0.959, 0.9674, 0.9744, 0.9802, 0.985, 0.9888, 0.9919, 0.9943, 0.9961, 0.9974, 0.9984, 0.9991, 0.9995, 0.9998, 0.9999, 1, 1, 1, 1); --ease-c6cd5f: linear(0, 0.0012, 0.0047, 0.0106, 0.0189, 0.0295, 0.0425, 0.0579, 0.0756, 0.0957, 0.1182, 0.143, 0.1702, 0.1997, 0.2316, 0.2659, 0.3025, 0.3415, 0.3829, 0.4266, 0.4727, 0.5211, 0.5719, 0.6251, 0.6806, 0.7385, 0.7988, 0.8614, 0.9264, 0.9938, 0.9697, 0.9387, 0.91, 0.8837, 0.8597, 0.8381, 0.8189, 0.802, 0.7875, 0.7754, 0.7656, 0.7582, 0.7532, 0.7505, 0.7502, 0.7522, 0.7566, 0.7634, 0.7725, 0.784, 0.7979, 0.8141, 0.8327, 0.8536, 0.8769, 0.9026, 0.9306, 0.961, 0.9938, 0.9867, 0.9727, 0.9609, 0.9516, 0.9446, 0.94, 0.9377, 0.9379, 0.9403, 0.9452, 0.9524, 0.9619, 0.9738, 0.9881, 0.9977, 0.991, 0.9866, 0.9845, 0.9849, 0.9875, 0.9926, 1); }
+[data-8b-live] [data-8b-motion~="stretch"] { animation-name: motion-stretch---m-wd; animation-duration: 1.1s; animation-delay: 0s; animation-timing-function: var(--ease-power3-out); animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-live] [data-8b-motion~="stretch"].is-in { animation-play-state: running; }
+[data-8b-live] [data-8b-motion~="drop"] { animation-name: motion-drop-translate, motion-drop-rotate, motion-drop-opacity; animation-duration: 0.9s; animation-delay: 0s; animation-timing-function: var(--ease-c6cd5f); animation-fill-mode: both; animation-play-state: paused; transform: none; }
+[data-8b-live] [data-8b-motion~="drop"].is-in { animation-play-state: running; }
+[data-8b-live] [data-8b-motion~="draw"] { animation-name: motion-draw-strokedashoffset, motion-draw-strokedasharray; animation-duration: 1.3s; animation-delay: 0s; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1), linear; animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-live] [data-8b-motion~="draw"].is-in { animation-play-state: running; }
+@keyframes motion-stretch---m-wd { 0% { --m-wd: 75; } 100% { --m-wd: 150; } }
+@keyframes motion-drop-translate { 0% { translate: 0px -70px; } 100% { translate: 0px 0px; } }
+@keyframes motion-drop-rotate { 0% { rotate: var(--drop-rotate-from, 28deg); } 100% { rotate: 0deg; } }
+@keyframes motion-drop-opacity { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes motion-draw-strokedashoffset { 0% { stroke-dashoffset: 100px; } 100% { stroke-dashoffset: 0px; } }
+@keyframes motion-draw-strokedasharray { 0% { stroke-dasharray: 100px; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 100% { stroke-dasharray: 100px; } }
+}
+</style>
+<style data-8b-part="scene:disciplines">
+@layer scenes {
+[data-8b-live] #disciplines .m-notch > .m-text-2 { --m-wd: 150; }
+[data-8b-live] { --ease-power2-inout: linear(0, 0.0001, 0.0005, 0.0017, 0.004, 0.0078, 0.0135, 0.0214, 0.032, 0.0456, 0.0625, 0.0832, 0.108, 0.1373, 0.1715, 0.2109, 0.256, 0.3071, 0.3645, 0.4287, 0.5, 0.5713, 0.6355, 0.6929, 0.744, 0.7891, 0.8285, 0.8627, 0.892, 0.9168, 0.9375, 0.9544, 0.968, 0.9786, 0.9865, 0.9922, 0.996, 0.9983, 0.9995, 0.9999, 1); }
+[data-8b-live] #disciplines .ds-rows { view-timeline: --disciplines-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #disciplines .ds-rows > li { animation-timeline: --disciplines-t1; animation-range: cover calc(5vh + 8.5882vh * var(--i)) cover calc(52.2353vh + 8.5882vh * var(--i)); animation-timing-function: var(--ease-power2-inout); animation-fill-mode: both; transform: none; }
+@keyframes disciplines-li-ds-row-rotate-d { 0% { rotate: var(--disciplines-li-ds-row-rotate-from, -9deg); } 100% { rotate: 0deg; } }
+@keyframes disciplines-li-ds-row-rotate-m { 0% { rotate: var(--disciplines-li-ds-row-rotate-from-m, -5deg); } 100% { rotate: 0deg; } }
+@keyframes disciplines-li-ds-row-translate-d { 0% { translate: var(--disciplines-li-ds-row-translate-from, 22%) var(--disciplines-li-ds-row-translate-from-2, 50px); } 100% { translate: 0px 0px; } }
+@keyframes disciplines-li-ds-row-translate-m { 0% { translate: var(--disciplines-li-ds-row-translate-from-m, 5%) var(--disciplines-li-ds-row-translate-from-2-m, 24px); } 100% { translate: 0px 0px; } }
+@keyframes disciplines-li-ds-row-clippath-d { 0% { clip-path: inset(0% 60% 0% 0% round 999px); } 100% { clip-path: inset(0% round 999px); } }
+@keyframes disciplines-li-ds-row-clippath-m { 0% { clip-path: inset(0% 34% 0% 0% round 44px); } 100% { clip-path: inset(0% round 44px); } }
+@media (min-width: 768px) {
+  [data-8b-live] #disciplines .ds-rows > li { animation-name: disciplines-li-ds-row-rotate-d, disciplines-li-ds-row-translate-d, disciplines-li-ds-row-clippath-d; }
+}
+@media (max-width: 767.98px) {
+  [data-8b-live] #disciplines .ds-rows > li { animation-name: disciplines-li-ds-row-rotate-m, disciplines-li-ds-row-translate-m, disciplines-li-ds-row-clippath-m; }
+}
+}
+</style>
+<style data-8b-part="scene:app">
+@layer scenes {
+[data-8b-live] #app .m-text-2 { --m-wd: 150; }
+[data-8b-live] #app .ap-phone { aspect-ratio: 300 / 620; }
+[data-8b-live] #app .ap-screen { height: 100%; }
+[data-8b-live] #app .ap-strip { position: relative; height: 100%; }
+[data-8b-live] #app .ap-view { position: absolute; inset: 0; aspect-ratio: auto; }
+[data-8b-live] #app .ap-view + .ap-view { border-top: 0; animation-name: app-wipe; }
+[data-8b-live] #app .ap-view + .ap-view > * { animation-name: app-rise; }
+[data-8b-live] #app .ap-grid { timeline-scope: --app-run; }
+[data-8b-live] #app .ap-view + .ap-view, [data-8b-live] #app .ap-view + .ap-view > * { animation-timeline: --app-run; animation-range: cover calc(var(--app-from) + var(--app-at) * (var(--app-to) - var(--app-from))) cover calc(var(--app-from) + (var(--app-at) + var(--app-for)) * (var(--app-to) - var(--app-from))); animation-timing-function: linear(0, 0.0001, 0.0005, 0.0017, 0.004, 0.0078, 0.0135, 0.0214, 0.032, 0.0456, 0.0625, 0.0832, 0.108, 0.1373, 0.1715, 0.2109, 0.256, 0.3071, 0.3645, 0.4287, 0.5, 0.5713, 0.6355, 0.6929, 0.744, 0.7891, 0.8285, 0.8627, 0.892, 0.9168, 0.9375, 0.9544, 0.968, 0.9786, 0.9865, 0.9922, 0.996, 0.9983, 0.9995, 0.9999, 1); animation-fill-mode: both; }
+@keyframes app-wipe { 0% { clip-path: inset(100% 0% 0%); } 100% { clip-path: inset(0%); } }
+@keyframes app-rise { 0% { translate: 0px 40px; } 100% { translate: 0px 0px; } }
+@media (min-width: 768px) {
+  [data-8b-live] #app { --app-from: calc(var(--app-first) + 50vh); --app-to: calc(var(--app-last) + 50vh); }
+  [data-8b-live] #app .ap-stage { position: sticky; top: calc(50svh - 330px); }
+  [data-8b-live] #app .ap-notes { view-timeline: --app-run block; }
+}
+@media (max-width: 767.98px) {
+  [data-8b-live] #app { --app-from: 84vh; --app-to: calc(100% - 85vh); }
+  [data-8b-live] #app .ap-stage { display: block; height: 190svh; view-timeline: --app-run block; }
+  [data-8b-live] #app .ap-phone { position: sticky; top: max(72px, calc(50svh - 280px)); margin: 0 auto; }
+}
+}
+</style>
+<style data-8b-part="scene:contact">
+@layer scenes {
+[data-8b-live] #contact .m-text-2 { --m-wd: 150; }
+[data-8b-live] #contact { view-timeline: --contact-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #contact .ct-shade { animation-name: contact-div-ct-shade-clippath; animation-timeline: --contact-t1; animation-range: cover 4vh cover 42vh; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); animation-fill-mode: both; }
+@keyframes contact-div-ct-shade-clippath { 0% { clip-path: inset(0% 28% 18% 0% round 26px); } 100% { clip-path: inset(0% 100% 100% 0% round 26px); } }
+}
+</style>
+<style data-8b-part="queflow">
+@layer sections {
+  [id] { scroll-margin-top: 12px; }
+  #nav .menu__links .m-text-2 { font-stretch: 116%; }
+  #nav:focus-within, #nav:has(.menu:not([hidden])) { translate: 0; }
+  #nav .nav-actions { display: flex; align-items: center; gap: 8px; margin: 11px 11px 0 0; }
+  #nav .nav-actions .nav-cta, #nav .nav-actions .nav-menu { margin: 0; }
+  .qf-lang { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--color-7); border-radius: var(--radius-2); background: var(--color-3); color: var(--color-1); }
+  .qf-lang button { display: grid; place-items: center; width: 35px; min-height: 36px; border-radius: var(--radius-2); font: 500 12px / 1 var(--font-2); }
+  .qf-lang button[aria-pressed="true"] { background: var(--color-1); color: var(--color-3); }
+  .qf-lang button:focus-visible { outline-color: var(--color-7); outline-offset: -2px; }
+  body.menu-is-open { overflow: hidden; }
+  #curve .cv-title { font-size: clamp(42px, 7vw, 104px); }
+  #curve .cv-grid { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: clamp(24px, 4vw, 72px); align-items: start; }
+  #curve .cv-copy { gap: clamp(18px, 2vw, 28px); }
+  #curve .cv-copy > p { max-width: 39ch; }
+  #curve .cv-cues li { grid-template-columns: 134px minmax(0, 1fr); gap: 12px; }
+  #curve .cv-cues .m-badge { min-height: 36px; padding-inline: 14px; }
+  #curve .cv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+  #curve .cv-product { display: grid; align-self: stretch; min-width: 0; align-items: center; background: var(--color-4); border-radius: var(--radius-1); padding: clamp(9px, 2vw, 26px); }
+  #curve .cv-product picture { display: block; min-width: 0; aspect-ratio: 8 / 5; border-radius: calc(var(--radius-1) - 6px); overflow: clip; background-color: var(--color-3); box-shadow: 0 16px 30px #23232338; }
+  [data-screenshot] { width: 100%; height: 100%; object-fit: contain; }
+  #coaches .qf-role-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 5vw, 76px); }
+  #coaches .qf-role { display: grid; align-content: start; justify-items: start; gap: 12px; }
+  #coaches .qf-role-mark { display: grid; place-items: center; width: clamp(86px, 11vw, 174px); aspect-ratio: 1; background: var(--color-4); color: var(--color-1); border-radius: 50%; font: 600 clamp(38px, 5vw, 78px) / 1 var(--font-1); }
+  #coaches .qf-role:nth-child(2) .qf-role-mark { background: var(--color-2); }
+  #coaches .qf-role:nth-child(3) .qf-role-mark { background: var(--color-5); }
+  #coaches .qf-role p { color: var(--color-8); max-width: 34ch; }
+  #disciplines .ds-rows { margin-top: 0; }
+  #disciplines .ds-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) clamp(112px, 15vw, 216px); }
+  #disciplines .ds-name { font-size: clamp(26px, 4.7vw, 64px); }
+  #disciplines .qf-symbol { display: flex; justify-content: center; align-items: center; gap: 8%; background: var(--color-1); }
+  #disciplines .qf-symbol b { width: 17%; height: 62%; background: var(--color-4); border-radius: var(--radius-2); }
+  #disciplines .qf-symbol b:nth-child(2) { height: 42%; background: var(--color-2); }
+  #disciplines .qf-symbol b:nth-child(3) { height: 31%; background: var(--color-5); }
+  #disciplines .qf-symbol--agents b { aspect-ratio: 1; height: auto; }
+  #disciplines .qf-symbol--agents b:nth-child(2) { aspect-ratio: 1; height: auto; scale: 1.25; }
+  #disciplines .qf-symbol--agents b:nth-child(3) { aspect-ratio: 1; height: auto; }
+  #disciplines .qf-symbol--crm { flex-direction: column; }
+  #disciplines .qf-symbol--crm b { width: 62%; height: 13%; }
+  #disciplines .qf-symbol--crm b:nth-child(2) { width: 43%; height: 13%; }
+  #disciplines .qf-symbol--crm b:nth-child(3) { width: 27%; height: 13%; }
+  #disciplines .qf-symbol--journal b:nth-child(n) { width: 10%; height: 60%; rotate: 35deg; }
+  #app .ap-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  #app .ap-phone { width: 100%; border-radius: 26px; padding: 8px; }
+  #app .ap-screen { border-radius: 20px; }
+  #app .ap-view { aspect-ratio: 8 / 5; padding: 0; }
+  #app .ap-view picture { display: block; width: 100%; height: 100%; }
+  #app .ap-view + .ap-view { border-top-width: 8px; }
+  #app .ap-note { min-height: min(52svh, 380px); }
+  html:not([data-8b-live]) #app .ap-note { min-height: auto; padding-block: 20px; }
+  #contact { min-height: 0; }
+  #contact .ct-body { padding-bottom: 10px; }
+
+  @media (max-width: 900px) {
+    #curve .cv-grid { grid-template-columns: 1fr; }
+    #curve .cv-title { font-size: clamp(36px, 8.6vw, 84px); }
+  }
+
+  @media (max-width: 767.98px) {
+    #nav .menu__links .m-text-2 { font-size: clamp(26px, 8.5vw, 48px); }
+    #curve .cv-cues li { grid-template-columns: 122px minmax(0, 1fr); }
+    #curve .cv-cues .m-badge { font-size: 13px; }
+    #coaches .qf-role-list { grid-template-columns: 1fr; gap: 28px; }
+    #coaches .qf-role { grid-template-columns: 64px minmax(0, 1fr); }
+    #coaches .qf-role-mark { grid-row: span 3; width: 64px; font-size: 28px; }
+    #coaches .qf-role .m-badge { min-height: 34px; padding-inline: 14px; }
+    #disciplines .ds-row { grid-template-columns: minmax(0, 1fr) 64px; }
+    #disciplines .ds-photo { width: 64px; height: 64px; }
+    #app .ap-grid { grid-template-columns: 1fr; }
+    #app .ap-note { min-height: 0; }
+  }
+
+  @media (max-width: 380px) {
+    #nav .nav-actions { gap: 5px; }
+    .qf-lang button { width: 30px; }
+    #curve .cv-title { font-size: 34px; }
+    #curve .cv-cues li { grid-template-columns: minmax(0, 1fr); }
+    .m-btn__label { font-stretch: 100%; letter-spacing: 0; }
+    .m-notch { padding-right: 4px; }
+  }
+}
+
+@layer scenes {
+  [data-8b-live] #app .ap-phone { aspect-ratio: 8 / 5; }
+  @media (min-width: 768px) {
+    [data-8b-live] #app .ap-stage { top: max(75px, calc(50svh - 17vw)); }
+  }
+  @media (max-width: 767.98px) {
+    [data-8b-live] #app .ap-stage { height: auto; }
+    [data-8b-live] #app .ap-phone, [data-8b-live] #app .ap-strip, [data-8b-live] #app .ap-screen { position: relative; height: auto; aspect-ratio: auto; }
+    [data-8b-live] #app .ap-phone { top: auto; }
+    [data-8b-live] #app .ap-view { position: relative; inset: auto; aspect-ratio: 8 / 5; }
+    [data-8b-live] #app .ap-view + .ap-view { border-top: 8px solid var(--color-1); animation: none; }
+    [data-8b-live] #app .ap-view + .ap-view > * { animation: none; }
+  }
+}
+</style>
+<script data-8b-part="motion-gate">
+if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.supports('animation-timeline: view()')) document.documentElement.setAttribute('data-8b-live', '');
+</script>
+</head>
+<body class="m-text">
+<header id="nav" class="nav" data-8b-section="navigation">
+  <a class="nav-logo m-notch" href="#main" aria-label="Queflow, к&nbsp;началу страницы" data-en-label="Queflow, back to top"><img class="nav-mark" src="../queflow-mark.png" width="27" height="27" alt=""><span class="nav-word">Queflow</span></a>
+  <nav class="nav-links" aria-label="Основная навигация" data-en-label="Main navigation">
+    <a class="m-text-4" href="#coaches" data-en="How it works">Как работает</a>
+    <a class="m-text-4" href="#disciplines" data-en="Features">Возможности</a>
+    <a class="m-text-4" href="#connect-ai" data-en="Connect AI">Подключение ИИ</a>
+    <a class="m-text-4" href="#faq">FAQ</a>
+  </nav>
+  <div class="nav-actions">
+    <div class="qf-lang" role="group" aria-label="Язык страницы" data-en-label="Page language">
+      <button type="button" data-language="ru" lang="ru" aria-label="Русский" aria-pressed="true">RU</button>
+      <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+    <a class="m-btn nav-cta" href="../auth"><span class="m-btn__label" data-en="Sign in">Войти</span></a>
+    <button class="m-icon-btn nav-menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Открыть меню" data-en-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+  </div>
+  <div id="menu" class="menu" role="dialog" aria-modal="true" aria-label="Меню Queflow" data-en-label="Queflow menu" hidden>
+    <div class="menu__top"><span class="menu__brand"><img class="nav-mark" src="../queflow-mark.png" width="27" height="27" alt="">Queflow</span><button class="m-icon-btn menu__close" type="button" aria-label="Закрыть меню" data-en-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <nav class="menu__links" aria-label="Мобильная навигация" data-en-label="Mobile navigation">
+      <a class="m-text-2" href="#coaches" data-en="How it works">Как работает</a>
+      <a class="m-text-2" href="#disciplines" data-en="Features">Возможности</a>
+      <a class="m-text-2" href="#connect-ai" data-en="Connect AI">Подключение ИИ</a>
+      <a class="m-text-2" href="#faq">FAQ</a>
+    </nav>
+    <a class="m-btn-2" href="../auth"><span class="m-btn__label" data-en="Sign in">Войти</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section id="curve" class="l-panel m-surface-2" data-8b-section="adaptive-plan">
+    <h1 class="m-text-2 cv-title" data-8b-motion="stretch"><span data-en="People and agents">Люди и&nbsp;агенты</span><br><span data-en="on one board">на&nbsp;одной доске</span></h1>
+    <div class="cv-grid l-panel__body">
+      <div class="cv-copy">
+        <p class="m-text-5" data-en="Organize team tasks, delegate work to AI agents, and decide what to do with the result.">Ведите задачи команды, поручайте работу ИИ и&nbsp;решайте, что&nbsp;делать с&nbsp;результатом.</p>
+        <ul class="cv-cues" data-8b-items=":scope > li">
+          <li><span class="m-badge" data-en="Task">Задача</span><p class="m-text" data-en="Keep the context and assignees on one card.">Контекст и&nbsp;исполнители в&nbsp;одной карточке.</p></li>
+          <li><span class="m-badge" data-en="Review">Проверка</span><p class="m-text" data-en="A separate agent checks the result against the task.">Отдельный агент сверяет результат с&nbsp;заданием.</p></li>
+          <li><span class="m-badge" data-en="Decision">Решение</span><p class="m-text" data-en="A person accepts the work or requests changes.">Человек принимает работу или&nbsp;возвращает её.</p></li>
+        </ul>
+        <div class="cv-actions">
+          <a class="m-btn" href="../auth?mode=signup"><span class="m-btn__label" data-en="Create a workspace">Создать рабочее пространство</span></a>
+        </div>
+      </div>
+      <figure class="cv-product">
+        <picture><img src="board.webp" width="1600" height="1000" alt="Доска Queflow с&nbsp;задачами по&nbsp;статусам" data-en-alt="Queflow board showing tasks by status" decoding="async" fetchpriority="high" data-screenshot></picture>
+      </figure>
+    </div>
+  </section>
+
+  <section id="coaches" class="l-panel m-surface-4" data-8b-section="coaches">
+    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="How Queflow">Как работает</span><br><span data-en="works">Queflow</span></h2></div>
+    <div class="l-panel__body">
+      <ol class="qf-role-list" data-8b-items=":scope > li">
+        <li class="qf-role">
+          <span class="qf-role-mark" aria-hidden="true">01</span>
+          <span class="m-badge" data-8b-motion="drop" style="--drop-rotate-from: 18deg" data-en="Worker">Исполнитель</span>
+          <h3 class="m-text-3" data-en="Prepares the result">Готовит результат</h3>
+          <p data-en="Gets the task, the context and the acceptance criteria.">Получает задачу с&nbsp;контекстом и&nbsp;критериями готовности.</p>
+        </li>
+        <li class="qf-role">
+          <span class="qf-role-mark" aria-hidden="true">02</span>
+          <span class="m-badge" data-8b-motion="drop" style="--drop-rotate-from: -18deg" data-en="Reviewer">Ревьюер</span>
+          <h3 class="m-text-3" data-en="Checks the work">Проверяет работу</h3>
+          <p data-en="Checks the result against the task and records findings.">Сверяет результат с&nbsp;заданием и&nbsp;оставляет замечания.</p>
+        </li>
+        <li class="qf-role">
+          <span class="qf-role-mark" aria-hidden="true">03</span>
+          <span class="m-badge" data-8b-motion="drop" style="--drop-rotate-from: 18deg" data-en="Human">Человек</span>
+          <h3 class="m-text-3" data-en="Makes the decision">Принимает решение</h3>
+          <p data-en="Accepts the result or sends it back with feedback.">Принимает результат или&nbsp;возвращает его на&nbsp;доработку с&nbsp;комментарием.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="disciplines" class="l-panel m-surface-3" data-8b-section="disciplines">
+    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Tools for">Рабочие</span><br><span data-en="your team">инструменты</span></h2></div>
+    <div class="l-panel__body">
+      <ul class="ds-rows" data-8b-items=":scope > li" data-8b-fixed="4">
+        <li class="ds-row m-surface-4">
+          <h3 class="m-text-2 ds-name" style="--len:6" data-en="Tasks">Задачи</h3>
+          <div class="ds-info"><p class="m-text" data-en="Kanban, assignees, due dates, attachments and comments.">Канбан, исполнители, сроки, вложения и&nbsp;комментарии.</p></div>
+          <div class="ds-photo qf-symbol" aria-hidden="true"><b></b><b></b><b></b></div>
+        </li>
+        <li class="ds-row m-surface-2">
+          <h3 class="m-text-2 ds-name" style="--len:6" data-en="Agents">Агенты</h3>
+          <div class="ds-info"><p class="m-text" data-en="Connect a model and give the worker and reviewer their own instructions.">Подключение модели и&nbsp;свои инструкции для&nbsp;исполнителя и&nbsp;ревьюера.</p></div>
+          <div class="ds-photo qf-symbol qf-symbol--agents" aria-hidden="true"><b></b><b></b><b></b></div>
+        </li>
+        <li class="ds-row m-surface">
+          <h3 class="m-text-2 ds-name" style="--len:3">CRM</h3>
+          <div class="ds-info"><p class="m-text" data-en="Keep companies, contacts and deals next to your tasks.">Компании, контакты и&nbsp;сделки рядом с&nbsp;задачами.</p></div>
+          <div class="ds-photo qf-symbol qf-symbol--crm" aria-hidden="true"><b></b><b></b><b></b></div>
+        </li>
+        <li class="ds-row m-surface-4">
+          <h3 class="m-text-2 ds-name" style="--len:6" data-en="Journal">Журнал</h3>
+          <div class="ds-info"><p class="m-text" data-en="See how tasks changed across the workspace.">История изменений задач в&nbsp;рабочей области.</p></div>
+          <div class="ds-photo qf-symbol qf-symbol--journal" aria-hidden="true"><b></b><b></b><b></b></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="app" class="l-panel m-surface" data-8b-section="app">
+    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Inside">Загляните</span><br><span data-en="Queflow">в&nbsp;Queflow</span></h2></div>
+    <div class="ap-grid l-panel__body">
+      <div class="ap-stage">
+        <div class="ap-phone">
+          <div class="ap-screen">
+            <div class="ap-strip">
+              <figure class="ap-view"><picture><img src="board.webp" width="1600" height="1000" alt="Доска задач Queflow" data-en-alt="Queflow task board" loading="lazy" decoding="async" data-screenshot></picture></figure>
+              <figure class="ap-view"><picture><img src="agents.webp" width="1600" height="1000" alt="Подключение модели и&nbsp;настройка агентов в&nbsp;Queflow" data-en-alt="Model connection and agent profiles in Queflow" loading="lazy" decoding="async" data-screenshot></picture></figure>
+              <figure class="ap-view"><picture><img src="task-review.webp" width="1600" height="1000" alt="Карточка задачи с&nbsp;этапами проверки и&nbsp;решением человека" data-en-alt="Task card showing review stages and a pending human decision" loading="lazy" decoding="async" data-screenshot></picture></figure>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ap-notes">
+        <div class="ap-note is-on"><h3 class="m-text-3" data-en="Task board">Доска задач</h3><p class="m-text" data-en="See who is working on each task, what needs review and what is done.">Видно, кто работает над&nbsp;задачей, что ждёт проверки и&nbsp;что уже готово.</p></div>
+        <div class="ap-note"><h3 class="m-text-3" data-en="Model and agents">Модель и&nbsp;агенты</h3><p class="m-text" data-en="Connect a model and set separate instructions for the worker and reviewer.">Подключите модель и&nbsp;задайте разные инструкции для&nbsp;исполнителя и&nbsp;ревьюера.</p></div>
+        <div class="ap-note"><h3 class="m-text-3" data-en="Result and review">Результат и&nbsp;проверка</h3><p class="m-text" data-en="The draft, agent review and your decision stay on the task card.">Черновик, проверка агента и&nbsp;ваше решение остаются в&nbsp;карточке задачи.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="l-panel m-surface-4" data-8b-section="faq">
+    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Before">Перед</span><br><span data-en="you start">стартом</span></h2></div>
+    <div class="fq-grid l-panel__body">
+      <div class="fq-side"><p class="m-text-5" data-en="What you need to give an agent its first task.">Что потребуется, чтобы поручить агенту первую задачу.</p></div>
+      <div class="fq-list" data-8b-items=":scope > details">
+        <details id="connect-ai"><summary class="m-text-3" data-en="How do I connect a model?">Как подключить модель?</summary><p class="m-text" data-en="Open Agents and choose a connection. OpenAI API requires your own key. You can connect Codex if it is configured on the server.">Откройте раздел «Агенты» и&nbsp;выберите способ подключения. Для&nbsp;OpenAI API понадобится свой ключ. Codex можно подключить, если он настроен на&nbsp;сервере.</p></details>
+        <details><summary class="m-text-3" data-en="Can I connect my own agent?">Можно подключить своего агента?</summary><p class="m-text" data-en="Yes. Give your agent a Queflow key so it can receive assigned tasks and post events through MCP or the REST API.">Да. Выдайте агенту ключ Queflow, чтобы он получал назначенные задачи и&nbsp;публиковал события через&nbsp;MCP или&nbsp;REST API.</p></details>
+        <details><summary class="m-text-3" data-en="Where can I deploy Queflow?">Где можно развернуть Queflow?</summary><p class="m-text" data-en="On your own infrastructure. The repository has setup instructions for Docker Compose.">В&nbsp;своей инфраструктуре. В&nbsp;репозитории есть инструкция для&nbsp;запуска с&nbsp;Docker Compose.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="l-panel m-surface-5" data-8b-section="contact">
+    <div class="ct-shade" aria-hidden="true"></div>
+    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Create your">Создайте</span><br><span data-en="first task">первую задачу</span></h2></div>
+    <div class="ct-body l-panel__body">
+      <div>
+        <p class="ct-lead m-text-5" data-en="Create a workspace and choose a task with a result you can easily verify.">Начните с&nbsp;рабочей области и&nbsp;выберите задачу, результат которой легко проверить.</p>
+        <div class="ct-actions"><a class="m-btn" href="../auth?mode=signup"><span class="m-btn__label" data-en="Create a workspace">Создать рабочее пространство</span></a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="footer" data-8b-section="footer">
+  <p class="ft-brand" aria-hidden="true"><img class="ft-mark" src="../queflow-mark.png" width="64" height="64" alt=""><span class="ft-word m-text-2" data-8b-motion="stretch">Queflow</span></p>
+  <div class="ft-row m-text-4">
+    <nav aria-label="Нижняя навигация" data-en-label="Footer navigation"><a href="#main" data-en="Back to top">Наверх</a><a href="#app" data-en="Screens">Экраны</a><a href="../auth" data-en="Sign in">Вход</a></nav>
+  </div>
+</footer>
+<script data-8b-part="queflow-language">
+(() => {
+  const key = 'queflow_lang';
+  const buttons = Array.from(document.querySelectorAll('[data-language]'));
+  const translatedTexts = Array.from(document.querySelectorAll('[data-en]'), node => ({
+    node, ru: node.textContent, en: node.dataset.en,
+  }));
+  const translatedAttributes = [
+    ['alt', 'data-en-alt'], ['aria-label', 'data-en-label'], ['content', 'data-en-content'],
+  ].flatMap(([name, marker]) => Array.from(document.querySelectorAll(`[${marker}]`), node => ({
+    node, name, ru: node.getAttribute(name), en: node.getAttribute(marker),
+  })));
+  const readLanguage = () => {
+    try { return localStorage.getItem(key) === 'en' ? 'en' : 'ru'; }
+    catch { return 'ru'; }
+  };
+  const showLanguage = language => {
+    document.documentElement.lang = language;
+    translatedTexts.forEach(item => { item.node.textContent = item[language]; });
+    translatedAttributes.forEach(item => item.node.setAttribute(item.name, item[language]));
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
+  };
+  buttons.forEach(button => button.addEventListener('click', () => {
+    const language = button.dataset.language;
+    try { localStorage.setItem(key, language); } catch { /* The page can still switch languages. */ }
+    showLanguage(language);
+  }));
+  showLanguage(readLanguage());
+  addEventListener('pageshow', event => { if (event.persisted) showLanguage(readLanguage()); });
+  addEventListener('storage', event => { if (event.key === key) showLanguage(readLanguage()); });
+
+  const connection = document.getElementById('connect-ai');
+  const openConnection = () => { if (location.hash === '#connect-ai') connection.open = true; };
+  document.querySelectorAll('a[href="#connect-ai"]').forEach(link =>
+    link.addEventListener('click', () => { connection.open = true; })
+  );
+  addEventListener('hashchange', openConnection);
+  openConnection();
+})();
+</script>
+<script data-8b-part="section-script:nav">
+(() => {
+  const nav = document.getElementById('nav');
+  const menu = document.getElementById('menu');
+  const openBtn = nav.querySelector('.nav-menu');
+  const closeBtn = menu.querySelector('.menu__close');
+  let last = scrollY, travel = 0;
+  const hero = document.querySelector('#opening .op-hero');
+  const onScroll = () => {
+    const y = scrollY, dy = y - last;
+    last = y;
+    if (dy === 0) return;
+    travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+    if (y < 80) nav.classList.remove('is-hidden');
+    else if (travel > 24) nav.classList.add('is-hidden');
+    else if (travel < -24) nav.classList.remove('is-hidden');
+    nav.classList.toggle('is-solid', y > (hero ? hero.offsetHeight - 90 : 400));
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  const narrow = matchMedia('(max-width: 900px)');
+  const menuControls = Array.from(menu.querySelectorAll('button, a'));
+  const setMenu = (open, restoreFocus = true) => {
+    menu.hidden = !open;
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('menu-is-open', open);
+    if (open) {
+      window.motionKit?.wheel?.stop();
+      closeBtn.focus();
+    } else {
+      window.motionKit?.wheel?.start();
+      if (restoreFocus) openBtn.focus();
+    }
+  };
+  openBtn.addEventListener('click', () => setMenu(true));
+  closeBtn.addEventListener('click', () => setMenu(false));
+  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false, false)));
+  narrow.addEventListener('change', () => { if (!narrow.matches && !menu.hidden) setMenu(false, false); });
+  addEventListener('keydown', event => {
+    if (menu.hidden) return;
+    if (event.key === 'Escape') setMenu(false);
+    if (event.key !== 'Tab') return;
+    const first = menuControls[0], last = menuControls[menuControls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+})();
+</script>
+<script data-8b-part="motion-kit">
+(() => {
+const live = document.documentElement.hasAttribute('data-8b-live');
+const measures = new Set();
+let queued = false;
+const run = fn => { try { fn(); } catch (error) { console.error('[motion-kit] measure failed', error); } };
+const remeasure = () => {
+if (queued) return;
+queued = true;
+requestAnimationFrame(() => { queued = false; measures.forEach(run); realign(); });
+};
+const realign = () => document.getAnimations().forEach(animation => {
+if (animation.timeline && animation.timeline !== document.timeline && animation.playState === 'running') { animation.pause(); animation.play(); }
+});
+window.motionKit = {
+live,
+box(element) {
+if (!(element instanceof HTMLElement)) { const r = element.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }
+let x = 0, y = 0, node = element;
+while (node) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
+return { x, y, w: element.offsetWidth, h: element.offsetHeight };
+},
+set(element, vars) { for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, String(value)); },
+measure(fn) { if (!live) return; measures.add(fn); run(fn); },
+scene(id, fn) {
+if (!live) return;
+try { fn(); } catch (error) {
+console.error(`[motion-kit] scene ${id} failed; its section stays static`, error);
+document.querySelector(`style[data-8b-part="scene:${id}"]`)?.setAttribute('media', 'not all');
+}
+}
+};
+if (!live) { window.motionReady = Promise.resolve(); return; }
+const number = () => document.querySelectorAll('[data-8b-items]').forEach(group => {
+let items;
+try { items = [...group.querySelectorAll(group.getAttribute('data-8b-items'))]; } catch { return; }
+items.forEach((item, index) => { item.style.setProperty('--i', index); item.style.setProperty('--n', items.length); });
+});
+number();
+measures.add(number);
+requestAnimationFrame(realign);
+new ResizeObserver(remeasure).observe(document.body);
+document.fonts?.ready.then(remeasure);
+addEventListener('load', remeasure);
+window.motionReady = (document.fonts?.ready ?? Promise.resolve()).then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+})();
+(() => {
+const kit = window.motionKit;
+if (!kit.live || !matchMedia('(pointer: fine)').matches) return;
+let target = scrollY, current = scrollY, last = 0, running = false, paused = false;
+const inner = (node, dy) => {
+for (; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY) || node.scrollHeight <= node.clientHeight) continue;
+if (dy > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0) return true;
+}
+return false;
+};
+const step = now => {
+current += (target - current) * (1 - Math.exp(-5.3 * Math.min(0.05, (now - last) / 1000)));
+last = now;
+if (Math.abs(target - current) < 0.5) current = target;
+scrollTo({ top: current, behavior: 'instant' });
+if (current !== target) requestAnimationFrame(step); else running = false;
+};
+addEventListener('wheel', event => {
+if (paused || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || inner(event.target, event.deltaY)) return;
+event.preventDefault();
+if (!running) target = current = scrollY;
+const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1;
+target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + event.deltaY * unit * 0.95));
+if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+}, { passive: false });
+kit.wheel = { stop() { paused = true; }, start() { paused = false; } };
+})();
+(() => {
+const kit = window.motionKit;
+if (!kit.live) return;
+const at = element => {
+const own = /^(\d{1,3}(?:\.\d+)?)%$/.exec((element.getAttribute('data-8b-enter') || '').trim());
+return own && +own[1] <= 100 ? own[1] / 100 : 0.88;
+};
+let pending = [...document.querySelectorAll('[data-8b-motion]')].map(element => ({ element, y: 0, at: at(element) }));
+let queued = false;
+const check = () => {
+queued = false;
+pending = pending.filter(item => {
+if (item.y > scrollY + innerHeight * item.at) return true;
+item.element.classList.add('is-in');
+return false;
+});
+};
+const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+kit.measure(() => { pending.forEach(item => { item.y = kit.box(item.element).y; }); queue(); });
+addEventListener('scroll', queue, { passive: true });
+})();
+(() => {
+const kit = window.motionKit;
+kit.track = () => {};
+if (!kit.live) return;
+const named = { top: 0, center: 0.5, bottom: 1 };
+const point = text => text.trim().split(/\s+/).map(word => named[word] ?? parseFloat(word) / 100);
+kit.track = (element, start, end, fn) => {
+const [s0, v0] = point(start), [s1, v1] = point(end);
+let queued = false;
+const run = () => {
+queued = false;
+const box = element.getBoundingClientRect(), vh = innerHeight;
+const d0 = box.top + box.height * s0 - vh * v0, d1 = box.top + box.height * s1 - vh * v1;
+fn(d1 === d0 ? (d0 <= 0 ? 1 : 0) : Math.min(1, Math.max(0, -d0 / (d1 - d0))));
+};
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(run); } }, { passive: true });
+kit.measure(run);
+};
+})();
+</script>
+<script data-8b-part="scene-script:app">
+motionKit.scene('app', () => {
+  const section = document.getElementById('app');
+  const stage = section.querySelector('.ap-stage');
+  const list = section.querySelector('.ap-notes');
+  const notes = section.querySelectorAll('.ap-note');
+  const wide = matchMedia('(min-width: 768px)');
+  const steps = [];
+  section.querySelectorAll('.ap-view').forEach((view, i) => {
+    if (!i) return;
+    const at = .1 + (i - 1) * .5;
+    steps.push([view, at]);
+    Array.from(view.children).forEach((child, j) => steps.push([child, at + j * .02]));
+  });
+  const run = Math.max(1, ...steps.map(([, at]) => at + .2));
+  steps.forEach(([node, at]) => motionKit.set(node, { '--app-at': at / run, '--app-for': .2 / run }));
+  let first = 0, last = 1;
+  motionKit.measure(() => {
+    const top = motionKit.box(list).y;
+    const centre = note => { const box = motionKit.box(note); return box.y + box.h / 2 - top; };
+    const a = centre(notes[0]), z = centre(notes[notes.length - 1]);
+    first = a / list.offsetHeight;
+    last = z / list.offsetHeight;
+    motionKit.set(section, { '--app-first': a + 'px', '--app-last': z + 'px' });
+  });
+  const mark = progress => {
+    const on = Math.min(notes.length - 1, Math.floor(progress * notes.length * .999));
+    notes.forEach((note, i) => note.classList.toggle('is-on', i === on));
+  };
+  motionKit.track(list, 'top 50%', 'bottom 50%', p => { if (wide.matches) mark(last > first ? Math.min(1, Math.max(0, (p - first) / (last - first))) : 0); });
+  motionKit.track(stage, 'top 16%', 'bottom 85%', p => { if (!wide.matches) mark(p); });
+});
+</script>
+</body>
+</html>

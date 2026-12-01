@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../product-structure.schema.json
+#
+# Queflow product-structure example — a fictional SaaS analytics product.
+# Copy this, rename your levels, list your areas, and tailor the task types.
+# This is what makes task creation "product-aware": pick a type, pick the area,
+# and the right structured fields appear. Adapt freely for any product.
+
+product:
+  name: "Acme Analytics"
+  # Name the levels of YOUR product tree, top-down. RIQ (the reference adopter)
+  # uses ["Section","Subtab","Widget"]; a typical web app might use the below.
+  area_levels: ["Module", "Page", "Component"]
+
+areas:
+  - name: "Analytics"
+    children:
+      - name: "Dashboard"
+        children:
+          - { name: "KPI cards" }
+          - { name: "Revenue chart" }
+      - name: "Reports"
+        children:
+          - { name: "Export panel" }
+  - name: "Inventory"
+    children:
+      - name: "Stock"
+        children:
+          - { name: "Balance table" }
+  - name: "Settings"
+    children:
+      - { name: "Team & roles" }
+
+# Optional. Omit to use the default workflow: backlog/todo/in_progress/review/done.
+statuses:
+  - { id: backlog,        name: "Backlog",        category: backlog }
+  - { id: todo,           name: "To do",          category: unstarted }
+  - { id: in_progress,    name: "In progress",    category: started }
+  - { id: awaiting_review, name: "Awaiting review", category: started }
+  - { id: review,         name: "In review",      category: started }
+  - { id: done,           name: "Done",           category: completed }
+
+task_types:
+  - id: bug
+    name: "Bug"
+    description: "Something is broken in the product."
+    default_assignee_kind: any
+    create_fields:
+      - { type: instructions, label: "Pick the exact place the bug occurred, attach a screenshot." }
+      - { type: area_picker,     required: true }
+      - { type: assignee_picker, kinds: [human, agent], required: true }
+      - { type: long_text,  key: description, label: "What happened", required: true }
+      - { type: dropdown,   key: severity, label: "Severity", options: ["low", "medium", "high"], default: "medium" }
+      - { type: file_upload, key: screenshot, label: "Screenshot", accept: "image/*" }
+    detail_fields:
+      - { type: long_text, key: repro, label: "Steps to reproduce" }
+      - { type: long_text, key: expected, label: "Expected behavior" }
+
+  - id: feature
+    name: "Feature"
+    description: "Add new capability to an existing area."
+    default_assignee_kind: any
+    create_fields:
+      - { type: area_picker, required: true }
+      - { type: assignee_picker, kinds: [human, agent] }
+      - { type: long_text, key: what, label: "What to add", required: true }
+      - { type: long_text, key: how,  label: "How it should work" }
+      - { type: date,      key: target_date, label: "Target date" }
+
+  - id: new_section
+    name: "New section"
+    description: "Propose a brand-new area of the product."
+    default_assignee_kind: human
+    create_fields:
+      - { type: text,      key: section_name, label: "Proposed name", required: true }
+      - { type: long_text, key: rationale, label: "Why we need it", required: true }
+      - { type: long_text, key: behavior,  label: "How it should work" }
+
+  - id: refactor
+    name: "Refactor / tech debt"
+    description: "Internal improvement, no user-facing behavior change."
+    default_assignee_kind: agent
+    create_fields:
+      - { type: area_picker, required: true }
+      - { type: long_text, key: description, label: "What & why", required: true }
+      - { type: checkboxes, key: risk, label: "Risk areas touched", options: ["data migration", "auth", "public API", "performance"] }
+
+  # A milestone marks a point in time on the roadmap (a release, a deadline).
+  # The Gantt draws it as a diamond on its due date rather than as a bar — a
+  # milestone has no duration.
+  - id: milestone
+    name: "Milestone"
+    description: "A dated point on the roadmap: a release or a deadline."
+    default_assignee_kind: human
+    create_fields:
+      - { type: instructions, label: "Set the due date — that is what places the milestone on the timeline." }
+      - { type: assignee_picker, kinds: [human] }
+      - { type: long_text, key: description, label: "What has to be ready", required: true }
+    detail_fields:
+      - { type: long_text, key: criteria, label: "Definition of done" }

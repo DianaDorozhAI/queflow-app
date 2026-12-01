@@ -1,0 +1,50 @@
+# Установка Queflow
+
+[English](INSTALL.md)
+
+## Через Docker
+
+Выполните [команды из README](../README.ru.md#установка). Compose запускает веб-интерфейс, API, PostgreSQL и Redis. При старте API применяет миграции. Записи PostgreSQL хранятся в томе Docker, а загруженные файлы — в папке `storage/`.
+
+При ошибке посмотрите `docker compose logs api web`. Чтобы остановить сервисы, выполните `docker compose down`. Для запуска должны быть свободны порты 5173 и 8000. [Документация API](http://localhost:8000/docs) доступна локально после запуска.
+
+## Подключение модели и первый запуск
+
+1. Сгенерируйте ключ шифрования Fernet.
+
+```bash
+docker compose run --rm --no-deps api python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+2. Укажите его в `QUEFLOW_MODEL_ENCRYPTION_KEY` в локальном `.env`. Пересоздайте API командой `docker compose up -d --force-recreate api`. Сохраните значение: оно нужно для чтения уже сохранённых ключей модели.
+3. В разделе **Агенты** выберите **OpenAI API**. Введите свой ключ и доступную модель, затем нажмите **Проверить и сохранить**. Запросы к OpenAI API идут за счёт вашего аккаунта и могут быть платными.
+4. Создайте два профиля с разными инструкциями. Откройте задачу, назначьте исполнителя и ревьюера и запустите работу.
+5. Прочитайте черновик и ревью. Примите результат или опишите, что надо изменить. Каждая попытка остаётся в истории задачи.
+
+Если API и авторизованный Codex CLI запущены напрямую на одном компьютере, можно выбрать **Codex · ChatGPT**. Укажите путь к исполняемому файлу в `QUEFLOW_LOCAL_CODEX_EXECUTABLE` и свой случайный код длиной не менее 20 символов в `QUEFLOW_LOCAL_CODEX_PAIRING_CODE`. В интерфейсе введите этот код, а в поле модели — `default`. В общедоступной установке оставьте это подключение отключённым. Внешние агенты могут использовать [REST или MCP](../apps/agent/README.md).
+
+## Запуск без Docker
+
+Понадобятся Python 3.12+ и Node.js 22+. В первом терминале, из корня проекта:
+
+```bash
+cd apps/api
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+python scripts/dev_sqlite_server.py
+```
+
+В Windows PowerShell используйте `.venv\Scripts\Activate.ps1` или вызывайте `.venv\Scripts\python.exe` напрямую в последних двух командах.
+
+Во втором терминале, из корня проекта:
+
+```bash
+cd apps/web
+npm ci
+npm run dev -- --host 127.0.0.1
+```
+
+Откройте [127.0.0.1:5173](http://127.0.0.1:5173). Запуск на SQLite предназначен для локальной разработки. Параметры модели можно указать в переменных окружения API перед запуском.
+
+Для проверки изменений выполните `python -m pytest -q` из `apps/api` и `npm run build` из `apps/web`.

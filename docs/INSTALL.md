@@ -1,0 +1,50 @@
+# Install Queflow
+
+[Русский](INSTALL.ru.md)
+
+## With Docker
+
+Follow the [quickstart](../README.md#install-locally). Compose starts React, FastAPI, PostgreSQL and Redis. The API applies migrations automatically. The web and API ports bind to the local computer. PostgreSQL uses a named Docker volume and attachments go under `storage/`.
+
+Use `docker compose logs api web` to investigate startup errors, and `docker compose down` to stop. If ports 5173 or 8000 are occupied, free them before starting. The [local API reference](http://localhost:8000/docs) is available once the API is up.
+
+## Connect a model
+
+1. Generate a Fernet encryption key.
+
+```bash
+docker compose run --rm --no-deps api python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+2. Put the result in `QUEFLOW_MODEL_ENCRYPTION_KEY` in your local `.env`. Run `docker compose up -d --force-recreate api`. Keep that value stable to read any previously saved provider keys.
+3. In **Agents**, choose **OpenAI API**, enter your own key, choose a model available to it, and select **Test and save**. Requests use your account and may incur costs.
+4. Create two profiles with different instructions. Open a task, choose a worker and a reviewer, and start the run.
+5. Read the draft and review. Accept the result or request changes. Each attempt stays on the task.
+
+For a signed-in Codex CLI running on the same machine as a natively run API, set `QUEFLOW_LOCAL_CODEX_EXECUTABLE` to the direct executable and `QUEFLOW_LOCAL_CODEX_PAIRING_CODE` to your own random value of at least 20 characters. In **Agents**, select **Codex · ChatGPT**, use that code, and enter model `default`. Keep this provider disabled on shared deployments. For external agents, see [REST and MCP setup](../apps/agent/README.md).
+
+## Without Docker
+
+Use Python 3.12+ and Node.js 22+. In the first terminal, from the repository root:
+
+```bash
+cd apps/api
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+python scripts/dev_sqlite_server.py
+```
+
+In Windows PowerShell, use `.venv\Scripts\Activate.ps1` or run `.venv\Scripts\python.exe` directly for the last two commands.
+
+In a second terminal, from the repository root:
+
+```bash
+cd apps/web
+npm ci
+npm run dev -- --host 127.0.0.1
+```
+
+Open [127.0.0.1:5173](http://127.0.0.1:5173). SQLite mode is for local development. Set optional model settings in the API process environment before launching it.
+
+Run `python -m pytest -q` from `apps/api` and `npm run build` from `apps/web` to verify local changes.

@@ -1,0 +1,55 @@
+# Queflow — self-host compose
+#
+# Brings up the full stack: api (FastAPI) + web (React/Vite) + postgres + redis.
+#   docker compose up --build
+# The api container applies Alembic migrations on start, then serves on :8000.
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: queflow
+      POSTGRES_PASSWORD: queflow
+      POSTGRES_DB: queflow
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U queflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: ./apps/api
+    image: queflow/api:dev
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./config:/app/config:ro
+      - ./storage:/app/storage
+
+  web:
+    build: ./apps/web
+    image: queflow/web:dev
+    env_file: .env
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:5173:5173"
+
+volumes:
+  pgdata:

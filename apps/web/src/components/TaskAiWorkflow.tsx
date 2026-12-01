@@ -1,0 +1,137 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { aiCopy, aiError, type AiCopy } from "../lib/aiCopy";
+import { managedAi, type AiAttempt, type AiState, type Task } from "../lib/api";
+import { useLang } from "../lib/i18n";
+import { qk } from "../lib/queryKeys";
+import { Button } from "./ui/Button";
+import { Textarea } from "./ui/Input";
+import { Select } from "./ui/Select";
+
+const running = new Set<AiState>(["queued_work", "running_work", "queued_review", "running_review"]);
+type Decision = "start" | "approve" | "changes" | "retry" | "cancel";
+
+function Result({ attempt, copy }: { attempt: AiAttempt; copy: AiCopy }) {
+  return <div className="space-y-3 break-words text-sm">
+    {attempt.draft && <section className="rounded-lg border border-gray-200 bg-white p-3">
+      <h4 className="font-medium text-gray-900">{copy.result}</h4>
+      <p className="mt-1 whitespace-pre-wrap text-gray-700">{attempt.draft}</p>
+    </section>}
+    {attempt.review && <section className="rounded-lg border border-gray-200 bg-white p-3">
+      <h4 className="font-medium text-gray-900">{copy.review}</h4>
+      <p className="mt-1 font-medium text-brand-700">{copy.verdicts[attempt.review.verdict]}</p>
+      <p className="mt-1 whitespace-pre-wrap text-gray-700">{attempt.review.findings}</p>
+      {attempt.review.evidence.length > 0 && <>
+        <p className="mt-2 text-xs font-medium text-gray-700">{copy.evidence}</p>
+        <ul className="ml-4 list-disc text-xs text-gray-600">
+          {attempt.review.evidence.map((evidence, index) => <li key={index}>{evidence}</li>)}
+        </ul>
+      </>}
+    </section>}
+    {attempt.feedback && <p className="whitespace-pre-wrap text-gray-700">{copy.feedback} — {attempt.feedback}</p>}
+    {attempt.error && <p role="alert" className="text-red-700">{aiError(copy, attempt.error)}</p>}
+  </div>;
+}
+
+export function TaskAiWorkflow({ task }: { task: Task }) {
+  const { lang } = useLang();
+  const copy = aiCopy[lang];
+  const client = useQueryClient();
+  const queryKey = qk.aiWorkflow(task.id);
+  const [worker, setWorker] = useState("");
+  const [reviewer, setReviewer] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const query = useQuery({
+    queryKey, queryFn: () => managedAi.workflow(task.id),
+    refetchInterval: (entry) => {
+      const state = entry.state.data?.attempts[0]?.state;
+      return state && running.has(state) ? 1400 : false;
+    },
+  });
+  const latest = query.data?.attempts[0];
+  useEffect(() => {
+    if (latest?.state === "approval" || latest?.state === "failed") {
+      client.invalidateQueries({ queryKey: qk.tasks(task.product_id) });
+      client.invalidateQueries({ queryKey: qk.taskDetail(task.id) });
+      client.invalidateQueries({ queryKey: qk.taskEvents(task.id) });
+    }
+  }, [client, latest?.id, latest?.state, task.id, task.product_id]);
+  const canStart = Boolean(query.data) && (!latest || latest.state === "approved" || latest.state === "cancelled");
+  const { data: setup } = useQuery({ queryKey: qk.aiSetup(), queryFn: managedAi.setup, enabled: canStart });
+  const mutation = useMutation({
+    mutationFn: (decision: Decision) => decision === "start"
+      ? managedAi.start(task.id, worker, reviewer)
+      : managedAi.decide(task.id, latest!.id, decision, decision === "changes" ? feedback.trim() : ""),
+    onSuccess: (next) => {
+      setFeedback("");
+      client.setQueryData(queryKey, next);
+      client.invalidateQueries({ queryKey: qk.tasks(task.product_id) });
+      client.invalidateQueries({ queryKey: qk.taskDetail(task.id) });
+      client.invalidateQueries({ queryKey: qk.taskEvents(task.id) });
+    },
+    onError: () => client.invalidateQueries({ queryKey }),
+  });
+
+  if (query.isLoading) return null;
+  return <section className="qf-workflow space-y-3 border p-4" aria-label={copy.workflow}>
+    <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <h3 className="text-sm font-semibold text-gray-900">{copy.workflow}</h3>
+      {latest && <span role="status" className="qf-workflow-state text-xs font-medium">{copy.states[latest.state]}</span>}
+    </div>
+    {latest && <>
+      <ol className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
+        {[[copy.worker, latest.worker], [copy.reviewer, latest.reviewer],
+          [copy.human, latest.state === "approved" || latest.state === "approval" ? copy.states[latest.state] : "—"]]
+          .map(([label, value]) => <li key={label} className="rounded-md bg-white p-2">
+            <span className="text-gray-600">{label}</span><p className="break-words font-medium">{value}</p>
+          </li>)}
+      </ol>
+      <Result attempt={latest} copy={copy} />
+      {latest.state === "approval" && (query.data?.can_decide ? <div className="space-y-2">
+        <Textarea id="ai-review-feedback" label={copy.feedback} maxLength={4000} rows={2}
+          value={feedback} onChange={(event) => setFeedback(event.target.value)} />
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" size="sm" disabled={mutation.isPending} onClick={() => mutation.mutate("approve")}>{copy.approve}</Button>
+          <Button type="button" size="sm" variant="secondary" disabled={mutation.isPending || !feedback.trim()}
+            onClick={() => mutation.mutate("changes")}>{copy.changes}</Button>
+        </div>
+      </div> : <p className="text-sm text-gray-600">{copy.waiting}</p>)}
+      {query.data?.can_decide && (running.has(latest.state) || latest.state === "failed") && <div className="flex flex-wrap gap-2">
+        {latest.state === "failed" && <Button type="button" size="sm" disabled={mutation.isPending}
+          onClick={() => mutation.mutate("retry")}>{copy.retry}</Button>}
+        <Button type="button" size="sm" variant="secondary" disabled={mutation.isPending}
+          onClick={() => mutation.mutate("cancel")}>{copy.stop}</Button>
+      </div>}
+    </>}
+    {canStart && (setup?.connected && setup.profiles.length >= 2 ? (
+      <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); mutation.mutate("start"); }}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Select id="ai-worker" label={copy.worker} value={worker} required onChange={(event) => setWorker(event.target.value)}>
+            <option value="">{copy.select}</option>
+            {setup.profiles.map((profile) => <option key={profile.id} value={profile.id} disabled={profile.id === reviewer}>{profile.name}</option>)}
+          </Select>
+          <Select id="ai-reviewer" label={copy.reviewer} value={reviewer} required onChange={(event) => setReviewer(event.target.value)}>
+            <option value="">{copy.select}</option>
+            {setup.profiles.map((profile) => <option key={profile.id} value={profile.id} disabled={profile.id === worker}>{profile.name}</option>)}
+          </Select>
+        </div>
+        <p className="text-xs text-gray-600">{copy.context}</p>
+        <Button type="submit" size="sm" loading={mutation.isPending} disabled={!worker || !reviewer || worker === reviewer}>
+          {latest ? copy.startAgain : copy.start}
+        </Button>
+      </form>
+    ) : setup && <div className="space-y-1 text-sm">
+      <p className="text-gray-600">{copy.setupFirst}</p>
+      <Link to="/agents" className="font-medium text-brand-700 underline">{copy.agentsLink}</Link>
+    </div>)}
+    {(query.isError || mutation.isError) && <p role="alert" className="text-sm text-red-700">{aiError(copy, mutation.error ?? query.error)}</p>}
+    {(query.data?.attempts.length ?? 0) > 1 && <details className="rounded-lg border border-gray-200 bg-white p-3">
+      <summary className="cursor-pointer text-sm font-medium text-gray-800">{copy.history}</summary>
+      {query.data!.attempts.slice(1).map((attempt) => <div key={attempt.id} className="mt-3 border-t border-gray-200 pt-3">
+        <p className="mb-2 text-xs text-gray-600">{copy.attempt} {attempt.number} · {copy.states[attempt.state]}</p>
+        <Result attempt={attempt} copy={copy} />
+      </div>)}
+    </details>}
+  </section>;
+}

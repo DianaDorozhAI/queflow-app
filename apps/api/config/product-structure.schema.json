@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://queflow.dev/schemas/product-structure.schema.json",
+  "title": "Queflow Product Structure",
+  "description": "Declarative configuration that makes Queflow product-aware: a named area tree plus typed task-type forms. One file per product. Field values are stored as typed attributes, not free text.",
+  "type": "object",
+  "required": ["product", "task_types"],
+  "additionalProperties": false,
+  "properties": {
+    "product": {
+      "type": "object",
+      "required": ["name", "area_levels"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "area_levels": {
+          "description": "Human names for each depth of the area tree, top-down (e.g. ['Module','Page','Component']). Length = max tree depth.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "maxItems": 5
+        }
+      }
+    },
+    "areas": {
+      "description": "The product's area tree. Depth should not exceed product.area_levels length.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/area" }
+    },
+    "statuses": {
+      "description": "Optional override of the task workflow. Defaults to backlog/todo/in_progress/review/done.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "category": { "enum": ["backlog", "unstarted", "started", "completed", "canceled"] }
+        }
+      }
+    },
+    "task_types": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/task_type" }
+    }
+  },
+  "$defs": {
+    "area": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/area" }
+        }
+      }
+    },
+    "task_type": {
+      "type": "object",
+      "required": ["id", "name", "create_fields"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "default_assignee_kind": { "enum": ["human", "agent", "any"], "default": "any" },
+        "create_fields": {
+          "description": "Fields shown on the creation form.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/field" }
+        },
+        "detail_fields": {
+          "description": "Additional fields shown only on the task detail view.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/field" }
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "long_text",
+            "dropdown",
+            "checkboxes",
+            "date",
+            "file_upload",
+            "instructions",
+            "area_picker",
+            "assignee_picker"
+          ]
+        },
+        "key": {
+          "description": "Storage key under task.custom_fields. Required for all input fields; omitted for 'instructions'.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "required": { "type": "boolean", "default": false },
+        "default": {},
+        "placeholder": { "type": "string" },
+        "options": {
+          "description": "For 'dropdown' / 'checkboxes': the selectable options.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "multiple": {
+          "description": "For 'dropdown': allow multiple selections.",
+          "type": "boolean",
+          "default": false
+        },
+        "kinds": {
+          "description": "For 'assignee_picker': which executor kinds may be assigned.",
+          "type": "array",
+          "items": { "enum": ["human", "agent"] },
+          "default": ["human", "agent"]
+        },
+        "accept": {
+          "description": "For 'file_upload': accepted MIME pattern, e.g. 'image/*'.",
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "comment": "Value-bearing fields store into task.custom_fields and need a key. The pickers (area_picker/assignee_picker) map to built-in task fields; 'instructions' is display-only.",
+          "if": {
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["text", "long_text", "dropdown", "checkboxes", "date", "file_upload"] }
+            }
+          },
+          "then": { "required": ["key"] }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "instructions" } } },
+          "then": { "required": ["label"] }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "enum": ["dropdown", "checkboxes"] } } },
+          "then": { "required": ["options"] }
+        }
+      ]
+    }
+  }
+}

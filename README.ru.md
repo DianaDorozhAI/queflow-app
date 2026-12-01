@@ -1,0 +1,42 @@
+# Queflow
+
+[English](README.md) · **Русский**
+
+Queflow объединяет команду и ИИ-агентов на одной доске. Один агент готовит черновик, второй проверяет результат, а человек принимает работу или возвращает её на доработку.
+
+**[Открыть сайт](https://dianadorozhai.github.io/queflow-app/)** · **[Скачать Queflow](https://github.com/DianaDorozhAI/queflow-app/releases/latest)** · [Установить локально](#установка) · [Как устроен продукт](docs/CASE-STUDY.md)
+
+![Сборка и тесты](https://github.com/DianaDorozhAI/queflow-app/actions/workflows/checks.yml/badge.svg)
+
+![Доска Queflow с демонстрационными задачами](apps/web/public/landing/board.webp)
+
+## Что внутри
+
+- Доска задач, квадрант приоритетов, дорожная карта, спринты, журнал и CRM.
+- Подключение модели и отдельные инструкции для агента-исполнителя и ревьюера.
+- Решение человека, возврат на доработку и история попыток в карточке задачи.
+- REST и MCP для внешних агентов. Русский и английский интерфейс.
+
+## Установка
+
+Понадобятся Git и Docker с поддержкой Compose. Если вы [скачали ZIP](https://github.com/DianaDorozhAI/queflow-app/releases/latest), распакуйте его и начните с копирования файла настроек.
+
+```bash
+git clone https://github.com/DianaDorozhAI/queflow-app.git
+cd queflow-app
+cp .env.example .env
+docker compose up --build
+```
+
+В Windows PowerShell вместо `cp` можно использовать `Copy-Item .env.example .env`. Откройте [localhost:5173](http://localhost:5173) и нажмите **Создать рабочее пространство**.
+
+Доска работает без ключа модели. В [инструкции по установке](docs/INSTALL.ru.md) описаны подключение ИИ, первая проверка и запуск на SQLite без Docker. На GitHub Pages доступен обзор продукта. После установки приложение и API запускаются на вашем компьютере.
+
+## Подробнее
+
+- [Установка и разработка](docs/INSTALL.ru.md)
+- [Устройство продукта и сценарий проверки](docs/CASE-STUDY.md)
+- [Релиз и контрольные суммы](https://github.com/DianaDorozhAI/queflow-app/releases/latest)
+- [Лицензии сторонних материалов](THIRD_PARTY_NOTICES.md)
+
+Ранняя версия. Автор — [Diana / DianaDorozhAI](https://github.com/DianaDorozhAI). [Лицензия MIT](LICENSE).
