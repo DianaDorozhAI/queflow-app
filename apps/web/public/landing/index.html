@@ -415,7 +415,7 @@
   .qf-lang button[aria-pressed="true"] { background: var(--color-1); color: var(--color-3); }
   .qf-lang button:focus-visible { outline-color: var(--color-7); outline-offset: -2px; }
   body.menu-is-open { overflow: hidden; }
-  #curve .cv-title { font-size: clamp(42px, 7vw, 104px); }
+  #curve .cv-title { font-size: clamp(38px, 6.2vw, 93px); }
   #curve .cv-grid { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: clamp(24px, 4vw, 72px); align-items: start; }
   #curve .cv-copy { gap: clamp(18px, 2vw, 28px); }
   #curve .cv-copy > p { max-width: 39ch; }
@@ -459,7 +459,7 @@
 
   @media (max-width: 900px) {
     #curve .cv-grid { grid-template-columns: 1fr; }
-    #curve .cv-title { font-size: clamp(36px, 8.6vw, 84px); }
+    #curve .cv-title { font-size: clamp(31px, 6.2vw, 56px); }
   }
 
   @media (max-width: 767.98px) {
@@ -476,10 +476,14 @@
     #app .ap-note { min-height: 0; }
   }
 
+  @media (max-width: 550px) {
+    #curve .cv-title { font-stretch: 100%; }
+  }
+
   @media (max-width: 380px) {
     #nav .nav-actions { gap: 5px; }
     .qf-lang button { width: 30px; }
-    #curve .cv-title { font-size: 34px; }
+    #curve .cv-title { font-size: clamp(26px, 8vw, 32px); }
     #curve .cv-cues li { grid-template-columns: minmax(0, 1fr); }
     .m-btn__label { font-stretch: 100%; letter-spacing: 0; }
     .m-notch { padding-right: 4px; }
@@ -536,7 +540,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 
 <main id="main">
   <section id="curve" class="l-panel m-surface-2" data-8b-section="adaptive-plan">
-    <h1 class="m-text-2 cv-title" data-8b-motion="stretch"><span data-en="People and agents">Люди и&nbsp;агенты</span><br><span data-en="on one board">на&nbsp;одной доске</span></h1>
+    <h1 class="m-text-2 cv-title" data-8b-motion="stretch"><span data-en="Delegate to AI.">Задачи для&nbsp;ИИ.</span><br><span data-en="You decide.">Решения за&nbsp;вами.</span></h1>
     <div class="cv-grid l-panel__body">
       <div class="cv-copy">
         <p class="m-text-5" data-en="Organize team tasks, delegate work to AI agents, and decide what to do with the result.">Ведите задачи команды, поручайте работу ИИ и&nbsp;решайте, что&nbsp;делать с&nbsp;результатом.</p>
@@ -550,7 +554,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         </div>
       </div>
       <figure class="cv-product">
-        <picture><img src="board.webp" width="1600" height="1000" alt="Доска Queflow с&nbsp;задачами по&nbsp;статусам" data-en-alt="Queflow board showing tasks by status" decoding="async" fetchpriority="high" data-screenshot></picture>
+        <picture><img src="board.webp" width="1600" height="1000" alt="Задачи Queflow по&nbsp;статусам" data-en-alt="Queflow tasks grouped by status" decoding="async" fetchpriority="high" data-screenshot></picture>
       </figure>
     </div>
   </section>
@@ -616,7 +620,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         <div class="ap-phone">
           <div class="ap-screen">
             <div class="ap-strip">
-              <figure class="ap-view"><picture><img src="board.webp" width="1600" height="1000" alt="Доска задач Queflow" data-en-alt="Queflow task board" loading="lazy" decoding="async" data-screenshot></picture></figure>
+              <figure class="ap-view"><picture><img src="board.webp" width="1600" height="1000" alt="Раздел «Задачи» в&nbsp;Queflow" data-en-alt="Tasks view in Queflow" loading="lazy" decoding="async" data-screenshot></picture></figure>
               <figure class="ap-view"><picture><img src="agents.webp" width="1600" height="1000" alt="Подключение модели и&nbsp;настройка агентов в&nbsp;Queflow" data-en-alt="Model connection and agent profiles in Queflow" loading="lazy" decoding="async" data-screenshot></picture></figure>
               <figure class="ap-view"><picture><img src="task-review.webp" width="1600" height="1000" alt="Карточка задачи с&nbsp;этапами проверки и&nbsp;решением человека" data-en-alt="Task card showing review stages and a pending human decision" loading="lazy" decoding="async" data-screenshot></picture></figure>
             </div>
@@ -624,7 +628,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         </div>
       </div>
       <div class="ap-notes">
-        <div class="ap-note is-on"><h3 class="m-text-3" data-en="Task board">Доска задач</h3><p class="m-text" data-en="See who is working on each task, what needs review and what is done.">Видно, кто работает над&nbsp;задачей, что ждёт проверки и&nbsp;что уже готово.</p></div>
+        <div class="ap-note is-on"><h3 class="m-text-3" data-en="Tasks by status">Задачи по&nbsp;статусам</h3><p class="m-text" data-en="See who is working on each task, what needs review and what is done.">Видно, кто работает над&nbsp;задачей, что ждёт проверки и&nbsp;что уже готово.</p></div>
         <div class="ap-note"><h3 class="m-text-3" data-en="Model and agents">Модель и&nbsp;агенты</h3><p class="m-text" data-en="Connect a model and set separate instructions for the worker and reviewer.">Подключите модель и&nbsp;задайте разные инструкции для&nbsp;исполнителя и&nbsp;ревьюера.</p></div>
         <div class="ap-note"><h3 class="m-text-3" data-en="Result and review">Результат и&nbsp;проверка</h3><p class="m-text" data-en="The draft, agent review and your decision stay on the task card.">Черновик, проверка агента и&nbsp;ваше решение остаются в&nbsp;карточке задачи.</p></div>
       </div>

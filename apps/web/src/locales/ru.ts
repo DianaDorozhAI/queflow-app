@@ -9,7 +9,7 @@ const ru = {
   "app.initializing": "Инициализация…",
 
   // ── Navigation ───────────────────────────────────────────────────────────
-  "nav.board": "Доска",
+  "nav.board": "Задачи",
   "nav.workspaceNavigation": "Меню рабочей области",
   "nav.agents": "Агенты",
   "nav.journal": "Журнал",
@@ -35,9 +35,9 @@ const ru = {
   "board.openTasks": "Открытые задачи",
   "board.search": "Поиск по задачам",
   "board.loadingWorkspace": "Загрузка рабочего пространства…",
-  "board.loadingBoard": "Загрузка доски…",
+  "board.loadingBoard": "Загрузка задач…",
   "board.failedProducts": "Не удалось загрузить продукты.",
-  "board.failedBoard": "Не удалось загрузить данные доски.",
+  "board.failedBoard": "Не удалось загрузить задачи.",
   "board.noProducts":
     "В этом рабочем пространстве нет продуктов. Добавьте продукт через API.",
   "board.noStatuses": "Для этого продукта не настроены статусы.",
@@ -71,7 +71,7 @@ const ru = {
 
   // ── Board view toggle ─────────────────────────────────────────────────────
   "board.view": "Вид",
-  "board.viewBoard": "Доска",
+  "board.viewBoard": "По статусам",
   "board.viewQuadrant": "Квадрант",
   "quadrant.title": "Матрица приоритетов",
   "quadrant.criteria": "Важные задачи имеют высокий приоритет. У срочных срок уже прошёл или наступит в ближайшие три дня.",

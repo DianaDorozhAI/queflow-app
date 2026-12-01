@@ -10,7 +10,7 @@ const en = {
   "app.initializing": "Initializing…",
 
   // ── Navigation ───────────────────────────────────────────────────────────
-  "nav.board": "Board",
+  "nav.board": "Tasks",
   "nav.workspaceNavigation": "Workspace navigation",
   "nav.agents": "Agents",
   "nav.journal": "Journal",
@@ -36,9 +36,9 @@ const en = {
   "board.openTasks": "Open tasks",
   "board.search": "Search tasks",
   "board.loadingWorkspace": "Loading workspace…",
-  "board.loadingBoard": "Loading board…",
+  "board.loadingBoard": "Loading tasks…",
   "board.failedProducts": "Failed to load products.",
-  "board.failedBoard": "Failed to load board data.",
+  "board.failedBoard": "Could not load tasks.",
   "board.noProducts": "No products found in this workspace. Add one via the API.",
   "board.noStatuses": "No statuses configured for this product.",
   "board.noTasks": "No tasks",
@@ -71,7 +71,7 @@ const en = {
 
   // ── Board view toggle ─────────────────────────────────────────────────────
   "board.view": "View",
-  "board.viewBoard": "Board",
+  "board.viewBoard": "By status",
   "board.viewQuadrant": "Quadrant",
   "quadrant.title": "Priority matrix",
   "quadrant.criteria": "Important tasks have high priority. Urgent tasks are overdue or due within three days.",
