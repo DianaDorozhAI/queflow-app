@@ -19,7 +19,7 @@ A self-hosted task board where people and AI agents work in the same workspace. 
 
 ## Install locally
 
-Use Git and Docker with the Compose plugin. If you [download the release ZIP](https://github.com/DianaDorozhAI/queflow-app/releases/latest), extract it and start with the copy command.
+Use Docker with the Compose plugin. Cloning the repository also requires Git. If you [download the release ZIP](https://github.com/DianaDorozhAI/queflow-app/releases/latest), extract it and start with the copy command.
 
 ```bash
 git clone https://github.com/DianaDorozhAI/queflow-app.git

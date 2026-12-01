@@ -25,7 +25,7 @@ docker compose run --rm --no-deps api python -c "from cryptography.fernet import
 
 ## Запуск без Docker
 
-Понадобятся Python 3.12+ и Node.js 22+. В первом терминале, из корня проекта:
+Понадобятся Python 3.12+ и Node.js 22.12+. В первом терминале, из корня проекта:
 
 ```bash
 cd apps/api

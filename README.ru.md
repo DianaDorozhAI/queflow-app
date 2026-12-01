@@ -19,7 +19,7 @@ Queflow объединяет команду и ИИ-агентов на одн
 
 ## Установка
 
-Понадобятся Git и Docker с поддержкой Compose. Если вы [скачали ZIP](https://github.com/DianaDorozhAI/queflow-app/releases/latest), распакуйте его и начните с копирования файла настроек.
+Понадобится Docker с поддержкой Compose. Для клонирования репозитория также нужен Git. Если вы [скачали ZIP](https://github.com/DianaDorozhAI/queflow-app/releases/latest), распакуйте его и начните с копирования файла настроек.
 
 ```bash
 git clone https://github.com/DianaDorozhAI/queflow-app.git

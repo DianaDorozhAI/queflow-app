@@ -669,7 +669,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     node, ru: node.textContent, en: node.dataset.en,
   }));
   const translatedAttributes = [
-    ['alt', 'data-en-alt'], ['aria-label', 'data-en-label'], ['content', 'data-en-content'],
+    ['alt', 'data-en-alt'], ['aria-label', 'data-en-label'], ['content', 'data-en-content'], ['href', 'data-en-href'],
   ].flatMap(([name, marker]) => Array.from(document.querySelectorAll(`[${marker}]`), node => ({
     node, name, ru: node.getAttribute(name), en: node.getAttribute(marker),
   })));

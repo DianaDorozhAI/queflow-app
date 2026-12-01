@@ -25,7 +25,7 @@ For a signed-in Codex CLI running on the same machine as a natively run API, set
 
 ## Without Docker
 
-Use Python 3.12+ and Node.js 22+. In the first terminal, from the repository root:
+Use Python 3.12+ and Node.js 22.12+. In the first terminal, from the repository root:
 
 ```bash
 cd apps/api

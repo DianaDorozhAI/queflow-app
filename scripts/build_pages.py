@@ -14,7 +14,10 @@ def build(destination: Path, repository_url: str) -> None:
     install_url = f"{repository_url}/blob/main/README.ru.md#установка"
     html = html.replace("../queflow-mark.png", "queflow-mark.png")
     html = html.replace('href="../auth?mode=signup"', f'href="{repository_url}/releases/latest"')
-    html = html.replace('href="../auth"', f'href="{install_url}"')
+    english_install_url = f"{repository_url}/blob/main/README.md#install-locally"
+    html = html.replace(
+        'href="../auth"', f'href="{install_url}" data-en-href="{english_install_url}"'
+    )
     html = html.replace('data-en="Sign in">Войти', 'data-en="Installation">Установка')
     html = html.replace('data-en="Sign in">Вход', 'data-en="Installation">Установка')
     html = html.replace(
