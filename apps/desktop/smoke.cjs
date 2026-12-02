@@ -1,3 +1,4 @@
+const { readFileSync } = require("node:fs");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -103,6 +104,17 @@ async function main() {
   if (stage === "seed") await create();
   await verify();
 }
+
+const deadline = setTimeout(() => {
+  console.error("Desktop smoke test timed out");
+  try {
+    console.error(readFileSync(path.join(profile, "backend.log"), "utf8"));
+  } catch {
+    // The backend may not have reached startup.
+  }
+  process.exit(1);
+}, 150_000);
+deadline.unref();
 
 main().catch(async error => {
   console.error(error);

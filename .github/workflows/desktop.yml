@@ -57,6 +57,8 @@ jobs:
       - run: npm ci --prefix apps/desktop
       - run: npm run web --prefix apps/desktop
       - run: python apps/desktop/build_backend.py
+      - name: Verify the bundled API can start
+        run: python apps/desktop/check_backend.py
       - name: Build current and prior installer for the upgrade check
         shell: bash
         working-directory: apps/desktop
@@ -117,9 +119,9 @@ jobs:
             file "$exe" "$install/Contents/Resources/backend/queflow-api"
           }
           install_from_dmg dist/upgrade-from/Queflow-*.dmg
-          node smoke.cjs "$exe" "$profile" "$QUEFLOW_SMOKE_PREVIOUS" seed
+          DEBUG=pw:browser node smoke.cjs "$exe" "$profile" "$QUEFLOW_SMOKE_PREVIOUS" seed
           install_from_dmg dist/installers/Queflow-*.dmg
-          node smoke.cjs "$exe" "$profile" "$QUEFLOW_SMOKE_CURRENT" verify
+          DEBUG=pw:browser node smoke.cjs "$exe" "$profile" "$QUEFLOW_SMOKE_CURRENT" verify
       - uses: actions/upload-artifact@v4
         with:
           name: queflow-${{ matrix.target }}-${{ matrix.architecture }}
