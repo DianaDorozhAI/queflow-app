@@ -1,0 +1,128 @@
+name: Desktop installers
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, desktop-installers]
+    paths:
+      - "apps/api/**"
+      - "apps/desktop/**"
+      - "apps/web/**"
+      - ".github/workflows/desktop.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            runner: windows-2025
+            target: win
+            architecture: x64
+            extension: exe
+          - name: macOS Apple Silicon
+            runner: macos-15
+            target: mac
+            architecture: arm64
+            extension: dmg
+          - name: macOS Intel
+            runner: macos-15-intel
+            target: mac
+            architecture: x64
+            extension: dmg
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            apps/desktop/package-lock.json
+      - run: python -m pip install -e apps/api -r apps/desktop/requirements-build.txt
+      - run: npm ci --prefix apps/web
+      - run: npm ci --prefix apps/desktop
+      - run: npm run web --prefix apps/desktop
+      - run: python apps/desktop/build_backend.py
+      - name: Build current and prior installer for the upgrade check
+        shell: bash
+        working-directory: apps/desktop
+        run: |
+          current="$(node -p "require('./package.json').version")"
+          previous="${current}-test.1"
+          echo "QUEFLOW_SMOKE_CURRENT=$current" >> "$GITHUB_ENV"
+          echo "QUEFLOW_SMOKE_PREVIOUS=$previous" >> "$GITHUB_ENV"
+          npm run dist -- --${{ matrix.target }} --${{ matrix.architecture }}
+          npm version "$previous" --no-git-tag-version --ignore-scripts >/dev/null
+          npm run dist -- --${{ matrix.target }} --${{ matrix.architecture }} --config.directories.output=dist/upgrade-from
+          git restore -- package.json package-lock.json
+      - name: Install, restart and upgrade on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: apps/desktop
+        run: |
+          $profile = Join-Path $env:RUNNER_TEMP 'Queflow smoke profile'
+          $install = Join-Path $env:LOCALAPPDATA 'Programs\Queflow'
+          $exe = Join-Path $install 'Queflow.exe'
+          function Install-Queflow($folder) {
+            $setup = Get-ChildItem $folder -Filter 'Queflow-*.exe'
+            $result = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+            if ($result.ExitCode -ne 0) { throw "Installer exit code $($result.ExitCode)" }
+          }
+          Install-Queflow 'dist/upgrade-from'
+          $startMenu = [Environment]::GetFolderPath('Programs')
+          $desktop = [Environment]::GetFolderPath('DesktopDirectory')
+          $links = @((Join-Path $startMenu 'Queflow.lnk'), (Join-Path $desktop 'Queflow.lnk'))
+          $shell = New-Object -ComObject WScript.Shell
+          foreach ($link in $links) {
+            if (!(Test-Path $link) -or $shell.CreateShortcut($link).TargetPath -ne $exe) {
+              throw "Missing or invalid shortcut $link"
+            }
+          }
+          node smoke.cjs $exe $profile $env:QUEFLOW_SMOKE_PREVIOUS seed
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Install-Queflow 'dist/installers'
+          node smoke.cjs $exe $profile $env:QUEFLOW_SMOKE_CURRENT verify
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Install, restart and upgrade on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        working-directory: apps/desktop
+        run: |
+          mount="$RUNNER_TEMP/Queflow disk"
+          install="$RUNNER_TEMP/Applications/Queflow.app"
+          profile="$RUNNER_TEMP/Queflow smoke profile"
+          exe="$install/Contents/MacOS/Queflow"
+          mkdir -p "$mount" "$(dirname "$install")"
+          install_from_dmg() {
+            local dmg="$1"
+            hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
+            if [[ -d "$install" ]]; then mv "$install" "$install.previous"; fi
+            ditto "$mount/Queflow.app" "$install"
+            hdiutil detach "$mount"
+            codesign --verify --deep --strict "$install"
+            file "$exe" "$install/Contents/Resources/backend/queflow-api"
+          }
+          install_from_dmg dist/upgrade-from/Queflow-*.dmg
+          node smoke.cjs "$exe" "$profile" "$QUEFLOW_SMOKE_PREVIOUS" seed
+          install_from_dmg dist/installers/Queflow-*.dmg
+          node smoke.cjs "$exe" "$profile" "$QUEFLOW_SMOKE_CURRENT" verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: queflow-${{ matrix.target }}-${{ matrix.architecture }}
+          path: apps/desktop/dist/installers/Queflow-*.${{ matrix.extension }}
+          if-no-files-found: error
+          compression-level: 0

@@ -1,0 +1,38 @@
+appId: io.github.dianadorozhai.queflow
+productName: Queflow
+artifactName: Queflow-${version}-${os}-${arch}.${ext}
+files:
+  - main.cjs
+extraResources:
+  - from: dist/web
+    to: web
+  - from: dist/backend
+    to: backend
+  - from: ../../LICENSE
+    to: LICENSE
+  - from: ../../THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+directories:
+  output: dist/installers
+win:
+  target: nsis
+  icon: build/icon.ico
+  signAndEditExecutable: true
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  packElevateHelper: false
+  createStartMenuShortcut: true
+  createDesktopShortcut: true
+  deleteAppDataOnUninstall: false
+mac:
+  target: dmg
+  icon: build/icon.icns
+  category: public.app-category.productivity
+  minimumSystemVersion: "13.0.0"
+  identity: "-"
+  hardenedRuntime: false
+  notarize: false
+  extendInfo:
+    NSMicrophoneUsageDescription: Queflow uses the microphone to record voice comments.

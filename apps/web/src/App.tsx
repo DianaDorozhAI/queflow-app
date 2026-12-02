@@ -58,7 +58,7 @@ export function App() {
         path="/"
         element={member
           ? <Navigate to="/board" replace />
-          : isEmbedded() ? <Navigate to="/auth" replace /> : <LandingRedirect />}
+          : import.meta.env.MODE === "desktop" || isEmbedded() ? <Navigate to="/auth" replace /> : <LandingRedirect />}
       />
       <Route path="/landing" element={<LandingRedirect />} />
       <Route

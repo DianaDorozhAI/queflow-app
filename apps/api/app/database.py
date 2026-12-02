@@ -2,8 +2,10 @@
 
 import os
 import ssl
+import uuid
 from collections.abc import AsyncGenerator
 
+from sqlalchemy import URL, event
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
@@ -32,11 +34,32 @@ def _connect_args() -> dict:
 
 
 engine = create_async_engine(
-    settings.database_url,
+    URL.create("sqlite+aiosqlite", database=settings.database_url)
+    if settings.env == "desktop"
+    else settings.database_url,
     echo=False,
     pool_pre_ping=True,
     connect_args=_connect_args(),
 )
+
+if settings.env == "desktop":
+    from app import sqlite_types as _sqlite_types  # noqa: F401 — register DDL adapters
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _configure_sqlite(connection, _record):
+        connection.isolation_level = None
+        connection.create_function("gen_random_uuid", 0, lambda: uuid.uuid4().hex)
+        cursor = connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.execute("PRAGMA busy_timeout=10000")
+        cursor.close()
+
+    @event.listens_for(engine.sync_engine, "begin")
+    def _begin_sqlite_transaction(connection):
+        # SQLite has no SELECT FOR UPDATE. Reserve its writer lock before reads
+        # so concurrent requests and the worker cannot update from stale state.
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
+
 
 SessionLocal = async_sessionmaker(
     bind=engine,

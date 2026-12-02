@@ -34,6 +34,7 @@ export function AuthPage() {
   const { lang } = useLang();
   const ru = lang === "ru";
   const embedded = isEmbedded();
+  const desktop = import.meta.env.MODE === "desktop";
 
   const mode = searchParams.get("mode") === "signup" ? "signup" : "login";
   const signingUp = mode === "signup";
@@ -103,13 +104,19 @@ export function AuthPage() {
     <div className="qf-auth-page" data-embedded={embedded || undefined}>
       {!embedded && (
         <header className="qf-auth-header">
-          <Link to="/landing" className="qf-auth-brand" aria-label={ru ? "На главную Queflow" : "Queflow home"}>
+          <Link
+            to={desktop ? "/auth" : "/landing"}
+            className="qf-auth-brand"
+            aria-label={desktop ? "Queflow" : ru ? "На главную Queflow" : "Queflow home"}
+          >
             <WorkspaceBrand light />
           </Link>
           <div className="qf-auth-header-actions">
-            <Link to="/landing" className="qf-auth-back">
-              {ru ? "О продукте" : "About Queflow"}<span aria-hidden="true">↗</span>
-            </Link>
+            {!desktop && (
+              <Link to="/landing" className="qf-auth-back">
+                {ru ? "О продукте" : "About Queflow"}<span aria-hidden="true">↗</span>
+              </Link>
+            )}
             <LangSwitcher />
           </div>
         </header>

@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     )
 
     # Core
-    env: str = "development"  # development | production
+    env: str = "development"  # development | production | desktop
     secret_key: str = "change-me"
     base_url: str = "http://localhost:8000"
 
@@ -78,6 +78,8 @@ def get_settings() -> Settings:
         overrides["database_url"] = db
     if (redis := os.getenv("REDIS_URL")) is not None:
         overrides["redis_url"] = redis
+    if os.getenv("QUEFLOW_ENV") == "desktop":
+        return Settings(_env_file=None, **overrides)
     return Settings(**overrides)
 
 

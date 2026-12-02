@@ -32,23 +32,11 @@ os.environ.setdefault("QUEFLOW_SECRET_KEY", "dev-secret-not-for-production")
 os.environ.setdefault("QUEFLOW_CORS_ORIGINS_RAW", "http://localhost:5173,http://127.0.0.1:5173")
 
 from sqlalchemy import event  # noqa: E402
-from sqlalchemy.dialects.postgresql import JSONB  # noqa: E402
-from sqlalchemy.dialects.postgresql import UUID as PG_UUID  # noqa: E402
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine  # noqa: E402
-from sqlalchemy.ext.compiler import compiles  # noqa: E402
 from sqlalchemy.pool import NullPool  # noqa: E402
 
 
-# --- Teach the Postgres-only column types to compile on SQLite ---------------
-@compiles(JSONB, "sqlite")
-def _compile_jsonb_sqlite(element, compiler, **kw):  # noqa: ANN001, ANN201
-    return "JSON"
-
-
-@compiles(PG_UUID, "sqlite")
-def _compile_uuid_sqlite(element, compiler, **kw):  # noqa: ANN001, ANN201
-    return "CHAR(36)"
-
+from app import sqlite_types as _sqlite_types  # noqa: E402, F401
 
 _DB_FILE = "./queflow_dev.sqlite3"  # relative to apps/api (gitignored: *.sqlite3)
 engine = create_async_engine(f"sqlite+aiosqlite:///{_DB_FILE}", poolclass=NullPool)
