@@ -40,6 +40,7 @@ docker compose up --build
 ## Подробнее
 
 - [Установка и разработка](docs/INSTALL.ru.md)
+- [Установка с помощью ИИ-агента](docs/INSTALL-AGENT.ru.md)
 - [Устройство продукта и сценарий проверки](docs/CASE-STUDY.md)
 - [Релиз и контрольные суммы](https://github.com/DianaDorozhAI/queflow-app/releases/latest)
 - [Лицензии сторонних материалов](THIRD_PARTY_NOTICES.md)

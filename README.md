@@ -40,6 +40,7 @@ You can manage tasks without a model key. See the [install guide](docs/INSTALL.m
 ## Documentation
 
 - [Installation and development](docs/INSTALL.md)
+- [Install with an AI agent](docs/INSTALL-AGENT.md)
 - [Product case study](docs/CASE-STUDY.md)
 - [Release notes and checksums](https://github.com/DianaDorozhAI/queflow-app/releases/latest)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)

@@ -1,6 +1,6 @@
 # Install Queflow
 
-[Русский](INSTALL.ru.md)
+[Русский](INSTALL.ru.md) · [Install with an AI agent](INSTALL-AGENT.md)
 
 ## Desktop app
 
@@ -8,7 +8,7 @@
 2. On Windows x64, run the `.exe`. Open **Queflow** from the Start menu or the desktop shortcut. On macOS 13 or later, choose the `.dmg` for Apple Silicon (arm64) or Intel (x64), open it, and drag **Queflow** to **Applications**.
 3. Open Queflow and select **Create workspace**. The installer contains the desktop UI, API and SQLite. You can use tasks and CRM offline. Cloud models require an internet connection and your own API key. To connect an OpenAI API key, start at step 3 under [Connect a model](#connect-a-model). Use the server installation for external REST or MCP clients.
 
-To update, quit Queflow and install the new version over the existing one. The workspace database, attachments, login session and interface preferences are in the system user profile. The profile is at `%APPDATA%\Queflow` on Windows and `~/Library/Application Support/Queflow` on macOS. For a backup, quit the app and copy the whole folder.
+To update, quit Queflow and install the new version over the existing one. The workspace database, attachments, login session and interface preferences are in the system user profile. Queflow uses `%APPDATA%\queflow-desktop` on Windows, including when the app is installed on another drive. On macOS, look for the app's profile under `~/Library/Application Support`. For a backup, quit the app and copy the whole folder.
 
 The Windows installer is unsigned and SmartScreen may show a prompt. The macOS installers use an ad-hoc signature and have no Apple notarization. A download may require [approval in Privacy & Security](https://support.apple.com/en-us/102445).
 
