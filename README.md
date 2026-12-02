@@ -18,6 +18,10 @@ A self-hosted workspace for tasks shared by people and AI agents. Run an agent w
 - CRM with CSV import, custom deal stages, and company links to contacts, deals, tasks, and sprints.
 - REST and MCP for external agents. Russian and English interfaces.
 
+## Desktop app
+
+Download an installer from [GitHub Releases](https://github.com/DianaDorozhAI/queflow-app/releases/latest). Open Queflow from the Start menu or desktop shortcut on Windows, or from Applications on macOS. The desktop app starts its own local API and uses SQLite. See the [desktop installation guide](docs/INSTALL.md#desktop-app) for updates, platform requirements, and signing status.
+
 ## Install locally
 
 Use Docker with the Compose plugin. Cloning the repository also requires Git. If you [download the release ZIP](https://github.com/DianaDorozhAI/queflow-app/releases/latest), extract it and start with the copy command.

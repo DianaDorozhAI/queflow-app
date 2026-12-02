@@ -1,0 +1,61 @@
+name: Stage desktop release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing version tag, for example v0.4.0
+        required: true
+      build_run:
+        description: Successful Desktop installers run ID for the tagged commit
+        required: true
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION_TAG: ${{ inputs.version }}
+      BUILD_RUN: ${{ inputs.build_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version }}
+      - name: Verify the tag, draft release and tested revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          test "$VERSION_TAG" = "v$(node -p "require('./apps/desktop/package.json').version")"
+          expected="$(git rev-parse HEAD)"
+          build="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" \
+            --jq '[.path, .conclusion, .head_sha] | @tsv')"
+          IFS=$'\t' read -r workflow conclusion revision <<< "$build"
+          test "$workflow" = '.github/workflows/desktop.yml'
+          test "$conclusion" = 'success'
+          test "$revision" = "$expected"
+          test "$(gh release view "$VERSION_TAG" --json isDraft --jq '.isDraft')" = 'true'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          pattern: queflow-*
+          merge-multiple: true
+          path: release
+      - name: Upload installers, server source and checksums to the draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          stem="Queflow-${VERSION_TAG#v}"
+          git archive --prefix="$stem/" --format=zip -o "release/$stem.zip" HEAD
+          cd release
+          test "$(find . -maxdepth 1 -name '*.exe' | wc -l)" = '1'
+          test "$(find . -maxdepth 1 -name '*.dmg' | wc -l)" = '2'
+          sha256sum ./*.exe ./*.dmg "./$stem.zip" | sed 's| \./| |' > SHA256SUMS.txt
+          gh release upload "$VERSION_TAG" ./*.exe ./*.dmg "./$stem.zip" ./SHA256SUMS.txt --clobber

@@ -42,9 +42,6 @@ async function open(callback) {
     page.on("console", message => {
       if (message.type() === "error") console.error("Renderer console:", message.text());
     });
-    await page.waitForLoadState("domcontentloaded");
-    const health = await request(page, "/health/db");
-    assert.equal(health.database, "reachable");
     await callback(page);
   } finally {
     await desktop.close();
@@ -53,7 +50,9 @@ async function open(callback) {
 
 async function create() {
   await open(async page => {
+    await page.waitForURL("queflow://app/auth");
     await page.getByRole("button", { name: "EN", exact: true }).click();
+    assert.equal((await request(page, "/health/db")).database, "reachable");
     await page.getByRole("group", { name: "Sign in or sign up" })
       .getByRole("button", { name: "Create workspace" }).click();
     await page.getByLabel("Workspace name").fill("Desktop smoke workspace");
