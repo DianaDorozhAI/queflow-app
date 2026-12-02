@@ -57,8 +57,8 @@ async function create() {
       .getByRole("button", { name: "Create workspace" }).click();
     await page.getByLabel("Workspace name").fill("Desktop smoke workspace");
     await page.getByLabel("Your display name").fill("Smoke tester");
-    await page.getByLabel("Email", { exact: true }).fill("queflow-smoke@example.com");
-    await page.getByLabel("Password", { exact: true }).fill("desktop-smoke-only-password");
+    await page.getByLabel("Email").fill("queflow-smoke@example.com");
+    await page.getByLabel("Password").fill("desktop-smoke-only-password");
     await page.locator("form").getByRole("button", { name: "Create workspace" }).click();
     await page.waitForURL("**/board");
 
