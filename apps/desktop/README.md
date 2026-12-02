@@ -10,6 +10,14 @@ npm run web --prefix apps/desktop
 python apps/desktop/build_backend.py
 ```
 
+For a macOS Intel build, install Homebrew’s 'openssl@3' and use this command for the first step so that the installed Cryptography extension includes its own OpenSSL.
+
+~~~sh
+OPENSSL_DIR="$(brew --prefix openssl@3)" OPENSSL_STATIC=1 \
+  python -m pip install --no-cache-dir --no-binary cryptography \
+  -e apps/api -r apps/desktop/requirements-build.txt
+~~~
+
 On Windows run `npm run dist --prefix apps/desktop -- --win --x64`. On macOS use `--mac --arm64` or `--mac --x64`, matching the host. Output goes to `apps/desktop/dist/installers`. The desktop workflow builds all three using native hosts and runs an installation and upgrade check against a temporary profile. The unpacked desktop can be launched for development with `npx --prefix apps/desktop electron apps/desktop` after building both resources.
 
 Current Windows builds lack Authenticode. Current macOS builds use an ad-hoc signature for testing and lack Developer ID signing and notarization. Distribution signing requires a Windows signing certificate or signing service and, on macOS, a Developer ID Application certificate and Apple notarization credentials. Review the Electron Builder configuration before producing those builds.
