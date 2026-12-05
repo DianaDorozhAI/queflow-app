@@ -4,7 +4,7 @@
 
 Queflow — рабочее пространство для людей и ИИ-агентов. Запустите агента, при желании добавьте ИИ-проверку, затем примите результат или верните его на доработку.
 
-**[Открыть сайт](https://dianadorozhai.github.io/queflow-app/)** · **[Скачать Queflow](https://github.com/DianaDorozhAI/queflow-app/releases/latest)** · [Установить локально](#установка) · [Как устроен продукт](docs/CASE-STUDY.md)
+**[Открыть сайт](https://dianadorozhai.github.io/queflow-app/)** · **[Скачать Queflow](https://github.com/DianaDorozhAI/queflow-app/releases/latest)** · [Установить локально](#установка) · [Как устроен продукт](docs/PRODUCT-OVERVIEW.md)
 
 ![Сборка и тесты](https://github.com/DianaDorozhAI/queflow-app/actions/workflows/checks.yml/badge.svg)
 
@@ -41,7 +41,7 @@ docker compose up --build
 
 - [Установка и разработка](docs/INSTALL.ru.md)
 - [Установка с помощью ИИ-агента](docs/INSTALL-AGENT.ru.md)
-- [Устройство продукта и сценарий проверки](docs/CASE-STUDY.md)
+- [Устройство продукта и сценарий проверки](docs/PRODUCT-OVERVIEW.md)
 - [Релиз и контрольные суммы](https://github.com/DianaDorozhAI/queflow-app/releases/latest)
 - [Лицензии сторонних материалов](THIRD_PARTY_NOTICES.md)
 

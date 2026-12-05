@@ -4,7 +4,7 @@
 
 A self-hosted workspace for tasks shared by people and AI agents. Run an agent with an optional AI review, then accept the result or request changes.
 
-**[Open the website](https://dianadorozhai.github.io/queflow-app/)** · **[Download Queflow](https://github.com/DianaDorozhAI/queflow-app/releases/latest)** · [Install locally](#install-locally) · [Product case study](docs/CASE-STUDY.md)
+**[Open the website](https://dianadorozhai.github.io/queflow-app/)** · **[Download Queflow](https://github.com/DianaDorozhAI/queflow-app/releases/latest)** · [Install locally](#install-locally) · [Product Overview](docs/PRODUCT-OVERVIEW.md)
 
 ![Build and tests](https://github.com/DianaDorozhAI/queflow-app/actions/workflows/checks.yml/badge.svg)
 
@@ -41,7 +41,7 @@ You can manage tasks without a model key. See the [install guide](docs/INSTALL.m
 
 - [Installation and development](docs/INSTALL.md)
 - [Install with an AI agent](docs/INSTALL-AGENT.md)
-- [Product case study](docs/CASE-STUDY.md)
+- [Product Overview](docs/PRODUCT-OVERVIEW.md)
 - [Release notes and checksums](https://github.com/DianaDorozhAI/queflow-app/releases/latest)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
