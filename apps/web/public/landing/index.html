@@ -316,7 +316,7 @@
   #contact .ct-social { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 24px; }
   #contact .ct-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
   #contact .ct-tab { z-index: 1; --m-notch-h: 76px; width: clamp(240px, 24vw, 320px); }
-  #contact .ct-flow { width: min(100%, clamp(24rem, 39vw, 34rem)); justify-self: center; }
+  #contact .ct-side { display: grid; width: min(100%, clamp(24rem, 39vw, 34rem)); justify-self: center; gap: 16px; }
   #contact .ct-flow > svg { display: block; width: 100%; height: auto; }
   #contact .ct-flow-frame { fill: var(--color-5); stroke: color-mix(in srgb, var(--color-1) 28%, transparent); }
   #contact .ct-flow-dot { fill: color-mix(in srgb, var(--color-1) 22%, transparent); }
@@ -788,6 +788,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         <div class="ct-actions"><a class="m-btn" href="../auth?mode=signup"><span class="m-btn__label" data-en="Create a workspace">Создать рабочее пространство</span></a></div>
       </div>
       <!-- public-install:end -->
+      <div class="ct-side">
       <div class="ct-flow">
         <svg viewBox="0 0 380 182" aria-hidden="true">
           <defs>
@@ -821,6 +822,8 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
           <circle cx="329" cy="95" r="12" fill="var(--color-4)" />
           <path d="m324 95 3.4 3.4 6.7-7.1" fill="none" stroke="var(--color-1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
+      </div>
+      <!-- public-install-links:start --><!-- public-install-links:end -->
       </div>
     </div>
   </section>

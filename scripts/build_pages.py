@@ -52,14 +52,21 @@ def build(destination: Path, repository_url: str) -> None:
     html = replace_section(html, "public-install", f"""
     <div class="ct-downloads">
       <p class="ct-lead m-text-5" data-en="Choose an installer for your computer. QueviFlow opens in its own window, and you can manage tasks offline.">Выберите установщик для&nbsp;своего компьютера. QueviFlow открывается в&nbsp;отдельном окне, а&nbsp;с&nbsp;задачами можно работать без&nbsp;интернета.</p>
-      <div class="ct-actions">
-        <a class="m-btn" href="{installer}-win-x64.exe"><span class="m-btn__label" data-en="Download for Windows (x64)">Скачать для&nbsp;Windows (x64)</span></a>
-        <a class="m-btn" href="{installer}-mac-arm64.dmg"><span class="m-btn__label" data-en="Download for macOS (Apple Silicon)">Скачать для&nbsp;macOS (Apple Silicon)</span></a>
-        <a class="m-btn" href="{installer}-mac-x64.dmg"><span class="m-btn__label" data-en="Download for macOS (Intel)">Скачать для&nbsp;macOS (Intel)</span></a>
+      <div class="ct-platforms">
+        <a class="m-btn" href="{installer}-win-x64.exe" aria-label="Скачать для&nbsp;Windows (x64)" data-en-label="Download for Windows (x64)"><span class="m-btn__label">Windows (x64)</span></a>
+        <a class="m-btn" href="{installer}-mac-arm64.dmg" aria-label="Скачать для&nbsp;macOS (Apple Silicon)" data-en-label="Download for macOS (Apple Silicon)"><span class="m-btn__label">macOS · Apple Silicon</span></a>
+        <a class="m-btn" href="{installer}-mac-x64.dmg" aria-label="Скачать для&nbsp;macOS (Intel)" data-en-label="Download for macOS (Intel)"><span class="m-btn__label">macOS · Intel</span></a>
       </div>
       <p class="m-text" data-en="Mac requires macOS 13 or later. To check your processor, go to the Apple menu → About This Mac.">Для&nbsp;Mac нужна macOS 13 или&nbsp;новее. Тип процессора указан в&nbsp;меню Apple → «Об&nbsp;этом Mac».</p>
-      <p class="m-text"><a href="{repository_url}/blob/main/docs/INSTALL.ru.md#настольное-приложение" data-en-href="{repository_url}/blob/main/docs/INSTALL.md#desktop-app" data-en="Desktop installation guide">Инструкция по&nbsp;установке</a> <span aria-hidden="true">·</span> <a href="{installer}.zip" data-en="Download the Docker Compose bundle">Скачать архив для&nbsp;Docker Compose</a></p>
     </div>
+    """)
+    html = replace_section(html, "public-install-links", f"""
+    <nav class="ct-install-links" aria-label="Материалы для&nbsp;установки" data-en-label="Installation resources">
+      <a href="{repository_url}/blob/main/docs/INSTALL.ru.md#настольное-приложение" data-en-href="{repository_url}/blob/main/docs/INSTALL.md#desktop-app">
+        <span data-en="Installation guide">Инструкция по&nbsp;установке</span><span aria-hidden="true">↗</span>
+      </a>
+      <a href="{installer}.zip"><span data-en="Docker Compose bundle">Архив для&nbsp;Docker Compose</span><span aria-hidden="true">↓</span></a>
+    </nav>
     """)
     html = replace_section(html, "public-footer", """
     <nav aria-label="Нижняя навигация" data-en-label="Footer navigation">
@@ -70,12 +77,22 @@ def build(destination: Path, repository_url: str) -> None:
     """)
     html = html.replace("</head>", """<style>
       #curve .cv-caption { margin-top: 8px; color: var(--color-9); font-size: .75rem; text-align: center; }
-      #contact .ct-downloads { display: grid; gap: 14px; }
-      #contact .ct-downloads .ct-lead { max-width: 57ch; }
-      #contact .ct-downloads .ct-actions { margin-block: 8px; }
-      #contact .ct-downloads .m-btn { max-width: 100%; }
-      #contact .ct-downloads .m-btn__label { white-space: normal; }
-      #contact .ct-downloads a:not(.m-btn) { text-decoration: underline; text-underline-offset: .2em; }
+      #contact .ct-body:has(.ct-downloads) { align-items: start; }
+      #contact .ct-downloads { display: grid; gap: 16px; }
+      #contact .ct-platforms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      #contact .ct-platforms .m-btn { padding-inline: 12px; text-align: center; }
+      #contact .ct-platforms .m-btn:first-child { grid-column: 1 / -1; }
+      #contact .ct-platforms .m-btn__label { white-space: normal; font-size: 12px; }
+      #contact .ct-install-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+      #contact .ct-install-links a {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+        border-top: 1px solid currentColor; padding-block: 10px 0;
+        text-decoration: none; font-size: .875rem;
+      }
+      #contact .ct-install-links a:hover span:first-child { text-decoration: underline; text-underline-offset: .2em; }
+      @media (max-width: 460px) {
+        #contact .ct-install-links { grid-template-columns: 1fr; row-gap: 8px; }
+      }
     </style></head>""", 1)
     html = html.replace("../queflow-mark.png", "queflow-mark.png")
     html = html.replace('href="../auth?mode=signup"', 'href="#contact"')
