@@ -139,7 +139,18 @@
   color: var(--qf-ink);
 }
 
-.qf-wordmark img { flex: none; }
+.qf-wordmark-mark {
+  flex: none;
+  width: 27px;
+  height: 27px;
+  background: radial-gradient(circle at 78.125% 21.875%, var(--qf-lilac) 8%, var(--qf-lime) 8%);
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+.qf-wordmark-initial { color: color-mix(in srgb, var(--color-2) 53%, var(--qf-ink)); }
+.qf-wordmark--on-dark .qf-wordmark-initial { color: var(--color-2); }
 
 .qf-section-banner, .qf-board-intro > div {
   border-radius: 19px;

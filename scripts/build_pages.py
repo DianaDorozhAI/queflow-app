@@ -42,12 +42,9 @@ def build(destination: Path, repository_url: str) -> None:
         html = replace_section(html, "public-plus-action", """
         <button type="button" class="m-btn" id="pr-order-open" aria-haspopup="dialog"><span class="m-btn__label" data-en="Buy Plus">Оплатить тариф</span></button>
         """)
-    html = replace_section(html, "public-demo-caption", """
-        <figcaption class="cv-caption" data-en="Preview of the next release">Демо следующей версии</figcaption>
-    """)
     installer = f"{repository_url}/releases/download/v{DESKTOP_VERSION}/QueviFlow-{DESKTOP_VERSION}"
     html = replace_section(html, "public-install-heading", """
-    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Install">Установите</span><br><span data-en="QueviFlow">QueviFlow</span></h2></div>
+    <div class="m-notch"><h2 class="m-text-2"><span data-en="Install">Установите</span><br><span data-en="QueviFlow">QueviFlow</span></h2></div>
     """)
     html = replace_section(html, "public-install", f"""
     <div class="ct-downloads">
@@ -75,7 +72,6 @@ def build(destination: Path, repository_url: str) -> None:
     </nav>
     """)
     html = html.replace("</head>", """<style>
-      #curve .cv-caption { margin-top: 8px; color: var(--color-9); font-size: .75rem; text-align: center; }
       #contact .ct-body:has(.ct-downloads) { align-items: start; }
       #contact .ct-downloads { display: grid; width: min(100%, 28rem); gap: 16px; }
       #contact .ct-downloads .ct-lead { width: 100%; max-width: none; text-align: justify; text-wrap: pretty; }

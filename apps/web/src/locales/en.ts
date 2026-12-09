@@ -413,6 +413,7 @@ const en = {
   // ── Journal field-name map ────────────────────────────────────────────────
   "journal.field.priority": "priority",
   "journal.field.title": "title",
+  "journal.field.start_date": "start date",
   "journal.field.due_date": "due date",
   "journal.field.area_id": "area",
   "journal.field.company_id": "client",

@@ -172,7 +172,6 @@
   #curve .cv-name b { display: block; font-weight: 500; }
   #curve .cv-line { position: absolute; left: 0; right: 0; top: 0; height: clamp(300px, 46svh, 440px); width: 100%; overflow: visible; pointer-events: none; }
   #curve .cv-line polyline { fill: none; stroke: var(--color-1); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-  #curve .cv-caption { margin-top: 18px; color: var(--color-9); }
   #curve { padding-top: calc(70px + var(--space-2)); }
   #curve .cv-title { font-size: clamp(34px, 5.6vw, 88px); }
   @media (max-width: 900px) {
@@ -373,7 +372,6 @@
 </style>
 <style data-8b-part="scene:disciplines">
 @layer scenes {
-[data-8b-live] #disciplines .m-notch > .m-text-2 { --m-wd: 150; }
 [data-8b-live] { --ease-power2-inout: linear(0, 0.0001, 0.0005, 0.0017, 0.004, 0.0078, 0.0135, 0.0214, 0.032, 0.0456, 0.0625, 0.0832, 0.108, 0.1373, 0.1715, 0.2109, 0.256, 0.3071, 0.3645, 0.4287, 0.5, 0.5713, 0.6355, 0.6929, 0.744, 0.7891, 0.8285, 0.8627, 0.892, 0.9168, 0.9375, 0.9544, 0.968, 0.9786, 0.9865, 0.9922, 0.996, 0.9983, 0.9995, 0.9999, 1); }
 [data-8b-live] #disciplines .ds-rows { view-timeline: --disciplines-t1 block; view-timeline-inset: 0; }
 [data-8b-live] #disciplines .ds-rows > li { animation-timeline: --disciplines-t1; animation-range: cover calc(5vh + 8.5882vh * var(--i)) cover calc(52.2353vh + 8.5882vh * var(--i)); animation-timing-function: var(--ease-power2-inout); animation-fill-mode: both; transform: none; }
@@ -393,7 +391,6 @@
 </style>
 <style data-8b-part="scene:contact">
 @layer scenes {
-[data-8b-live] #contact .m-text-2 { --m-wd: 150; }
 [data-8b-live] #contact { view-timeline: --contact-t1 block; view-timeline-inset: 0; }
 [data-8b-live] #contact .ct-shade { animation-name: contact-div-ct-shade-clippath; animation-timeline: --contact-t1; animation-range: cover 4vh cover 42vh; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); animation-fill-mode: both; }
 @keyframes contact-div-ct-shade-clippath { 0% { clip-path: inset(0% 28% 18% 0% round 26px); } 100% { clip-path: inset(0% 100% 100% 0% round 26px); } }
@@ -573,7 +570,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 
 <main id="main">
   <section id="curve" class="l-panel m-surface-2" data-8b-section="adaptive-plan">
-    <h1 class="m-text-2 cv-title" data-8b-motion="stretch" data-en="A workspace for people and AI agents">Рабочее пространство для&nbsp;людей и&nbsp;ИИ‑агентов</h1>
+    <h1 class="m-text-2 cv-title" data-en="A workspace for people and AI agents">Рабочее пространство для&nbsp;людей и&nbsp;ИИ‑агентов</h1>
     <div class="cv-grid l-panel__body">
       <div class="cv-copy">
         <p class="m-text-5" data-en="Build a team where each AI agent has a clear role. Assign tasks to teammates and agents, discuss the results, and plan next steps together.">Соберите команду, где у&nbsp;каждого ИИ‑агента своя роль. Назначайте задачи коллегам и&nbsp;агентам, обсуждайте результаты и&nbsp;вместе планируйте следующие шаги.</p>
@@ -586,8 +583,8 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         <div class="cv-device-lid">
           <div class="cv-device-screen">
             <video loop muted playsinline preload="none" width="1280" height="800"
-              poster="board.webp" data-en-poster="board-en.webp"
-              data-demo-src="hero-demo.mp4" data-en-demo-src="hero-demo-en.mp4"
+              poster="board.webp?v=team-demo" data-en-poster="board-en.webp?v=team-demo"
+              data-demo-src="hero-demo.mp4?v=team-demo" data-en-demo-src="hero-demo-en.mp4?v=team-demo"
               aria-label="Демонстрация интерфейса QueviFlow" data-en-label="QueviFlow interface demo"></video>
             <button type="button" class="cv-demo-toggle" data-playing="false" aria-label="Воспроизвести демо" hidden>
               <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -598,13 +595,12 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
           </div>
         </div>
         <div class="cv-device-base" aria-hidden="true"></div>
-        <!-- public-demo-caption:start --><!-- public-demo-caption:end -->
       </figure>
     </div>
   </section>
 
   <section id="coaches" class="l-panel m-surface-4" data-8b-section="coaches">
-    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch" data-en="Quick start">Быстрый старт</h2></div>
+    <div class="m-notch"><h2 class="m-text-2" data-en="Quick start">Быстрый старт</h2></div>
     <div class="l-panel__body">
       <ol class="qf-role-list" data-8b-items=":scope > li">
         <li class="qf-role">
@@ -630,7 +626,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   </section>
 
   <section id="disciplines" class="l-panel m-surface-3" data-8b-section="disciplines">
-    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch" data-en="Features">Возможности</h2></div>
+    <div class="m-notch"><h2 class="m-text-2" data-en="Features">Возможности</h2></div>
     <div class="l-panel__body">
       <ul class="ds-rows" data-8b-items=":scope > li" data-8b-fixed="4">
         <li class="ds-row m-surface-4">
@@ -658,45 +654,45 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   </section>
 
   <section id="app" class="l-panel m-surface" data-8b-section="app">
-    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Inside">Загляните</span><br><span data-en="QueviFlow">в&nbsp;QueviFlow</span></h2></div>
+    <div class="m-notch"><h2 class="m-text-2"><span data-en="Inside">Загляните</span><br><span data-en="QueviFlow">в&nbsp;QueviFlow</span></h2></div>
     <div class="ap-grid l-panel__body">
       <div class="ap-stage" hidden>
         <div class="ap-phone"><a class="ap-screen" target="_blank" rel="noopener"><img width="1600" height="1000" alt=""></a></div>
       </div>
       <div class="ap-notes">
       <figure class="screen-card">
-        <a class="screen-link" href="board.webp" data-en-href="board-en.webp" target="_blank" rel="noopener">
-          <img src="board.webp" data-en-src="board-en.webp" width="1600" height="1000" alt="Доска с&nbsp;карточками задач в&nbsp;QueviFlow" data-en-alt="QueviFlow board with task cards" loading="lazy" decoding="async">
+        <a class="screen-link" href="board.webp?v=team-demo" data-en-href="board-en.webp?v=team-demo" target="_blank" rel="noopener">
+          <img src="board.webp?v=team-demo" data-en-src="board-en.webp?v=team-demo" width="1600" height="1000" alt="Доска с&nbsp;карточками задач в&nbsp;QueviFlow" data-en-alt="QueviFlow board with task cards" loading="lazy" decoding="async">
         </a>
         <figcaption><h3 class="m-text-3" data-en="Tasks">Задачи</h3><p class="m-text" data-en="Assign work to teammates and AI agents. Each task card keeps the materials, the result, and the decision to accept it or request changes.">Поручайте задачи коллегам и&nbsp;ИИ‑агентам. В&nbsp;карточке остаются материалы, результат работы и&nbsp;решение команды принять его или&nbsp;вернуть на&nbsp;доработку.</p></figcaption>
       </figure>
       <figure class="screen-card">
-        <a class="screen-link" href="context.webp" data-en-href="context-en.webp" target="_blank" rel="noopener">
-          <img src="context.webp" data-en-src="context-en.webp" width="1600" height="1000" alt="Контекст проекта в&nbsp;QueviFlow" data-en-alt="Project context in QueviFlow" loading="lazy" decoding="async">
+        <a class="screen-link" href="context.webp?v=team-demo" data-en-href="context-en.webp?v=team-demo" target="_blank" rel="noopener">
+          <img src="context.webp?v=team-demo" data-en-src="context-en.webp?v=team-demo" width="1600" height="1000" alt="Контекст проекта в&nbsp;QueviFlow" data-en-alt="Project context in QueviFlow" loading="lazy" decoding="async">
         </a>
         <figcaption><h3 class="m-text-3" data-en="Project context">Контекст проекта</h3><p class="m-text" data-en="Share context across the team and its AI agents. Keep documents and rules in one library and choose what an agent should use for a task.">Общий контекст для&nbsp;команды и&nbsp;ИИ‑агентов. Храните документы и&nbsp;правила в&nbsp;одной библиотеке и&nbsp;выбирайте, что агенту учитывать в&nbsp;задаче.</p></figcaption>
       </figure>
       <figure class="screen-card">
-        <a class="screen-link" href="roadmap.webp" data-en-href="roadmap-en.webp" target="_blank" rel="noopener">
-          <img src="roadmap.webp" data-en-src="roadmap-en.webp" width="1600" height="1000" alt="Дорожная карта в&nbsp;QueviFlow" data-en-alt="Roadmap in QueviFlow" loading="lazy" decoding="async">
+        <a class="screen-link" href="roadmap.webp?v=team-demo" data-en-href="roadmap-en.webp?v=team-demo" target="_blank" rel="noopener">
+          <img src="roadmap.webp?v=team-demo" data-en-src="roadmap-en.webp?v=team-demo" width="1600" height="1000" alt="Дорожная карта в&nbsp;QueviFlow" data-en-alt="Roadmap in QueviFlow" loading="lazy" decoding="async">
         </a>
         <figcaption><h3 class="m-text-3" data-en="Roadmap">Дорожная карта</h3><p class="m-text" data-en="Plan sprints and set dates for processes and tasks. Use the timeline to see which work overlaps.">Планируйте спринты и&nbsp;задавайте сроки для&nbsp;процессов и&nbsp;задач. На&nbsp;шкале видно, какие работы идут параллельно.</p></figcaption>
       </figure>
       <figure class="screen-card">
-        <a class="screen-link" href="journal.webp" data-en-href="journal-en.webp" target="_blank" rel="noopener">
-          <img src="journal.webp" data-en-src="journal-en.webp" width="1600" height="1000" alt="Журнал в&nbsp;QueviFlow" data-en-alt="Activity journal in QueviFlow" loading="lazy" decoding="async">
+        <a class="screen-link" href="journal.webp?v=team-demo" data-en-href="journal-en.webp?v=team-demo" target="_blank" rel="noopener">
+          <img src="journal.webp?v=team-demo" data-en-src="journal-en.webp?v=team-demo" width="1600" height="1000" alt="Журнал в&nbsp;QueviFlow" data-en-alt="Activity journal in QueviFlow" loading="lazy" decoding="async">
         </a>
         <figcaption><h3 class="m-text-3" data-en="Activity journal">Журнал</h3><p class="m-text" data-en="See who changed a task, moved it to another status, or reassigned it, and when.">Посмотрите, кто и&nbsp;когда изменил задачу, её&nbsp;статус или&nbsp;исполнителя.</p></figcaption>
       </figure>
       <figure class="screen-card">
-        <a class="screen-link" href="agents.webp" data-en-href="agents-en.webp" target="_blank" rel="noopener">
-          <img src="agents.webp" data-en-src="agents-en.webp" width="1600" height="1000" alt="Модель и&nbsp;агенты в&nbsp;QueviFlow" data-en-alt="Model and agents in QueviFlow" loading="lazy" decoding="async">
+        <a class="screen-link" href="agents.webp?v=team-demo" data-en-href="agents-en.webp?v=team-demo" target="_blank" rel="noopener">
+          <img src="agents.webp?v=team-demo" data-en-src="agents-en.webp?v=team-demo" width="1600" height="1000" alt="Модель и&nbsp;агенты в&nbsp;QueviFlow" data-en-alt="Model and agents in QueviFlow" loading="lazy" decoding="async">
         </a>
         <figcaption><h3 class="m-text-3" data-en="Model and agents">Модель и&nbsp;агенты</h3><p class="m-text" data-en="Connect a model and set up agents for your team’s work. Give each agent its own instructions and output format for tasks such as analysis, drafting, or review.">Подключите модель и&nbsp;настройте агентов под&nbsp;задачи команды. Задайте каждому свои инструкции и&nbsp;формат результата для&nbsp;анализа, подготовки материалов или&nbsp;проверки.</p></figcaption>
       </figure>
       <figure class="screen-card">
-        <a class="screen-link" href="github-check.webp" data-en-href="github-check-en.webp" target="_blank" rel="noopener">
-          <img src="github-check.webp" data-en-src="github-check-en.webp" width="1600" height="1000" alt="Ветка GitHub, пул-реквест и&nbsp;результат проверки в&nbsp;карточке задачи" data-en-alt="GitHub branch, pull request, and check result in a task card" loading="lazy" decoding="async">
+        <a class="screen-link" href="github-check.webp?v=team-demo" data-en-href="github-check-en.webp?v=team-demo" target="_blank" rel="noopener">
+          <img src="github-check.webp?v=team-demo" data-en-src="github-check-en.webp?v=team-demo" width="1600" height="1000" alt="Ветка GitHub, пул-реквест и&nbsp;результат проверки в&nbsp;карточке задачи" data-en-alt="GitHub branch, pull request, and check result in a task card" loading="lazy" decoding="async">
         </a>
         <figcaption><h3 class="m-text-3" data-en="Connect GitHub">Подключите GitHub</h3><p class="m-text" data-en="Create branches from tasks. Once you approve an agent’s changes, QueviFlow pushes them to the task branch and opens or updates a draft pull request. Checks appear in the task card.">Создавайте ветки прямо из&nbsp;задач. После вашего одобрения QueviFlow отправляет изменения агента в&nbsp;ветку и&nbsp;создаёт или&nbsp;обновляет черновик пул-реквеста. Проверки видны в&nbsp;карточке задачи.</p></figcaption>
       </figure>
@@ -753,7 +749,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   </section>
 
   <section id="faq" class="l-panel m-surface-4" data-8b-section="faq">
-    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch">FAQ</h2></div>
+    <div class="m-notch"><h2 class="m-text-2">FAQ</h2></div>
     <div class="fq-grid l-panel__body">
       <div class="fq-side">
         <h3 class="m-text-3" data-en="Installation guide">Руководство по&nbsp;установке</h3>
@@ -778,7 +774,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   <section id="contact" class="l-panel m-surface-5" data-8b-section="contact">
     <div class="ct-shade" aria-hidden="true"></div>
     <!-- public-install-heading:start -->
-    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Create your">Создайте</span><br><span data-en="first task">первую задачу</span></h2></div>
+    <div class="m-notch"><h2 class="m-text-2"><span data-en="Create your">Создайте</span><br><span data-en="first task">первую задачу</span></h2></div>
     <!-- public-install-heading:end -->
     <div class="ct-body l-panel__body">
       <!-- public-install:start -->

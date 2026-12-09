@@ -21,6 +21,7 @@ import type { TaskEvent } from "../lib/api";
 const FIELD_KEY_MAP: Record<string, TranslationKey> = {
   priority: "journal.field.priority",
   title: "journal.field.title",
+  start_date: "journal.field.start_date",
   due_date: "journal.field.due_date",
   area_id: "journal.field.area_id",
   company_id: "journal.field.company_id",

@@ -21,9 +21,10 @@ const exampleTaskTypeNames = new Map<string, { name: string; label: TranslationK
   ["feature", { name: "Feature", label: "task.typeFeature" }],
   ["new_section", { name: "New section", label: "task.typeSection" }],
   ["refactor", { name: "Refactor / tech debt", label: "task.typeRefactor" }],
+  ["process", { name: "Process", label: "createTask.kindProcess" }],
 ]);
 
 export function taskTypeLabel(key: string, name: string, t: ReturnType<typeof useT>) {
   const example = exampleTaskTypeNames.get(key);
-  return example?.name === name ? t(example.label) : name;
+  return example && (name === example.name || name === key) ? t(example.label) : name;
 }

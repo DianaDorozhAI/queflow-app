@@ -413,6 +413,7 @@ const ru = {
   // ── Названия полей для журнала ────────────────────────────────────────────
   "journal.field.priority": "приоритет",
   "journal.field.title": "название",
+  "journal.field.start_date": "дату начала",
   "journal.field.due_date": "срок",
   "journal.field.area_id": "область",
   "journal.field.company_id": "клиент",
