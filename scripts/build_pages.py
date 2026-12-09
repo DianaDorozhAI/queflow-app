@@ -1,9 +1,12 @@
 """Build the public QueviFlow walkthrough from the app's landing assets."""
 
+from html import escape
+import os
 from pathlib import Path
 import re
 import shutil
 import sys
+from urllib.parse import urlsplit
 
 
 DESKTOP_VERSION = "0.4.1"
@@ -23,11 +26,32 @@ def build(destination: Path, repository_url: str) -> None:
     landing = public / "landing"
 
     html = (landing / "index.html").read_text(encoding="utf-8")
+    has_checkout = False
+    for period in ("month", "year"):
+        link = os.getenv(f"QUEFLOW_YOOKASSA_{period.upper()}_URL", "").strip()
+        if not link:
+            continue
+        parsed = urlsplit(link)
+        if (parsed.scheme != "https" or parsed.hostname not in {"yookassa.ru", "yoomoney.ru"}
+                or parsed.username or parsed.password or parsed.port not in (443, None) or parsed.path in ("", "/")):
+            raise ValueError(f"Expected a hosted YooKassa checkout URL for the {period} plan")
+        marker = f'name="billing-period" value="{period}"'
+        html = html.replace(marker, f'{marker} data-checkout="{escape(link, quote=True)}"', 1)
+        has_checkout = True
+    if has_checkout:
+        html = replace_section(html, "public-plus-action", """
+        <button type="button" class="m-btn" id="pr-order-open" aria-haspopup="dialog"><span class="m-btn__label" data-en="Buy Plus">Оплатить тариф</span></button>
+        """)
+    html = replace_section(html, "public-demo-caption", """
+        <figcaption class="cv-caption" data-en="Preview of the next release">Демо следующей версии</figcaption>
+    """)
     installer = f"{repository_url}/releases/download/v{DESKTOP_VERSION}/QueviFlow-{DESKTOP_VERSION}"
-    html = replace_section(html, "public-install", f"""
+    html = replace_section(html, "public-install-heading", """
     <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Install">Установите</span><br><span data-en="QueviFlow">QueviFlow</span></h2></div>
-    <div class="ct-body l-panel__body ct-downloads">
-      <p class="ct-lead m-text-5" data-en="Choose an installer for your computer. QueviFlow opens in its own window, and tasks and CRM work offline.">Выберите установщик для&nbsp;своего компьютера. QueviFlow открывается в&nbsp;отдельном окне, задачи и&nbsp;CRM работают без&nbsp;интернета.</p>
+    """)
+    html = replace_section(html, "public-install", f"""
+    <div class="ct-downloads">
+      <p class="ct-lead m-text-5" data-en="Choose an installer for your computer. QueviFlow opens in its own window, and you can manage tasks offline.">Выберите установщик для&nbsp;своего компьютера. QueviFlow открывается в&nbsp;отдельном окне, а&nbsp;с&nbsp;задачами можно работать без&nbsp;интернета.</p>
       <div class="ct-actions">
         <a class="m-btn" href="{installer}-win-x64.exe"><span class="m-btn__label" data-en="Download for Windows (x64)">Скачать для&nbsp;Windows (x64)</span></a>
         <a class="m-btn" href="{installer}-mac-arm64.dmg"><span class="m-btn__label" data-en="Download for macOS (Apple Silicon)">Скачать для&nbsp;macOS (Apple Silicon)</span></a>
@@ -39,15 +63,14 @@ def build(destination: Path, repository_url: str) -> None:
     """)
     html = replace_section(html, "public-footer", """
     <nav aria-label="Нижняя навигация" data-en-label="Footer navigation">
-      <a href="#coaches" data-en="Example task with review">Пример задачи с&nbsp;проверкой</a>
-      <a href="#disciplines" data-en="Tools for your team">Рабочие инструменты</a>
-      <a href="#app" data-en="Inside QueviFlow">Загляните в&nbsp;QueviFlow</a>
-      <a href="#faq" data-en="Before you start">Перед стартом</a>
+      <a href="#main" data-en="Back to top">Наверх</a>
+      <a href="#pricing" data-en="Pricing">Тарифы</a>
       <a href="#contact" data-en="Install QueviFlow">Установите QueviFlow</a>
     </nav>
     """)
     html = html.replace("</head>", """<style>
-      #contact .ct-downloads { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: clamp(24px, 4vw, 48px); }
+      #curve .cv-caption { margin-top: 8px; color: var(--color-9); font-size: .75rem; text-align: center; }
+      #contact .ct-downloads { display: grid; gap: 14px; }
       #contact .ct-downloads .ct-lead { max-width: 57ch; }
       #contact .ct-downloads .ct-actions { margin-block: 8px; }
       #contact .ct-downloads .m-btn { max-width: 100%; }
