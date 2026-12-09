@@ -93,7 +93,22 @@ jobs:
             asset="QueviFlow-${previous}-${TARGET}-${ARCH}.${EXT}"
             GH_TOKEN="$RELEASE_DOWNLOAD_TOKEN" gh release download "v$previous" --repo "$GITHUB_REPOSITORY" \
               --dir dist/upgrade-from --pattern "$asset" --pattern SHA256SUMS.txt
-            (cd dist/upgrade-from && awk -v file="$asset" '$2 == file' SHA256SUMS.txt | sha256sum --check)
+            python - "$asset" <<'PY'
+          import hashlib
+          import sys
+          from pathlib import Path
+
+          folder = Path("dist/upgrade-from")
+          asset = sys.argv[1]
+          checksums = {}
+          for line in (folder / "SHA256SUMS.txt").read_text().splitlines():
+              digest, name = line.split()
+              checksums[name] = digest
+          with (folder / asset).open("rb") as installer:
+              actual = hashlib.file_digest(installer, "sha256").hexdigest()
+          if checksums.get(asset) != actual:
+              raise SystemExit(f"Checksum mismatch: {asset}")
+          PY
           else
             previous="${current}-test.1"
             npm version "$previous" --no-git-tag-version --ignore-scripts >/dev/null
