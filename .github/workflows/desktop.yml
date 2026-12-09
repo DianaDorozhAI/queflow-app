@@ -32,7 +32,7 @@ jobs:
             architecture: x64
             extension: exe
           - name: macOS Apple Silicon
-            runner: macos-15
+            runner: macos-26
             target: mac
             architecture: arm64
             extension: dmg
