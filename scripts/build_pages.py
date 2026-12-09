@@ -51,13 +51,12 @@ def build(destination: Path, repository_url: str) -> None:
     """)
     html = replace_section(html, "public-install", f"""
     <div class="ct-downloads">
-      <p class="ct-lead m-text-5" data-en="Choose an installer for your computer. QueviFlow opens in its own window, and you can manage tasks offline.">Выберите установщик для&nbsp;своего компьютера. QueviFlow открывается в&nbsp;отдельном окне, а&nbsp;с&nbsp;задачами можно работать без&nbsp;интернета.</p>
+      <p class="ct-lead m-text-5" data-en="Download QueviFlow for your computer. The app opens in its own window and lets you work on tasks offline.">Скачайте QueviFlow для&nbsp;своего компьютера. Приложение открывается в&nbsp;отдельном окне и&nbsp;позволяет работать с&nbsp;задачами без&nbsp;интернета.</p>
       <div class="ct-platforms">
         <a class="m-btn" href="{installer}-win-x64.exe" aria-label="Скачать для&nbsp;Windows (x64)" data-en-label="Download for Windows (x64)"><span class="m-btn__label">Windows (x64)</span></a>
         <a class="m-btn" href="{installer}-mac-arm64.dmg" aria-label="Скачать для&nbsp;macOS (Apple Silicon)" data-en-label="Download for macOS (Apple Silicon)"><span class="m-btn__label">macOS · Apple Silicon</span></a>
         <a class="m-btn" href="{installer}-mac-x64.dmg" aria-label="Скачать для&nbsp;macOS (Intel)" data-en-label="Download for macOS (Intel)"><span class="m-btn__label">macOS · Intel</span></a>
       </div>
-      <p class="m-text" data-en="Mac requires macOS 13 or later. To check your processor, go to the Apple menu → About This Mac.">Для&nbsp;Mac нужна macOS 13 или&nbsp;новее. Тип процессора указан в&nbsp;меню Apple → «Об&nbsp;этом Mac».</p>
     </div>
     """)
     html = replace_section(html, "public-install-links", f"""
@@ -78,11 +77,16 @@ def build(destination: Path, repository_url: str) -> None:
     html = html.replace("</head>", """<style>
       #curve .cv-caption { margin-top: 8px; color: var(--color-9); font-size: .75rem; text-align: center; }
       #contact .ct-body:has(.ct-downloads) { align-items: start; }
-      #contact .ct-downloads { display: grid; gap: 16px; }
-      #contact .ct-platforms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      #contact .ct-platforms .m-btn { padding-inline: 12px; text-align: center; }
-      #contact .ct-platforms .m-btn:first-child { grid-column: 1 / -1; }
-      #contact .ct-platforms .m-btn__label { white-space: normal; font-size: 12px; }
+      #contact .ct-downloads { display: grid; width: min(100%, 28rem); gap: 16px; }
+      #contact .ct-downloads .ct-lead { width: 100%; max-width: none; text-align: justify; text-wrap: pretty; }
+      #contact .ct-platforms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      #contact .ct-platforms .m-btn {
+        padding-inline: 12px; border: 1px solid var(--color-1); text-align: center;
+        background: var(--color-4); color: var(--color-1);
+      }
+      #contact .ct-platforms .m-btn:nth-child(2) { background: var(--color-2); }
+      #contact .ct-platforms .m-btn:nth-child(3) { background: var(--color-1); color: var(--color-3); }
+      #contact .ct-platforms .m-btn__label { font-size: 12px; }
       #contact .ct-install-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
       #contact .ct-install-links a {
         display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
@@ -90,6 +94,9 @@ def build(destination: Path, repository_url: str) -> None:
         text-decoration: none; font-size: .875rem;
       }
       #contact .ct-install-links a:hover span:first-child { text-decoration: underline; text-underline-offset: .2em; }
+      @media (min-width: 1024px) {
+        #contact .ct-body:has(.ct-downloads) .ct-side { translate: var(--ct-notch-run) 0; }
+      }
       @media (max-width: 460px) {
         #contact .ct-install-links { grid-template-columns: 1fr; row-gap: 8px; }
       }
@@ -98,10 +105,6 @@ def build(destination: Path, repository_url: str) -> None:
     html = html.replace('href="../auth?mode=signup"', 'href="#contact"')
     html = html.replace('href="../auth"', 'href="#contact"')
     html = html.replace('data-en="Sign in">Войти', 'data-en="Install">Установить')
-    html = html.replace(
-        'data-en="Create a workspace">Создать рабочее пространство',
-        'data-en="Choose a download">Выбрать установщик',
-    )
     if "../auth" in html or "localhost" in html:
         raise ValueError("The public landing still links to a local app route")
 
