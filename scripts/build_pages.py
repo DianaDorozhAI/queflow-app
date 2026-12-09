@@ -9,7 +9,7 @@ import sys
 from urllib.parse import urlsplit
 
 
-DESKTOP_VERSION = "0.4.1"
+DESKTOP_VERSION = "0.5.0"
 
 
 def replace_section(html: str, name: str, markup: str) -> str:
