@@ -9,7 +9,7 @@ from PyInstaller.__main__ import run
 
 DESKTOP = Path(__file__).resolve().parent
 APPS = DESKTOP.parent
-CONFIG = APPS / "api" / "config"
+CONFIG = APPS.parent / "config"
 
 
 def main() -> None:

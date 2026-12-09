@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import uuid
+from datetime import date
 
 import pytest
 from sqlalchemy import func, select
 
 from app.config import settings
-from app.models import Product, ProductArea, Task, TaskType, Workspace
+from app.models import Product, ProductArea, Task, TaskType, Workspace, Sprint
 from app.services.config_loader import (
     ConfigError,
     load_config_file,
@@ -149,7 +150,7 @@ async def test_workspace_matches_config_detects_drift(db_session):
 
 
 @pytest.mark.asyncio
-async def test_consolidates_extra_product_moving_tasks(db_session):
+async def test_consolidates_extra_product_moving_tasks_and_sprints(db_session):
     """A workspace with TWO products (a stale 'Acme Analytics' holding a task +
     the configured 'RIQ') must consolidate to ONE product on load — MOVING the
     task to the canonical product, never deleting it (Task.product_id is CASCADE).
@@ -161,8 +162,18 @@ async def test_consolidates_extra_product_moving_tasks(db_session):
     riq = Product(workspace_id=ws.id, name="RIQ", area_levels=["Слой"])
     db_session.add_all([stale, riq])
     await db_session.flush()
+    original = Sprint(
+        workspace_id=ws.id, product_id=stale.id, name="Legacy sprint",
+        starts_on=date(2026, 9, 1), ends_on=date(2026, 9, 14), state="active",
+    )
+    current = Sprint(
+        workspace_id=ws.id, product_id=riq.id, name="Current sprint",
+        starts_on=date(2026, 9, 1), ends_on=date(2026, 9, 14), state="active",
+    )
+    db_session.add_all([original, current])
+    await db_session.flush()
     task = Task(
-        workspace_id=ws.id, product_id=stale.id, type_key="bug", title="keep me",
+        workspace_id=ws.id, product_id=stale.id, sprint_id=original.id, type_key="bug", title="keep me",
         status="backlog", priority="medium",
     )
     db_session.add(task)
@@ -186,6 +197,11 @@ async def test_consolidates_extra_product_moving_tasks(db_session):
     ).scalar_one_or_none()
     assert moved is not None, "task must survive consolidation (moved, not deleted)"
     assert moved.product_id == products[0].id
+    assert moved.sprint_id == original.id
+    await db_session.refresh(original)
+    await db_session.refresh(current)
+    assert original.product_id == current.product_id == riq.id
+    assert (original.state, current.state) == ("planned", "active")
 
 
 def test_validate_rejects_bad_config():

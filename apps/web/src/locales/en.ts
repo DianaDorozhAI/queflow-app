@@ -256,6 +256,8 @@ const en = {
   "comments.empty": "No comments yet. Start the discussion.",
   "comments.placeholder": "Write a comment…  @ to mention someone",
   "comments.send": "Comment",
+  "comments.attachmentsPending": "Your comment was posted. Try uploading the remaining files again.",
+  "comments.retryAttachments": "Retry uploads",
   "comments.hint": "@ to mention a member · drag or paste (Ctrl+V) a file · Ctrl+Enter to send",
   "comments.record": "Record voice",
   "comments.stopRecording": "Stop",

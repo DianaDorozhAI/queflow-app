@@ -23,7 +23,7 @@ from jsonschema import Draft202012Validator
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Product, ProductArea, Task, TaskType
+from app.models import Product, ProductArea, Sprint, Task, TaskType, Workspace
 
 
 def _find_repo_root() -> Path:
@@ -136,11 +136,11 @@ async def load_config_into_workspace(
     name = product_cfg["name"]
     area_levels = list(product_cfg["area_levels"])
 
-    product = (
-        await session.execute(
-            select(Product).where(Product.workspace_id == workspace_id, Product.name == name)
-        )
-    ).scalar_one_or_none()
+    await session.execute(select(Workspace.id).where(Workspace.id == workspace_id).with_for_update())
+    existing = list((await session.scalars(
+        select(Product).where(Product.workspace_id == workspace_id).order_by(Product.id).with_for_update()
+    )).all())
+    product = next((item for item in existing if item.name == name), None)
 
     if product is None:
         # No product with this exact name. If the workspace already has exactly
@@ -152,11 +152,6 @@ async def load_config_into_workspace(
         # the same product.id, so tasks stay attached; only the areas/task-types
         # are rebuilt below (task.area_id is SET NULL, task.type is a string key,
         # so tasks survive the rebuild).
-        existing = (
-            (await session.execute(select(Product).where(Product.workspace_id == workspace_id)))
-            .scalars()
-            .all()
-        )
         if len(existing) == 1:
             product = existing[0]
             product.name = name
@@ -175,23 +170,23 @@ async def load_config_into_workspace(
         await session.execute(delete(TaskType).where(TaskType.product_id == product.id))
         await session.flush()
 
-    # Consolidate: move tasks from any OTHER products in this workspace onto the
-    # canonical product, then delete those products — so a stale product (e.g. an
-    # old "Acme Analytics" left beside the configured "RIQ") doesn't split the
-    # board. Move FIRST: Task.product_id is ON DELETE CASCADE, so deleting a
-    # product that still has tasks would wipe them. area_id is reset to NULL
-    # (areas are per-product, rebuilt below).
-    other_ids = [
-        pid
-        for (pid,) in (
-            await session.execute(
-                select(Product.id).where(
-                    Product.workspace_id == workspace_id, Product.id != product.id
-                )
-            )
-        ).all()
-    ]
+    # Move children before deleting old products. The canonical sprint stays
+    # active when one exists. Otherwise keep the most recent active sprint.
+    other_ids = [item.id for item in existing if item.id != product.id]
     if other_ids:
+        active = list((await session.scalars(
+            select(Sprint.id)
+            .where(Sprint.workspace_id == workspace_id, Sprint.product_id.in_([product.id, *other_ids]),
+                   Sprint.state == "active")
+            .order_by((Sprint.product_id == product.id).desc(), Sprint.starts_on.desc(), Sprint.id)
+        )).all())
+        if len(active) > 1:
+            await session.execute(update(Sprint).where(Sprint.id.in_(active[1:])).values(state="planned"))
+        await session.execute(
+            update(Sprint)
+            .where(Sprint.workspace_id == workspace_id, Sprint.product_id.in_(other_ids))
+            .values(product_id=product.id)
+        )
         await session.execute(
             update(Task)
             .where(Task.workspace_id == workspace_id, Task.product_id.in_(other_ids))

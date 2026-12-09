@@ -87,6 +87,7 @@ async def assert_single_active(
 ) -> None:
     """Refuse a second active sprint on the same product (409, naming the one
     already running) rather than leaving "the active sprint" ambiguous."""
+    await session.execute(select(Product.id).where(Product.id == product_id).with_for_update())
     stmt = select(Sprint).where(Sprint.product_id == product_id, Sprint.state == "active")
     if exclude_id is not None:
         stmt = stmt.where(Sprint.id != exclude_id)

@@ -59,7 +59,7 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   });
 
   if (resp.status === 401) {
-    clearToken();
+    if (!opts.noAuth && token === getToken()) clearToken();
     // Signal to router — callers/React Query error handlers will redirect.
     throw new ApiError(401, "Unauthorized — session expired");
   }

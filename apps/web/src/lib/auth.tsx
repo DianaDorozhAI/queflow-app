@@ -24,11 +24,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // On mount: if we already have a stored token, verify it.
   useEffect(() => {
-    if (!getToken()) return;
+    const token = getToken();
+    if (!token) return;
     auth
       .me()
-      .then(setMember)
+      .then((me) => {
+        if (getToken() === token) setMember(me);
+      })
       .catch(() => {
+        if (getToken() !== token) return;
         clearToken();
         setMember(null);
       })
@@ -37,8 +41,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (token: string) => {
     setToken(token);
-    const me = await auth.me();
-    setMember(me);
+    try {
+      const me = await auth.me();
+      if (getToken() === token) setMember(me);
+    } catch (error) {
+      if (getToken() === token) clearToken();
+      throw error;
+    }
   }, []);
 
   const logout = useCallback(() => {

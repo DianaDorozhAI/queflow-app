@@ -32,7 +32,7 @@ interface Props {
   onSaved?: (sprint: Sprint) => void;
 }
 
-const STATES: SprintState[] = ["planned", "active", "closed"];
+const EDITABLE_STATES: SprintState[] = ["planned", "active"];
 
 export function SprintModal({ open, mode, productId, sprint, initialCompanyId, allSprints, onClose, onSaved }: Props) {
   const t = useT();
@@ -257,7 +257,7 @@ export function SprintModal({ open, mode, productId, sprint, initialCompanyId, a
                 value={state}
                 onChange={(e) => setState(e.target.value as SprintState)}
               >
-                {STATES.map((s) => (
+                {(mode === "edit" && sprint?.state === "closed" ? [...EDITABLE_STATES, "closed" as const] : EDITABLE_STATES).map((s) => (
                   <option key={s} value={s}>
                     {t(`sprint.state.${s}` as never)}
                   </option>

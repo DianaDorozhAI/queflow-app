@@ -256,6 +256,8 @@ const ru = {
   "comments.empty": "Комментариев пока нет. Начните обсуждение.",
   "comments.placeholder": "Напишите комментарий…  @ — упомянуть участника",
   "comments.send": "Отправить",
+  "comments.attachmentsPending": "Комментарий отправлен. Попробуйте загрузить оставшиеся файлы ещё раз.",
+  "comments.retryAttachments": "Повторить загрузку",
   "comments.hint": "@ — упомянуть участника · файл можно перетащить или вставить (Ctrl+V) · Ctrl+Enter — отправить",
   "comments.record": "Записать голос",
   "comments.stopRecording": "Стоп",

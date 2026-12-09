@@ -440,24 +440,26 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
   });
 
   const addCommentMutation = useMutation({
-    // Create the comment, then upload any attachments to it. The mentioned
-    // members were resolved by the composer's @-picker and are pinged server-side.
-    mutationFn: async ({
-      body,
-      mentionedIds,
-      files,
-    }: {
+    mutationFn: async ({ taskId, body, mentionedIds, files, commentId }: {
+      taskId: string;
       body: string;
       mentionedIds: string[];
       files: File[];
+      commentId: string | null;
     }) => {
-      const comment = await commentsApi.create(taskId!, body, mentionedIds);
-      for (const f of files) {
-        await commentsApi.uploadAttachment(taskId!, comment.id, f);
+      const id = commentId ?? (await commentsApi.create(taskId, body, mentionedIds)).id;
+      const failedFiles: File[] = [];
+      for (const file of files) {
+        try {
+          await commentsApi.uploadAttachment(taskId, id, file);
+        } catch {
+          failedFiles.push(file);
+        }
       }
+      return { commentId: id, failedFiles };
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.taskComments(taskId!) });
+    onSuccess: (_result, { taskId }) => {
+      void queryClient.invalidateQueries({ queryKey: qk.taskComments(taskId) });
     },
   });
 
@@ -1075,10 +1077,10 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
                         <CommentComposer
                           key={taskId ?? ""}
                           members={membersQuery.data ?? []}
-                          submitting={addCommentMutation.isPending}
-                          onSubmit={(data) => addCommentMutation.mutate(data)}
+                          submitting={addCommentMutation.isPending && addCommentMutation.variables?.taskId === taskId}
+                          onSubmit={(data) => addCommentMutation.mutateAsync({ ...data, taskId: taskId! })}
                         />
-                        {addCommentMutation.isError && (
+                        {addCommentMutation.isError && addCommentMutation.variables?.taskId === taskId && (
                           <p className="mt-1 text-xs text-red-600">{t("comments.failedPost")}</p>
                         )}
                       </>

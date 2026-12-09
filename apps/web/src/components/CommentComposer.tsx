@@ -12,7 +12,12 @@ import { MentionTextarea } from "./MentionTextarea";
 interface Props {
   members: Member[];
   submitting: boolean;
-  onSubmit: (data: { body: string; mentionedIds: string[]; files: File[] }) => void;
+  onSubmit: (data: {
+    body: string;
+    mentionedIds: string[];
+    files: File[];
+    commentId: string | null;
+  }) => Promise<{ commentId: string; failedFiles: File[] }>;
 }
 
 const fmtSize = (b: number): string =>
@@ -26,6 +31,8 @@ export function CommentComposer({ members, submitting, onSubmit }: Props) {
   const t = useT();
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const sending = useRef(false);
+  const [postedCommentId, setPostedCommentId] = useState<string | null>(null);
   const [body, setBody] = useState("");
   const [mentionedIds, setMentionedIds] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
@@ -70,21 +77,48 @@ export function CommentComposer({ members, submitting, onSubmit }: Props) {
   }
 
   function addFiles(incoming: FileList | File[]) {
+    if (sending.current || postedCommentId) return;
     const list = Array.from(incoming).filter((f): f is File => f instanceof File && f.size > 0);
     if (list.length) setFiles((prev) => [...prev, ...list]);
   }
 
-  function submit() {
-    const text = body.trim();
-    if (!text && files.length === 0) return;
-    // The backend requires a non-blank body; for a voice/attachment-only message
-    // fall back to a marker so it still posts.
-    const hasAudio = files.some((f) => f.type.startsWith("audio/"));
-    onSubmit({ body: text || (hasAudio ? "🎤" : "📎"), mentionedIds, files });
+  function resetDraft() {
     setBody("");
     setMentionedIds([]);
     setFiles([]);
+    setPostedCommentId(null);
     setResetKey((k) => k + 1);
+  }
+
+  function removeFile(index: number) {
+    const remaining = files.filter((_, i) => i !== index);
+    if (postedCommentId && remaining.length === 0) resetDraft();
+    else setFiles(remaining);
+  }
+
+  async function submit() {
+    const text = body.trim();
+    if (sending.current || recording || (!text && files.length === 0)) return;
+    const hasAudio = files.some((f) => f.type.startsWith("audio/"));
+    sending.current = true;
+    try {
+      const result = await onSubmit({
+        body: text || (hasAudio ? "🎤" : "📎"),
+        mentionedIds,
+        files,
+        commentId: postedCommentId,
+      });
+      if (result.failedFiles.length > 0) {
+        setPostedCommentId(result.commentId);
+        setFiles(result.failedFiles);
+      } else {
+        resetDraft();
+      }
+    } catch {
+      // The parent displays the error. Keep the editable draft for another try.
+    } finally {
+      sending.current = false;
+    }
   }
 
   return (
@@ -101,18 +135,21 @@ export function CommentComposer({ members, submitting, onSubmit }: Props) {
         if (e.dataTransfer?.files) addFiles(e.dataTransfer.files);
       }}
     >
-      <MentionTextarea
-        key={resetKey}
-        value={body}
-        onChange={(v, ids) => {
-          setBody(v);
-          setMentionedIds(ids);
-        }}
-        members={members}
-        placeholder={t("comments.placeholder")}
-        onSubmit={submit}
-        onPasteFiles={addFiles}
-      />
+      <fieldset disabled={submitting || !!postedCommentId}>
+        <MentionTextarea
+          key={resetKey}
+          value={body}
+          onChange={(value, ids) => {
+            setBody(value);
+            setMentionedIds(ids);
+          }}
+          members={members}
+          placeholder={t("comments.placeholder")}
+          onSubmit={submit}
+          onPasteFiles={addFiles}
+        />
+      </fieldset>
+      {postedCommentId && <p role="status" className="mt-2 text-xs text-gray-600">{t("comments.attachmentsPending")}</p>}
 
       {/* Pending attachment chips */}
       {files.length > 0 && (
@@ -127,7 +164,8 @@ export function CommentComposer({ members, submitting, onSubmit }: Props) {
               </span>
               <button
                 type="button"
-                onClick={() => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
+                onClick={() => removeFile(i)}
+                disabled={submitting}
                 className="shrink-0 text-gray-400 transition-colors hover:text-red-600"
                 aria-label={t("createTask.attachRemove")}
               >
@@ -143,6 +181,7 @@ export function CommentComposer({ members, submitting, onSubmit }: Props) {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
+            disabled={submitting || !!postedCommentId}
             className="text-xs font-medium text-brand-600 hover:text-brand-700"
           >
             {`+ ${t("drawer.addFile")}`}
@@ -160,6 +199,7 @@ export function CommentComposer({ members, submitting, onSubmit }: Props) {
           <button
             type="button"
             onClick={recording ? stopRecording : startRecording}
+            disabled={submitting || !!postedCommentId}
             className={
               recording
                 ? "text-xs font-medium text-red-600"
@@ -172,10 +212,10 @@ export function CommentComposer({ members, submitting, onSubmit }: Props) {
         <Button
           size="sm"
           loading={submitting}
-          disabled={!body.trim() && files.length === 0}
+          disabled={submitting || recording || (!body.trim() && files.length === 0)}
           onClick={submit}
         >
-          {t("comments.send")}
+          {t(postedCommentId ? "comments.retryAttachments" : "comments.send")}
         </Button>
       </div>
       <p className="mt-1 text-xs text-gray-400">{t("comments.hint")}</p>

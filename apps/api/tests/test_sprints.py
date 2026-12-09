@@ -333,6 +333,11 @@ async def test_close_moves_unfinished_and_keeps_done(client):
         )
     ).json()
 
+    direct_close = await client.patch(
+        f"/sprints/{current['id']}", headers=headers, json={"state": "closed"},
+    )
+    assert direct_close.status_code == 422, direct_close.text
+
     resp = await client.post(
         f"/sprints/{current['id']}/close",
         headers=headers,

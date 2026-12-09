@@ -133,8 +133,12 @@ async def update_sprint(
     if body.company_id is not None:
         await assert_company_in_workspace(session, body.company_id, current.workspace_id)
 
-    if "state" in fields_set and body.state is not None:
+    if "state" in fields_set:
+        if body.state is None:
+            raise HTTPException(status_code=422, detail="Sprint state must be set")
         validate_state(body.state)
+        if body.state == "closed" and sprint.state != "closed":
+            raise HTTPException(status_code=422, detail="Close the sprint using its close action")
         if body.state == "active":
             await assert_single_active(
                 session, product_id=sprint.product_id, exclude_id=sprint.id
