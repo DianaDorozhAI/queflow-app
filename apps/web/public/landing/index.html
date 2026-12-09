@@ -463,18 +463,27 @@
     content: ""; display: block; width: 15%; height: 30%; margin-inline: auto;
     border-radius: 0 0 7px 7px; background: #394039; box-shadow: inset 0 1px 1px #10151180;
   }
-  #coaches .qf-role-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 5vw, 76px); }
-  #coaches .qf-role { display: grid; align-content: start; justify-items: center; gap: 12px; text-align: center; }
-  #coaches .qf-role-mark { display: grid; place-items: center; width: clamp(86px, 11vw, 174px); aspect-ratio: 1; background: var(--color-4); color: var(--color-1); border-radius: 50%; font: 600 clamp(38px, 5vw, 78px) / 1 var(--font-1); }
+  #coaches .qf-role-list {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 72rem;
+    margin-inline: auto; gap: clamp(24px, 4vw, 56px);
+  }
+  #coaches .qf-role {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center;
+    justify-items: start; gap: 10px 14px; text-align: left;
+  }
+  #coaches .qf-role-mark {
+    display: grid; grid-area: 1 / 1; place-items: center; width: clamp(64px, 7vw, 92px);
+    aspect-ratio: 1; background: var(--color-4); color: var(--color-1); border-radius: 50%;
+    font: 600 clamp(30px, 3.2vw, 42px) / 1 var(--font-1);
+  }
   #coaches .qf-role:nth-child(2) .qf-role-mark { background: var(--color-2); }
   #coaches .qf-role:nth-child(3) .qf-role-mark { background: var(--color-5); }
-  #coaches .qf-role h3 { text-wrap: balance; }
-  #coaches .qf-role p { color: var(--color-8); max-width: 30ch; text-wrap: pretty; }
-  @media (min-width: 768px) {
-    @supports (grid-template-rows: subgrid) {
-      #coaches .qf-role-list { row-gap: 12px; }
-      #coaches .qf-role { grid-row: span 4; grid-template-rows: subgrid; }
-    }
+  #coaches .qf-role .m-badge { grid-area: 1 / 2; }
+  #coaches .qf-role h3, #coaches .qf-role p { grid-column: 1 / -1; align-self: start; }
+  #coaches .qf-role h3 { min-height: 2lh; margin-top: 6px; font-stretch: 110%; text-wrap: pretty; }
+  #coaches .qf-role p { color: var(--color-8); max-width: 34ch; text-wrap: pretty; }
+  @media (min-width: 768px) and (max-width: 950px) {
+    #coaches .qf-role-list { column-gap: 20px; }
   }
   #disciplines .ds-rows { margin-top: 0; }
   #disciplines .ds-row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr) clamp(98px, 13vw, 192px); }
@@ -501,9 +510,11 @@
   @media (max-width: 767.98px) {
     #nav .menu__links .m-text-2 { font-size: clamp(26px, 8.5vw, 48px); }
     #coaches .qf-role-list { grid-template-columns: 1fr; gap: 28px; }
-    #coaches .qf-role { grid-template-columns: 64px minmax(0, 1fr); justify-items: start; text-align: left; }
-    #coaches .qf-role-mark { grid-row: span 3; width: 64px; font-size: 28px; }
+    #coaches .qf-role { grid-template-columns: 56px minmax(0, 1fr); row-gap: 8px; }
+    #coaches .qf-role-mark { grid-area: 1 / 1 / span 3; align-self: start; width: 56px; font-size: 26px; }
     #coaches .qf-role .m-badge { min-height: 34px; }
+    #coaches .qf-role h3, #coaches .qf-role p { grid-column: 2; }
+    #coaches .qf-role h3 { min-height: 0; margin-top: 0; }
     #disciplines .ds-row { grid-template-columns: minmax(0, 1fr) 64px; }
     #disciplines .ds-photo { width: 64px; height: 64px; }
     #disciplines .ds-name { font-size: clamp(24px, 6vw, 42px); }
