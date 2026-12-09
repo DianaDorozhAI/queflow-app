@@ -77,7 +77,7 @@ jobs:
         shell: bash
         working-directory: apps/desktop
         env:
-          GH_TOKEN: ${{ github.token }}
+          RELEASE_DOWNLOAD_TOKEN: ${{ github.token }}
           UPGRADE_FROM: ${{ inputs.upgrade_from }}
           TARGET: ${{ matrix.target }}
           ARCH: ${{ matrix.architecture }}
@@ -91,7 +91,7 @@ jobs:
             [[ "$UPGRADE_FROM" != "$current" ]]
             previous="$UPGRADE_FROM"
             asset="QueviFlow-${previous}-${TARGET}-${ARCH}.${EXT}"
-            gh release download "v$previous" --repo "$GITHUB_REPOSITORY" \
+            GH_TOKEN="$RELEASE_DOWNLOAD_TOKEN" gh release download "v$previous" --repo "$GITHUB_REPOSITORY" \
               --dir dist/upgrade-from --pattern "$asset" --pattern SHA256SUMS.txt
             (cd dist/upgrade-from && awk -v file="$asset" '$2 == file' SHA256SUMS.txt | sha256sum --check)
           else
