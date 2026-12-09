@@ -80,13 +80,9 @@ def build(destination: Path, repository_url: str) -> None:
       #contact .ct-downloads { display: grid; width: min(100%, 28rem); gap: 16px; }
       #contact .ct-downloads .ct-lead { width: 100%; max-width: none; text-align: justify; text-wrap: pretty; }
       #contact .ct-platforms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-      #contact .ct-platforms .m-btn {
-        padding-inline: 12px; border: 1px solid var(--color-1); text-align: center;
-        background: var(--color-4); color: var(--color-1);
-      }
+      #contact .ct-platforms .m-btn { background: var(--color-4); color: var(--color-1); }
       #contact .ct-platforms .m-btn:nth-child(2) { background: var(--color-2); }
       #contact .ct-platforms .m-btn:nth-child(3) { background: var(--color-1); color: var(--color-3); }
-      #contact .ct-platforms .m-btn__label { font-size: 12px; }
       #contact .ct-install-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
       #contact .ct-install-links a {
         display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
