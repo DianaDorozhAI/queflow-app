@@ -9,20 +9,20 @@ const taskTitle = "Verify retained desktop task";
 const companyName = "Desktop smoke company";
 const attachmentBody = "QueviFlow desktop attachment\n\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430";
 
-async function request(page, route, payload, attachment) {
-  const result = await page.evaluate(async ({ route, payload, attachment }) => {
+async function request(page, route, payload, attachment, filename = "desktop-smoke.txt") {
+  const result = await page.evaluate(async ({ route, payload, attachment, filename }) => {
     const headers = { "X-Auth-Token": localStorage.getItem("queflow_token") || "" };
     let body;
     if (attachment) {
       body = new FormData();
-      body.append("file", new File([attachment], "desktop-smoke.txt", { type: "text/plain" }));
+      body.append("file", new File([attachment], filename, { type: "text/plain" }));
     } else if (payload) {
       headers["Content-Type"] = "application/json";
       body = JSON.stringify(payload);
     }
     const response = await fetch(`/api${route}`, { method: body ? "POST" : "GET", headers, body });
     return { status: response.status, text: await response.text() };
-  }, { route, payload, attachment });
+  }, { route, payload, attachment, filename });
   assert.ok(result.status >= 200 && result.status < 300, `${route}: ${result.status} ${result.text}`);
   try {
     return JSON.parse(result.text);
@@ -96,7 +96,8 @@ async function verify() {
     console.log(`Verified ${expectedVersion}: login, language, task, CRM and attached file.`);
     if (stage === "verify") {
       const library = `/products/${task.product_id}/context-documents`;
-      const document = await request(page, library, null, attachmentBody);
+      const filename = "desktop-smoke-project-source.txt";
+      const document = await request(page, library, null, attachmentBody, filename);
       const documents = await request(page, library);
       assert.ok(documents.some(entry => entry.id === document.id));
       assert.equal(await request(page, `${library}/${document.id}/download`), attachmentBody);
@@ -105,7 +106,7 @@ async function verify() {
       assert.equal(plan.login, null);
       await page.goto("queflow://app/context");
       await page.waitForURL("**/context");
-      await page.getByText("desktop-smoke.txt", { exact: true }).waitFor();
+      await page.getByText(filename, { exact: true }).waitFor();
       console.log("Verified project context, document upload and download, and GitHub plan state.");
     }
   });
