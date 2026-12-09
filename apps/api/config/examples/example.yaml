@@ -71,8 +71,8 @@ task_types:
     description: "Propose a brand-new area of the product."
     default_assignee_kind: human
     create_fields:
-      - { type: text,      key: section_name, label: "Proposed name", required: true }
-      - { type: long_text, key: rationale, label: "Why we need it", required: true }
+      - { type: text,      key: section_name, label: "Proposed name" }
+      - { type: long_text, key: rationale, label: "Why we need it" }
       - { type: long_text, key: behavior,  label: "How it should work" }
 
   - id: refactor

@@ -30,6 +30,28 @@ async def _bootstrap(client, slug="acme", email="owner@acme.example"):
 
 
 @pytest.mark.asyncio
+async def test_new_section_needs_only_a_title_in_bundled_template(client, session_factory):
+    from sqlalchemy import select
+
+    from app.models import TaskType
+
+    headers, product_id, _, _ = await _bootstrap(client)
+    async with session_factory.begin() as session:
+        task_type = await session.scalar(select(TaskType).where(TaskType.key == "new_section"))
+        task_type.create_fields = [
+            {**field, "required": True} if field.get("key") in {"section_name", "rationale"} else field
+            for field in task_type.create_fields
+        ]
+    types = (await client.get(f"/products/{product_id}/task-types", headers=headers)).json()
+    fields = next(task_type["create_fields"] for task_type in types if task_type["key"] == "new_section")
+    assert not any(field.get("required", False) for field in fields)
+    created = await client.post("/tasks", headers=headers, json={
+        "product_id": product_id, "type_key": "new_section", "title": "Weekly reports",
+    })
+    assert created.status_code == 201, created.text
+
+
+@pytest.mark.asyncio
 async def test_create_bug_requires_description_area_and_assignee(client):
     headers, product_id, area_id, member_id = await _bootstrap(client)
 
@@ -205,37 +227,25 @@ async def test_create_with_invalid_status_422(client):
 
 
 @pytest.mark.asyncio
-async def test_process_parent_cycle_rejected(client, db_session):
+async def test_process_creation_and_parent_cycle(client):
     """PATCHing a parent that is a descendant closes a cycle → 422 (guards the
     raw API; the web UI hides parent editing for processes)."""
-    headers, product_id, area_id, member_id = await _bootstrap(client)
-    me = (await client.get("/auth/me", headers=headers)).json()
-
-    import uuid as _uuid
-
-    from app.models import Task
-
-    ws_id = _uuid.UUID(me["workspace_id"])
-    pid = _uuid.UUID(product_id)
-    # Two process tasks inserted directly (the test config has no "process" type,
-    # and PATCH doesn't re-validate the type — only create does).
-    a = Task(
-        workspace_id=ws_id, product_id=pid, type_key="process", title="Proc A",
-        status="backlog", priority="medium", custom_fields={},
-    )
-    b = Task(
-        workspace_id=ws_id, product_id=pid, type_key="process", title="Proc B",
-        status="backlog", priority="medium", custom_fields={},
-    )
-    db_session.add_all([a, b])
-    await db_session.commit()
+    headers, product_id, _, _ = await _bootstrap(client)
+    process_ids = []
+    for title in ("Proc A", "Proc B"):
+        created = await client.post("/tasks", headers=headers, json={
+            "product_id": product_id, "type_key": "process", "title": title,
+        })
+        assert created.status_code == 201, created.text
+        process_ids.append(created.json()["id"])
+    a, b = process_ids
 
     # A under B — fine (B is a process, no cycle).
-    r1 = await client.patch(f"/tasks/{a.id}", headers=headers, json={"parent_id": str(b.id)})
+    r1 = await client.patch(f"/tasks/{a}", headers=headers, json={"parent_id": b})
     assert r1.status_code == 200, r1.text
 
     # B under A — closes the cycle A→B→A → 422.
-    r2 = await client.patch(f"/tasks/{b.id}", headers=headers, json={"parent_id": str(a.id)})
+    r2 = await client.patch(f"/tasks/{b}", headers=headers, json={"parent_id": a})
     assert r2.status_code == 422, r2.text
     assert "cycle" in r2.json()["detail"].lower()
 

@@ -11,7 +11,9 @@ import {
   type Priority,
 } from "../lib/api";
 import { qk } from "../lib/queryKeys";
+import { isEmbedded } from "../lib/embed";
 import { flattenAreas } from "../lib/areaUtils";
+import { statusLabel, taskTypeLabel } from "../lib/statusLabels";
 import { useT } from "../lib/i18n";
 import type { TranslationKey } from "../locales/en";
 import { Modal } from "./ui/Modal";
@@ -38,6 +40,7 @@ type CreateKind = "task" | "process";
 interface Props {
   open: boolean;
   onClose: () => void;
+  onCreated?: (taskId: string) => void;
   productId: string;
   /** Optional default status to pre-select in the status picker (→ "backlog"). */
   defaultStatus?: string;
@@ -55,6 +58,7 @@ const PRIORITIES: Priority[] = ["low", "medium", "high"];
 export function CreateTaskModal({
   open,
   onClose,
+  onCreated,
   productId,
   defaultStatus,
   dealId,
@@ -154,7 +158,7 @@ export function CreateTaskModal({
   const companiesQuery = useQuery({
     queryKey: qk.companies(),
     queryFn: () => companies.list(),
-    enabled: open,
+    enabled: open && isEmbedded(),
   });
 
   // In Задача mode the user picks a concrete type; «process» is excluded — a
@@ -162,7 +166,7 @@ export function CreateTaskModal({
   const selectableTypes = (typesQuery.data ?? []).filter((tp) => tp.key !== "process");
   const selectedType = selectableTypes.find((tp) => tp.key === selectedTypeKey);
   const processes = (tasksQuery.data ?? []).filter((tk) => tk.type_key === "process");
-  const flatAreas = flattenAreas(areasQuery.data ?? []);
+  const flatAreas = flattenAreas(areasQuery.data ?? [], t);
   // File-type fields store their File in `files`, not `customFields` (a File
   // can't be JSON-serialized into the create body — it's uploaded after).
   const fileFieldKeys = new Set(
@@ -203,11 +207,11 @@ export function CreateTaskModal({
         parent_id: isProcessKind ? null : parentId ?? null,
         // Optional CRM client/company link; omit when none chosen. Processes
         // are not linked to a client.
-        company_id: isProcessKind ? null : companyId ?? null,
+        company_id: isEmbedded() && !isProcessKind ? companyId : undefined,
         // A process's only required custom field is «Цель процесса» (goal);
         // the simplified form has no dedicated goal input, so seed it from the
         // description (fallback to the name). Editable later in the drawer.
-        custom_fields: isProcessKind ? { goal: description.trim() || title.trim() } : fields,
+        custom_fields: isProcessKind ? { ...fields, goal: description.trim() || title.trim() } : fields,
         deal_id: dealId,
       });
     },
@@ -232,6 +236,7 @@ export function CreateTaskModal({
         return; // task exists; keep modal open so the attach error is visible
       }
       queryClient.invalidateQueries({ queryKey: qk.tasks(productId) });
+      if (pending.length) void queryClient.invalidateQueries({ queryKey: qk.contextAttachments(productId) });
       // If this was a subtask, refresh its process's children list too.
       if (parentId) {
         queryClient.invalidateQueries({ queryKey: qk.processChildren(parentId) });
@@ -241,7 +246,9 @@ export function CreateTaskModal({
         queryClient.invalidateQueries({ queryKey: qk.dealTasks(dealId) });
       }
       if (companyId) queryClient.invalidateQueries({ queryKey: qk.companyTasks(companyId) });
+      void queryClient.invalidateQueries({ queryKey: ["events"] });
       handleClose();
+      onCreated?.(task.id);
     },
     onError: (err) => {
       if (err instanceof ApiError) {
@@ -377,7 +384,7 @@ export function CreateTaskModal({
     >
       {(statusesQuery.data ?? []).map((s) => (
         <option key={s.id} value={s.id}>
-          {s.name}
+          {statusLabel(s, t)}
         </option>
       ))}
     </Select>
@@ -454,6 +461,8 @@ export function CreateTaskModal({
               onChange={(e) => setTitle(e.target.value)}
             />
 
+            <ProjectField value={taskProject(customFields) ?? ""} options={taskProjects(tasksQuery.data ?? [])}
+              onChange={(value) => handleFieldChange("project", value)} />
             {renderAreaSelect()}
             {renderAssigneeSelect()}
             {renderPrioritySelect()}
@@ -485,7 +494,7 @@ export function CreateTaskModal({
             >
               {selectableTypes.map((tp) => (
                 <option key={tp.key} value={tp.key}>
-                  {tp.name}
+                  {taskTypeLabel(tp.key, tp.name, t)}
                 </option>
               ))}
             </Select>
@@ -534,7 +543,7 @@ export function CreateTaskModal({
 
                 {/* Client / DB — universal CRM company link, independent of the
                     task type's configured fields (clients are dynamic synced data). */}
-                <Select
+                {isEmbedded() && <Select
                   label={t("task.client")}
                   value={companyId ?? ""}
                   onChange={(e) => setCompanyId(e.target.value || undefined)}
@@ -545,7 +554,7 @@ export function CreateTaskModal({
                       {c.name}
                     </option>
                   ))}
-                </Select>
+                </Select>}
 
                 {/* Shared metadata */}
                 {renderPrioritySelect()}

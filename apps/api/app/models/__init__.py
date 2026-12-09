@@ -10,6 +10,7 @@ from app.models.agent import (
 )
 from app.models.ai import AiAttempt, AiLaunchTemplate, ManagedAgent, ModelConnection
 from app.models.base import Base
+from app.models.context_document import ContextDocument
 from app.models.core import (
     Member,
     Product,
@@ -18,16 +19,24 @@ from app.models.core import (
     Workspace,
 )
 from app.models.crm import DEAL_STAGES, Company, Contact, Deal
+from app.models.github import GitHubConnection, GitHubIdentity, TaskGitHubBranch
+from app.models.project_rule import ProjectRule, TaskRuleLink
 from app.models.sprint import SPRINT_STATES, Sprint
 from app.models.task import Attachment, Comment, Task
 from app.models.task_event import TaskEvent
 
 __all__ = [
     "Base",
+    "ContextDocument",
     "AiAttempt",
     "AiLaunchTemplate",
     "ManagedAgent",
     "ModelConnection",
+    "ProjectRule",
+    "TaskRuleLink",
+    "GitHubConnection",
+    "GitHubIdentity",
+    "TaskGitHubBranch",
     "Workspace",
     "Member",
     "Product",

@@ -65,6 +65,18 @@ def _clean_filename(filename: str | None) -> str:
     return (filename or "file").replace("\\", "/").rsplit("/", 1)[-1][:255] or "file"
 
 
+def validate_upload(filename: str | None, declared_mime: str | None, data: bytes) -> tuple[str, str]:
+    if not data:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Empty file.")
+    if len(data) > max_bytes():
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=f"File too large (max {settings.max_attachment_mb} MB).",
+        )
+    name = _clean_filename(filename)
+    return name, resolve_mime(name, declared_mime)
+
+
 def resolve_mime(filename: str, declared: str | None) -> str:
     """Pick the effective MIME: a usable declared type wins, else guess from the
     extension. Raise 415 if the result isn't in the allow-list."""
@@ -99,15 +111,7 @@ async def create_for_task(
     after the row is flushed (to get its id); if the surrounding transaction
     later rolls back, the orphan blob is harmless and can be swept later.
     """
-    if not data:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Empty file.")
-    if len(data) > max_bytes():
-        raise HTTPException(
-            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail=f"File too large (max {settings.max_attachment_mb} MB).",
-        )
-    clean_name = _clean_filename(filename)
-    mime = resolve_mime(clean_name, declared_mime)
+    clean_name, mime = validate_upload(filename, declared_mime, data)
 
     att = Attachment(
         task_id=task.id,
@@ -145,15 +149,7 @@ async def create_for_comment(
     the owning task's workspace (used only for the storage key). Same 400/413/415
     rules as the task variant.
     """
-    if not data:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Empty file.")
-    if len(data) > max_bytes():
-        raise HTTPException(
-            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail=f"File too large (max {settings.max_attachment_mb} MB).",
-        )
-    clean_name = _clean_filename(filename)
-    mime = resolve_mime(clean_name, declared_mime)
+    clean_name, mime = validate_upload(filename, declared_mime, data)
 
     att = Attachment(
         task_id=None,
@@ -222,7 +218,7 @@ async def get_for_task(session: AsyncSession, task_id: UUID, attachment_id: UUID
     return att
 
 
-async def load_raw(att: Attachment) -> bytes:
+async def load_raw(att) -> bytes:
     """The attachment's bytes. A missing/unreadable blob is surfaced as 404 (the
     row exists but the object is gone) rather than a 500."""
     try:
@@ -233,7 +229,40 @@ async def load_raw(att: Attachment) -> bytes:
         ) from exc
 
 
-async def download_response(att: Attachment) -> Response:
+async def snapshot_for_run(session: AsyncSession, task_id: UUID) -> list[dict]:
+    return await snapshot_text_files(await list_for_task(session, task_id))
+
+
+async def snapshot_text_files(records) -> list[dict]:
+    """Capture bounded text and record the reason when a file cannot be supplied."""
+    remaining = 20_000
+    files = []
+    for att in records:
+        state = "unsupported"
+        text = None
+        if att.mime in TEXT_MIMES:
+            if not remaining or (att.size_bytes or 0) > 96_000:
+                state = "limit"
+            else:
+                try:
+                    data = await load_raw(att)
+                    if len(data) > 96_000:
+                        state = "limit"
+                    else:
+                        source = data.decode("utf-8-sig").strip()
+                        if source and "\0" not in source:
+                            text = source[:min(remaining, 6_000)]
+                            remaining -= len(text)
+                            state = "truncated" if len(text) < len(source) else "included"
+                        else:
+                            state = "unreadable"
+                except (HTTPException, UnicodeDecodeError):
+                    state = "unreadable"
+        files.append({"id": str(att.id), "name": att.filename, "state": state, "text": text})
+    return files
+
+
+async def download_response(att) -> Response:
     """A ready-to-return download Response (shared by the human + agent routes).
     Served inline with a UTF-8-safe filename so non-ASCII names survive."""
     data = await load_raw(att)

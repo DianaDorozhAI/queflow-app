@@ -21,6 +21,7 @@ const exampleTaskTypeNames = new Map<string, { name: string; label: TranslationK
   ["feature", { name: "Feature", label: "task.typeFeature" }],
   ["new_section", { name: "New section", label: "task.typeSection" }],
   ["refactor", { name: "Refactor / tech debt", label: "task.typeRefactor" }],
+  ["milestone", { name: "Milestone", label: "timeline.legend.milestone" }],
   ["process", { name: "Process", label: "createTask.kindProcess" }],
 ]);
 

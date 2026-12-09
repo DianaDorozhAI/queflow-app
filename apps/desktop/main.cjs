@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, net, protocol, session } = require("electron");
+const { app, BrowserWindow, dialog, net, protocol, session, shell } = require("electron");
 const { spawn } = require("node:child_process");
 const { randomBytes } = require("node:crypto");
 const fs = require("node:fs");
@@ -76,7 +76,10 @@ function startBackend(transportKey) {
   // Credentials go through the inherited pipe. Closing it also stops the
   // backend if the desktop process exits unexpectedly.
   backend.stdin.on("error", () => {});
-  backend.stdin.write(JSON.stringify({ ...keys, transportKey }) + "\n");
+  backend.stdin.write(JSON.stringify({
+    ...keys, transportKey, githubClientId: process.env.QUEFLOW_GITHUB_CLIENT_ID,
+    githubLicensePublicKey: process.env.QUEFLOW_GITHUB_LICENSE_PUBLIC_KEY,
+  }) + "\n");
 
   return new Promise((resolve, reject) => {
     const endpoint = readline.createInterface({ input: backend.stdout });
@@ -176,7 +179,14 @@ function openWorkspace() {
     icon: path.join(resources, "web", "queflow-mark.png"),
     webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
   });
-  window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    const target = new URL(url);
+    if (target.origin === "https://github.com" && (
+      target.pathname === "/login/device"
+      || /^\/[a-z\d_.-]+\/[a-z\d_.-]+\/(?:pull\/\d+|tree\/queflow\/[a-f0-9]{32})$/i.test(target.pathname)
+    )) void shell.openExternal(target.href).catch(() => {});
+    return { action: "deny" };
+  });
   window.webContents.on("will-frame-navigate", details => {
     // Block direct navigations to the backend namespace, including /api/docs.
     if (!isWorkspace(details.url) || new URL(details.url).pathname.startsWith("/api/")) {

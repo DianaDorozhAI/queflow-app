@@ -126,6 +126,8 @@ function useActionSentence(): (event: TaskEvent, maps?: ValueMaps) => string {
     switch (event.kind) {
       case "created":
         return t("journal.action.created");
+      case "project_rule_created":
+        return t("journal.action.ruleCreated");
       case "status_changed":
         return t("journal.action.statusChanged", {
           value: resolve("status", event.new_value),
@@ -158,6 +160,7 @@ function useActionSentence(): (event: TaskEvent, maps?: ValueMaps) => string {
 
 const dotColor: Record<TaskEvent["kind"], string> = {
   created: "bg-blue-500",
+  project_rule_created: "bg-brand-500",
   status_changed: "bg-indigo-500",
   completed: "bg-green-500",
   reopened: "bg-amber-500",

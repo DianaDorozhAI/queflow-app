@@ -16,7 +16,11 @@ from pathlib import Path
 import uvicorn
 
 RESOURCES = Path(__file__).resolve().parent
-MIGRATIONS = ("0001_initial.sql",)
+MIGRATIONS = (
+    "0001_initial.sql", "0002_project_rules.sql", "0003_github.sql", "0004_github_signin.sql",
+    "0005_report_rule_review.sql", "0006_github_rule_delivery.sql", "0007_context_sources.sql",
+    "0008_context_documents.sql", "0009_github_license.sql",
+)
 
 
 def migrate(database: Path) -> None:
@@ -84,6 +88,9 @@ def main() -> None:
         "QUEFLOW_PRODUCT_CONFIG": str(RESOURCES / "config" / "examples" / "example.yaml"),
         "QUEFLOW_SECRET_KEY": launch["sessionKey"],
         "QUEFLOW_MODEL_ENCRYPTION_KEY": launch["modelKey"],
+        "QUEFLOW_GITHUB_CLIENT_ID": launch.get("githubClientId") or "",
+        "QUEFLOW_GITHUB_LICENSE_PUBLIC_KEY": launch.get("githubLicensePublicKey") or "",
+        "QUEFLOW_GITHUB_ENCRYPTION_KEY": launch["modelKey"],
         "QUEFLOW_CORS_ORIGINS_RAW": "",
     })
 

@@ -11,6 +11,7 @@ import { clsx } from "clsx";
 import { Link } from "react-router-dom";
 import { companies, sprints as sprintsApi, type Sprint } from "../lib/api";
 import { crmPath } from "../lib/crm";
+import { isEmbedded } from "../lib/embed";
 import { qk } from "../lib/queryKeys";
 import { useT, useLang } from "../lib/i18n";
 import { capacityReading, daysLeft, formatHours, formatWindow, sprintStateClass, sprintTone } from "../lib/sprints";
@@ -28,7 +29,7 @@ export function SprintPanel({ sprint, onEdit, onClose }: Props) {
   const t = useT();
   const { lang } = useLang();
   const companiesQuery = useQuery({
-    queryKey: qk.companies(), queryFn: companies.list, enabled: !!sprint.company_id,
+    queryKey: qk.companies(), queryFn: companies.list, enabled: isEmbedded() && !!sprint.company_id,
   });
   const company = companiesQuery.data?.find((item) => item.id === sprint.company_id);
 

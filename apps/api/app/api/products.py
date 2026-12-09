@@ -14,7 +14,7 @@ from app.models import Member, Product, ProductArea, TaskType
 from app.schemas.product import AreaNode, ProductSummary, StatusOut, TaskTypeOut
 from app.services.auth import get_current_member
 from app.services.config_loader import get_workspace_statuses
-from app.services.tasks import get_product_for_workspace
+from app.services.tasks import get_product_for_workspace, task_creation_fields
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -84,7 +84,7 @@ async def list_task_types(
             name=t.name,
             description=t.description,
             default_assignee_kind=t.default_assignee_kind,
-            create_fields=t.create_fields or [],
+            create_fields=task_creation_fields(t),
             detail_fields=t.detail_fields or [],
         )
         for t in rows

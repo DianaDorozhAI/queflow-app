@@ -393,6 +393,105 @@ export const tasks = {
     request(`/tasks/${taskId}/events`),
 };
 
+export interface GitHubDevice {
+  challenge: string;
+  user_code: string;
+  interval: number;
+}
+
+export interface GitHubSignInProof {
+  proof: string;
+  workspaces: { id: string; name: string }[];
+  can_create: boolean;
+}
+
+export const githubSignIn = {
+  status: () => request<{ enabled: boolean }>("/auth/github", { noAuth: true }),
+  start: () => request<GitHubDevice>("/auth/github/device", { method: "POST", noAuth: true }),
+  poll: (challenge: string) => request<GitHubSignInProof | { interval: number }>(
+    "/auth/github/device/poll", { method: "POST", noAuth: true, body: { challenge } }
+  ),
+  complete: (body: { proof: string; workspace_id?: string; action: "sign_in" | "create" }) =>
+    request<{ access_token: string }>("/auth/github/complete", { method: "POST", noAuth: true, body }),
+};
+
+export interface GitHubBranch {
+  id: string;
+  repository: string;
+  base: string;
+  branch: string;
+  created_by: string;
+  pull_number: number | null;
+  pull_author: string | null;
+  rule_review: BranchRuleReview | null;
+  rule_deliveries: GitHubRuleDelivery[];
+}
+
+export interface GitHubRuleDelivery {
+  id: string;
+  action: "opened" | "synchronize" | "reopened";
+  head: string;
+  state: "queued" | "running" | "done" | "failed";
+  event_at: string;
+  review: BranchRuleReview | null;
+}
+
+export interface ReportRuleCheck {
+  kind: "report_timezone";
+  path: string;
+  timezone: string;
+}
+
+export interface ReportRuleFinding {
+  rule: AppliedProjectRule & { check: ReportRuleCheck };
+  status: "passed" | "failed" | "unverified";
+  line: number | null;
+  occurred_at_utc: string | null;
+  restaurant_time: string | null;
+  expected_date: string | null;
+  actual_date: string | null;
+}
+
+export interface BranchRuleReview {
+  status: "passed" | "failed" | "not_applicable" | "unverified";
+  head: string;
+  author: string | null;
+  checked_at: string;
+  findings: ReportRuleFinding[];
+}
+
+export interface GitHubPlanStatus {
+  enabled: boolean;
+  login: string | null;
+  licensed: boolean;
+  expires_at: string | null;
+}
+
+export const taskGitHub = {
+  connection: () => request<GitHubPlanStatus>("/github/connection"),
+  activate: (email: string, code: string) => request<GitHubPlanStatus>(
+    "/github/license", { method: "POST", body: { email, code } },
+  ),
+  authorize: () => request<GitHubDevice>("/github/device", { method: "POST" }),
+  poll: (challenge: string) => request<{ login: string | null; interval: number | null }>(
+    "/github/device/poll", { method: "POST", body: { challenge } }
+  ),
+  disconnect: () => request<void>("/github/connection", { method: "DELETE" }),
+  repositories: () => request<{ full_name: string; default_branch: string }[]>("/github/repositories"),
+  branches: (taskId: string) => request<GitHubBranch[]>(`/tasks/${taskId}/github`),
+  projectRepositories: (productId: string) =>
+    request<string[]>(`/products/${productId}/github-repositories`),
+  createBranch: (taskId: string, repository: string) => request<GitHubBranch>(
+    `/tasks/${taskId}/github/branches`, { method: "POST", body: { repository } }
+  ),
+  createPull: (taskId: string, branchId: string) => request<GitHubBranch>(
+    `/tasks/${taskId}/github/${branchId}/pull`, { method: "POST" }
+  ),
+  reviewRules: (taskId: string, branchId: string) => request<GitHubBranch>(
+    `/tasks/${taskId}/github/${branchId}/rule-review`, { method: "POST" }
+  ),
+};
+
 export type AiProvider = "openai" | "codex";
 
 export interface AiProfile {
@@ -414,6 +513,73 @@ export interface AiSetup {
 export type AiState = "queued_work" | "running_work" | "queued_review" | "running_review"
   | "approval" | "approved" | "rework" | "failed" | "cancelled";
 
+export interface AppliedProjectRule {
+  id: string;
+  text: string;
+  source_task_id: string | null;
+  source_url: string | null;
+}
+
+export interface ProjectRule extends AppliedProjectRule {
+  source_task_title: string | null;
+  source_attachment_id: string | null;
+  source_document_id: string | null;
+  created_by_name: string | null;
+  is_archived: boolean;
+  check: ReportRuleCheck | null;
+}
+
+export const projectRuleLimit = 8;
+
+export const projectRules = {
+  list: (productId: string): Promise<ProjectRule[]> => request(`/products/${productId}/rules`),
+  save: (taskId: string, body: { text: string; source_url: string | null; source_attachment_id?: string; check?: ReportRuleCheck }): Promise<ProjectRule> =>
+    request(`/tasks/${taskId}/project-rules`, { method: "POST", body }),
+  import: (taskId: string, body: { texts: string[]; source_url: string | null; source_attachment_id?: string }): Promise<ProjectRule[]> =>
+    request(`/tasks/${taskId}/project-rules/import`, { method: "POST", body }),
+  archive: (productId: string, ruleId: string, is_archived: boolean): Promise<ProjectRule> =>
+    request(`/products/${productId}/rules/${ruleId}`, { method: "PATCH", body: { is_archived } }),
+  sources: (productId: string): Promise<ContextAttachment[]> => request(`/products/${productId}/context-attachments`),
+  linked: (taskId: string): Promise<string[]> => request(`/tasks/${taskId}/linked-project-rules`),
+  setLinked: (taskId: string, ruleId: string, enabled: boolean): Promise<void> =>
+    request(`/tasks/${taskId}/linked-project-rules/${ruleId}`, { method: enabled ? "PUT" : "DELETE" }),
+  searchTasks: (productId: string, ruleId: string, q: string): Promise<{ id: string; title: string; linked: boolean }[]> =>
+    request(`/products/${productId}/rules/${ruleId}/tasks?${new URLSearchParams({ q })}`),
+};
+
+export interface ContextAttachment extends AttachmentMeta {
+  task_id: string;
+  task_title: string;
+}
+
+export interface ContextDocument {
+  id: string;
+  filename: string;
+  mime: string;
+  size_bytes: number;
+  tags: string[];
+  use_for_ai: boolean;
+  created_at: string;
+}
+
+export const contextDocuments = {
+  list: (id: string): Promise<ContextDocument[]> => request(`/products/${id}/context-documents`),
+  upload: (id: string, file: File): Promise<ContextDocument> => uploadFile(`/products/${id}/context-documents`, file),
+  update: (id: string, documentId: string, body: Partial<Pick<ContextDocument, "tags" | "use_for_ai">>): Promise<ContextDocument> =>
+    request(`/products/${id}/context-documents/${documentId}`, { method: "PATCH", body }),
+  blob: (id: string, documentId: string): Promise<Blob> => downloadBlob(`/products/${id}/context-documents/${documentId}/download`),
+  remove: (id: string, documentId: string): Promise<void> =>
+    request(`/products/${id}/context-documents/${documentId}`, { method: "DELETE" }),
+  createRule: (id: string, documentId: string, text: string): Promise<ProjectRule> =>
+    request(`/products/${id}/context-documents/${documentId}/rules`, { method: "POST", body: { text } }),
+};
+
+interface AttemptFile {
+  id: string;
+  name: string;
+  state: "included" | "truncated" | "unsupported" | "limit" | "unreadable";
+}
+
 export interface AiAttempt {
   id: string;
   number: number;
@@ -425,6 +591,14 @@ export interface AiAttempt {
   review: { verdict: "ready" | "changes_needed" | "unable_to_verify"; findings: string; evidence: string[] } | null;
   feedback: string | null;
   error: string | null;
+  project_rules: AppliedProjectRule[];
+  attachments: AttemptFile[];
+  project_documents: AttemptFile[];
+  github: {
+    repository: string;
+    branch: string;
+    files: { path: string; diff: string; new: boolean }[];
+  } | null;
 }
 
 export interface AiWorkflow {
@@ -453,8 +627,11 @@ export const managedAi = {
     request(id ? `/ai/templates/${id}` : "/ai/templates", { method: id ? "PUT" : "POST", body }),
   deleteTemplate: (id: string): Promise<void> => request(`/ai/templates/${id}`, { method: "DELETE" }),
   workflow: (taskId: string): Promise<AiWorkflow> => request(`/ai/tasks/${taskId}`),
-  start: (taskId: string, worker_id: string, reviewer_id?: string): Promise<AiWorkflow> =>
-    request(`/ai/tasks/${taskId}/start`, { method: "POST", body: { worker_id, reviewer_id } }),
+  start: (
+    taskId: string, worker_id: string, reviewer_id?: string, project_rule_ids: string[] = [],
+    github?: { branch_id: string; paths: string[] },
+  ): Promise<AiWorkflow> =>
+    request(`/ai/tasks/${taskId}/start`, { method: "POST", body: { worker_id, reviewer_id, project_rule_ids, github } }),
   decide: (taskId: string, attempt_id: string, decision: "approve" | "changes" | "retry" | "cancel", feedback = ""): Promise<AiWorkflow> =>
     request(`/ai/tasks/${taskId}/decision`, { method: "POST", body: { attempt_id, decision, feedback } }),
 };
@@ -624,18 +801,18 @@ export const attachments = {
 
   /** Fetch the raw bytes. The download route is JWT-auth'd, so a bare
    * `<img src=…>` would 401 — callers fetch the blob and make an object URL. */
-  blob: async (taskId: string, attachmentId: string): Promise<Blob> => {
-    const headers: Record<string, string> = {};
-    const token = getToken();
-    if (token) headers["X-Auth-Token"] = token;
-    const resp = await fetch(
-      `${API_BASE}/tasks/${taskId}/attachments/${attachmentId}/download`,
-      { headers },
-    );
-    if (!resp.ok) throw new ApiError(resp.status, `HTTP ${resp.status}`);
-    return resp.blob();
-  },
+  blob: (taskId: string, attachmentId: string): Promise<Blob> =>
+    downloadBlob(`/tasks/${taskId}/attachments/${attachmentId}/download`),
 };
+
+async function downloadBlob(path: string): Promise<Blob> {
+  const headers: Record<string, string> = {};
+  const token = getToken();
+  if (token) headers["X-Auth-Token"] = token;
+  const response = await fetch(`${API_BASE}${path}`, { headers });
+  if (!response.ok) throw new ApiError(response.status, `HTTP ${response.status}`);
+  return response.blob();
+}
 
 // ---------------------------------------------------------------------------
 // Agent types (Phase 2A)
@@ -939,6 +1116,7 @@ export interface TaskActivityResponse {
 /** A single audit-log entry: one thing that happened to one task. */
 export type TaskEventKind =
   | "created"
+  | "project_rule_created"
   | "status_changed"
   | "completed"
   | "reopened"

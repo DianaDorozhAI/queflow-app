@@ -78,15 +78,35 @@ async def get_task_type(session: AsyncSession, product_id: UUID, type_key: str) 
             select(TaskType).where(TaskType.product_id == product_id, TaskType.key == type_key)
         )
     ).scalar_one_or_none()
-    if task_type is None:
-        raise _unprocessable(f"Unknown task type '{type_key}' for this product")
-    return task_type
+    if task_type is not None:
+        return task_type
+    if type_key == "process":
+        return TaskType(
+            product_id=product_id, key="process", name="Process",
+            default_assignee_kind="any", create_fields=[], detail_fields=[],
+        )
+    raise _unprocessable(f"Unknown task type '{type_key}' for this product")
 
 
 def _valid_status_ids() -> set[str]:
     # Statuses are not persisted per-product in this increment; they come from
     # the deployment's product config (see config_loader.get_workspace_statuses).
     return {s["id"] for s in get_workspace_statuses()}
+
+
+def task_creation_fields(task_type: TaskType) -> list[dict[str, Any]]:
+    fields = task_type.create_fields or []
+    if (task_type.key, task_type.name) != ("new_section", "New section"):
+        return fields
+    # Existing workspaces have a copy of the bundled template from signup.
+    # A task title is enough to start a proposal in the bundled template.
+    optional = {("section_name", "Proposed name"), ("rationale", "Why we need it")}
+    return [
+        {**field, "required": False}
+        if (field.get("key"), field.get("label")) in optional
+        else field
+        for field in fields
+    ]
 
 
 async def validate_create(
@@ -109,7 +129,7 @@ async def validate_create(
 
     needs_area = False
     needs_assignee = False
-    for field in task_type.create_fields:
+    for field in task_creation_fields(task_type):
         ftype = field.get("type")
         required = bool(field.get("required", False))
         if ftype == "area_picker":

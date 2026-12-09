@@ -2,6 +2,10 @@ name: Desktop installers
 
 on:
   workflow_dispatch:
+    inputs:
+      upgrade_from:
+        description: Published version to install before testing the upgrade, for example 0.4.1
+        required: false
   push:
     branches: [main, desktop-installers]
     paths:
@@ -69,18 +73,35 @@ jobs:
       - run: python apps/desktop/build_backend.py
       - name: Verify the bundled API can start
         run: python apps/desktop/check_backend.py
-      - name: Build current and prior installer for the upgrade check
+      - name: Build installer and prepare the upgrade test
         shell: bash
         working-directory: apps/desktop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPGRADE_FROM: ${{ inputs.upgrade_from }}
+          TARGET: ${{ matrix.target }}
+          ARCH: ${{ matrix.architecture }}
+          EXT: ${{ matrix.extension }}
         run: |
+          set -euo pipefail
           current="$(node -p "require('./package.json').version")"
-          previous="${current}-test.1"
+          npm run dist -- --"$TARGET" --"$ARCH"
+          if [[ -n "$UPGRADE_FROM" ]]; then
+            [[ "$UPGRADE_FROM" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            [[ "$UPGRADE_FROM" != "$current" ]]
+            previous="$UPGRADE_FROM"
+            asset="QueviFlow-${previous}-${TARGET}-${ARCH}.${EXT}"
+            gh release download "v$previous" --repo "$GITHUB_REPOSITORY" \
+              --dir dist/upgrade-from --pattern "$asset" --pattern SHA256SUMS.txt
+            (cd dist/upgrade-from && awk -v file="$asset" '$2 == file' SHA256SUMS.txt | sha256sum --check)
+          else
+            previous="${current}-test.1"
+            npm version "$previous" --no-git-tag-version --ignore-scripts >/dev/null
+            npm run dist -- --"$TARGET" --"$ARCH" --config.directories.output=dist/upgrade-from
+            git restore -- package.json package-lock.json
+          fi
           echo "QUEFLOW_SMOKE_CURRENT=$current" >> "$GITHUB_ENV"
           echo "QUEFLOW_SMOKE_PREVIOUS=$previous" >> "$GITHUB_ENV"
-          npm run dist -- --${{ matrix.target }} --${{ matrix.architecture }}
-          npm version "$previous" --no-git-tag-version --ignore-scripts >/dev/null
-          npm run dist -- --${{ matrix.target }} --${{ matrix.architecture }} --config.directories.output=dist/upgrade-from
-          git restore -- package.json package-lock.json
       - name: Install, restart and upgrade on Windows
         if: runner.os == 'Windows'
         shell: pwsh

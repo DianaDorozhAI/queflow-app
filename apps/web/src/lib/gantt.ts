@@ -391,9 +391,9 @@ function groupOrder(key: string, groupBy: GroupBy, ctx: GroupContext): number {
 // Time scale + axis ticks
 // ---------------------------------------------------------------------------
 
-export type ScaleMode = "day" | "week" | "month";
+export type ScaleMode = "day" | "week" | "fortnight" | "month";
 
-export const PX_PER_DAY: Record<ScaleMode, number> = { day: 44, week: 20, month: 6 };
+export const PX_PER_DAY: Record<ScaleMode, number> = { day: 44, week: 20, fortnight: 12, month: 6 };
 
 export interface TimeScale {
   /** Domain start (local midnight), a few days before the earliest bar. */
@@ -506,12 +506,13 @@ export function axisTicks(scale: TimeScale, mode: ScaleMode): AxisTick[] {
 
   if (mode === "day") {
     for (let i = 0; i <= scale.days; i++) tick(addDays(scale.start, i));
-  } else if (mode === "week") {
+  } else if (mode === "week" || mode === "fortnight") {
     // Start from the first Monday on/after the domain start.
     let d = new Date(scale.start);
     const shift = (8 - d.getDay()) % 7; // 0 if Monday
     d = addDays(d, shift);
-    for (; daysBetween(scale.start, d) <= scale.days; d = addDays(d, 7)) tick(d);
+    const interval = mode === "week" ? 7 : 14;
+    for (; daysBetween(scale.start, d) <= scale.days; d = addDays(d, interval)) tick(d);
   } else {
     for (const seg of monthSegments(scale)) tick(seg.date);
   }

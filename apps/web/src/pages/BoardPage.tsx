@@ -39,13 +39,14 @@ import type { TranslationKey } from "../locales/en";
 import { qk } from "../lib/queryKeys";
 import { useAuth } from "../lib/auth";
 import { useMembersMap } from "../lib/useMembersMap";
-import { useT } from "../lib/i18n";
+import { useLang, useT } from "../lib/i18n";
 import { taskProject, taskProjects } from "../lib/projects";
 import { WorkspaceHeader } from "../components/WorkspaceHeader";
 import { TaskCard } from "../components/TaskCard";
 import { CreateTaskModal } from "../components/CreateTaskModal";
 import { CombineIntoProcessModal } from "../components/CombineIntoProcessModal";
 import { TaskDetailDrawer } from "../components/TaskDetailDrawer";
+import { ProjectContextDialog } from "../components/ProjectContextDialog";
 import { Button } from "../components/ui/Button";
 import { LoadingState, ErrorState, EmptyState } from "../components/ui/StateViews";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -378,6 +379,7 @@ export function BoardPage() {
   const queryClient = useQueryClient();
   const membersById = useMembersMap();
   const t = useT();
+  const { lang } = useLang();
 
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [createStatus, setCreateStatus] = useState<string>();
@@ -389,6 +391,16 @@ export function BoardPage() {
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
   const selectedTaskId = params.get("task");
+  const contextOpen = params.get("context") === "1";
+  function setContextOpen(open: boolean, sourceTaskId?: string) {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (open) next.set("context", "1");
+      else next.delete("context");
+      if (sourceTaskId) next.set("task", sourceTaskId);
+      return next;
+    }, { replace: !open });
+  }
   function setSelectedTaskId(id: string | null) {
     setParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -442,7 +454,8 @@ export function BoardPage() {
     queryFn: () => products.list(),
   });
 
-  const productId = productsQuery.data?.[0]?.id;
+  const product = productsQuery.data?.find(({ id }) => id === params.get("product")) ?? productsQuery.data?.[0];
+  const productId = product?.id;
 
   const statusesQuery = useQuery({
     queryKey: productId ? qk.statuses(productId) : ["noop"],
@@ -698,18 +711,15 @@ export function BoardPage() {
           <>
             <div className="qf-board-toolbar">
               <div className="qf-board-toolbar-heading">
-                <div className="qf-board-views" role="group" aria-label={t("board.view")}>
-                  {([
-                    ["board", t("board.viewBoard")],
-                    ["quadrant", t("board.viewQuadrant")],
-                  ] as const).map(([value, label]) => (
-                    <button key={value} type="button" onClick={() => setView(value)} aria-pressed={view === value}>
-                      <BoardIcon name={value} />
-                      {label}
-                    </button>
-                  ))}
-                </div>
+                <select className="qf-board-view" aria-label={t("board.view")} value={view}
+                  onChange={(event) => setView(event.target.value === "quadrant" ? "quadrant" : "board")}>
+                  <option value="board">{t("board.viewBoard")}</option>
+                  <option value="quadrant">{t("board.viewQuadrant")}</option>
+                </select>
                 <div className="qf-board-search">
+                  <Button type="button" size="sm" variant="secondary" onClick={() => setContextOpen(true)}>
+                    {lang === "ru" ? "Контекст проекта" : "Project context"}
+                  </Button>
                   <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
                     aria-label={t("board.search")} placeholder={t("board.search")} />
                   <button type="button" className="qf-filter-toggle" aria-expanded={filtersOpen}
@@ -866,6 +876,7 @@ export function BoardPage() {
         <CreateTaskModal
           open={createModalOpen}
           onClose={() => setCreateModalOpen(false)}
+          onCreated={setSelectedTaskId}
           defaultStatus={createStatus}
           productId={productId}
         />
@@ -888,7 +899,11 @@ export function BoardPage() {
         taskId={selectedTaskId}
         onClose={() => setSelectedTaskId(null)}
         onOpenTask={(id) => setSelectedTaskId(id)}
+        onOpenContext={() => setContextOpen(true)}
       />
+      {product && contextOpen && <ProjectContextDialog productId={product.id}
+        name={product.name} onClose={() => setContextOpen(false)}
+        onOpenTask={(id) => setContextOpen(false, id)} />}
     </div>
   );
 }

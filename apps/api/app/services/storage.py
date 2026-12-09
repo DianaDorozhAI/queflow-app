@@ -1,7 +1,7 @@
 """Attachment blob storage.
 
-The rest of the app depends only on ``storage_key`` / ``save_bytes`` /
-``load_bytes`` — *where* bytes actually live (local disk now, S3 later) is an
+The rest of the app depends on the blob operations here. Where bytes actually
+live (local disk now, S3 later) is an
 implementation detail selected by ``settings.storage_backend``.
 
 Storage keys are derived from workspace + attachment UUIDs (never from a
@@ -51,13 +51,18 @@ async def save_bytes(key: str, data: bytes) -> None:
     await anyio.to_thread.run_sync(_write)
 
 
-async def load_bytes(key: str) -> bytes:
+def _local_blob(key: str) -> Path:
     if settings.storage_backend != "local":
         raise StorageError(f"storage_backend {settings.storage_backend!r} is not implemented")
     root = _local_root()
     src = (root / key).resolve()
     if not src.is_relative_to(root):  # keys are UUID-derived; this is belt-and-braces
         raise StorageError("resolved path escapes storage root")
+    return src
+
+
+async def load_bytes(key: str) -> bytes:
+    src = _local_blob(key)
 
     def _read() -> bytes:
         return src.read_bytes()
@@ -66,3 +71,8 @@ async def load_bytes(key: str) -> bytes:
         return await anyio.to_thread.run_sync(_read)
     except FileNotFoundError as exc:
         raise StorageError(f"attachment blob missing: {key}") from exc
+
+
+async def delete_bytes(key: str) -> None:
+    src = _local_blob(key)
+    await anyio.to_thread.run_sync(lambda: src.unlink(missing_ok=True))

@@ -309,7 +309,7 @@ export function GanttChart({
                 ),
             )}
           {ticks.map((tk, i) => (
-            <div key={`gl${i}`} className="absolute top-0 h-full border-l border-gray-100" style={{ left: tk.x }} />
+            <div key={`gl${i}`} className="qf-gantt-grid-line absolute top-0 h-full border-l" style={{ left: tk.x }} />
           ))}
         </div>
 
@@ -318,8 +318,8 @@ export function GanttChart({
           className="pointer-events-none absolute z-10"
           style={{ left: LEFT + todayX, top: HEADER_H + bandH - 6, width: 0, height: bodyH + 6 }}
         >
-          <div className="absolute top-0 h-full border-l-2 border-rose-400/70" />
-          <div className="absolute -left-px -top-5 -translate-x-1/2 whitespace-nowrap rounded bg-rose-500 px-1.5 py-0.5 text-[10px] font-medium text-white">
+          <div className="qf-gantt-today-line absolute top-0 h-full border-l" />
+          <div className="qf-gantt-today-tag absolute -left-px -top-5 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold">
             {t("timeline.today")}
           </div>
         </div>
@@ -398,9 +398,10 @@ export function GanttChart({
                 <div
                   key={band.sprint.id}
                   className={clsx(
-                    "absolute top-1 flex h-[18px] items-center justify-center overflow-hidden rounded px-2 text-[11px] font-medium",
+                    "qf-gantt-sprint absolute top-1 flex h-[18px] items-center justify-center overflow-hidden rounded-full px-2 text-[11px] font-medium",
                     sprintStateClass(band.sprint.state),
                   )}
+                  data-state={band.sprint.state}
                   style={{ left: band.x, width: Math.max(band.width - 2, 8) }}
                   title={`${band.sprint.name} · ${band.sprint.starts_on} → ${band.sprint.ends_on}`}
                 >
@@ -565,7 +566,7 @@ function TaskRow({
             dragging && "shadow-md ring-2 ring-brand-400",
             // A start nobody stated is drawn as a dashed outline: the bar is a
             // guess from the creation date, not a plan.
-            bar.inferredStart ? "border border-dashed border-gray-400 bg-white" : barStateClass(bar.state),
+            bar.inferredStart ? "qf-gantt-inferred border border-dashed" : barStateClass(bar.state),
           )}
           style={{ left: x, width, height: BAR_H }}
         >

@@ -9,6 +9,7 @@ import { AssigneeChip } from "./AssigneeChip";
 import { taskProject } from "../lib/projects";
 import { sprintTone } from "../lib/sprints";
 import { taskTypeLabel } from "../lib/statusLabels";
+import { areaPathLabel } from "../lib/areaUtils";
 import { CopyableId } from "./CopyableId";
 
 // Map priority values to their translation keys (type-safe)
@@ -55,6 +56,7 @@ export function TaskCard({
   const isDone = done ?? task.status === "done";
   const project = taskProject(task.custom_fields as Record<string, unknown> | undefined);
   const t = useT();
+  const areaPath = task.area_path ? areaPathLabel(task.area_path, t) : "";
   // Localized task-type NAME (e.g. "Баг") instead of the raw key ("bug").
   // React Query dedupes this across every card of the same product → 1 fetch.
   const { data: types } = useQuery({
@@ -139,7 +141,7 @@ export function TaskCard({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
           </svg>
         ) : null}
-        <span className="line-clamp-2">{task.title}</span>
+        <span className="line-clamp-3" title={task.title}>{task.title}</span>
       </p>
 
       <div className="qf-card-tags">
@@ -147,8 +149,7 @@ export function TaskCard({
         <span className="qf-priority-tag" data-priority={task.priority}>
           {t(priorityKeyMap[task.priority] ?? "priority.medium")}
         </span>
-        <span>{typeName}</span>
-        {project && <span title={t("board.filterProject")}>{project}</span>}
+        <span className="qf-card-type">{typeName}</span>
         {isProcess && processProgress && (
           <span title={t("process.progress", {
             done: processProgress.done,
@@ -158,9 +159,10 @@ export function TaskCard({
           </span>
         )}
       </div>
-      {(task.area_path || clientName) && (
+      {(project || task.area_path || clientName) && (
         <div className="qf-card-context">
-          {task.area_path && <span title={task.area_path}>{task.area_path}</span>}
+          {project && <span title={`${t("board.filterProject")} · ${project}`}>{project}</span>}
+          {areaPath && <span title={areaPath}>{areaPath}</span>}
           {clientName && <span title={`${t("task.client")}: ${clientName}`}>{clientName}</span>}
         </div>
       )}

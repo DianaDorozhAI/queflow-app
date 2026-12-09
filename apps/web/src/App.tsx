@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthPage } from "./pages/AuthPage";
 import { BoardPage } from "./pages/BoardPage";
+import { ProjectContextPage } from "./pages/ProjectContextPage";
 import { AgentsPage } from "./pages/AgentsPage";
 import { CrmPage } from "./pages/CrmPage";
 import { TimelinePage } from "./pages/TimelinePage";
@@ -66,9 +67,10 @@ export function App() {
         element={member ? <Navigate to="/board" replace /> : <AuthPage />}
       />
       <Route path="/board" element={<PrivateRoute element={<BoardPage />} />} />
+      <Route path="/context" element={<PrivateRoute element={<ProjectContextPage />} />} />
       <Route path="/timeline" element={<PrivateRoute element={<TimelinePage />} />} />
       <Route path="/agents" element={<PrivateRoute element={<AgentsPage />} />} />
-      <Route path="/crm" element={<PrivateRoute element={<CrmPage />} />} />
+      {isEmbedded() && <Route path="/crm" element={<PrivateRoute element={<CrmPage />} />} />}
       <Route path="/journal" element={<PrivateRoute element={<JournalPage />} />} />
       {/* Default: redirect to board (or auth if not logged in) */}
       <Route path="*" element={<Navigate to={member ? "/board" : "/auth"} replace />} />

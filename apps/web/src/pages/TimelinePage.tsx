@@ -58,38 +58,42 @@ import "./workspace-views.css";
 type ViewMode = "roadmap" | "sprint" | "tasks";
 
 // ---------------------------------------------------------------------------
-// Segmented control for timeline view and scale.
+// View and scale selectors.
 // ---------------------------------------------------------------------------
 
-interface SegOption<T extends string> {
+interface TimelineOption<T extends string> {
   key: T;
   label: string;
 }
 
-function Segmented<T extends string>({
+function TimelineSelect<T extends string>({
   options,
   value,
   onChange,
-  ariaLabel,
+  label,
+  calendar = false,
 }: {
-  options: SegOption<T>[];
+  options: TimelineOption<T>[];
   value: T;
   onChange: (v: T) => void;
-  ariaLabel: string;
+  label: string;
+  calendar?: boolean;
 }) {
   return (
-    <div className="qf-view-switch" role="group" aria-label={ariaLabel}>
-      {options.map((opt) => (
-        <button
-          key={opt.key}
-          type="button"
-          onClick={() => onChange(opt.key)}
-          aria-pressed={value === opt.key}
-        >
-          {opt.label}
-        </button>
-      ))}
-    </div>
+    <span className="qf-timeline-control" data-calendar={calendar}>
+      {calendar && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3.5" y="5" width="17" height="15" rx="2" />
+        <path d="M7.5 3.5v3m9-3v3m-13 3.5h17" />
+      </svg>}
+      <select className="qf-timeline-select" aria-label={label} value={value}
+        onChange={(event) => {
+          const option = options.find((item) => item.key === event.target.value);
+          if (option) onChange(option.key);
+        }}>
+        {options.map((opt) => <option key={opt.key} value={opt.key}>{opt.label}</option>)}
+      </select>
+    </span>
   );
 }
 
@@ -277,15 +281,16 @@ export function TimelinePage() {
     [visibleTasks],
   );
 
-  const viewOptions: SegOption<ViewMode>[] = [
+  const viewOptions: TimelineOption<ViewMode>[] = [
     { key: "roadmap", label: t("timeline.view.roadmap") },
     { key: "sprint", label: t("timeline.view.sprint") },
     { key: "tasks", label: t("timeline.view.tasks") },
   ];
 
-  const scaleOptions: SegOption<ScaleMode>[] = [
+  const scaleOptions: TimelineOption<ScaleMode>[] = [
     { key: "day", label: t("timeline.scale.day") },
     { key: "week", label: t("timeline.scale.week") },
+    { key: "fortnight", label: t("timeline.scale.fortnight") },
     { key: "month", label: t("timeline.scale.month") },
   ];
 
@@ -335,7 +340,7 @@ export function TimelinePage() {
         <WorkspaceHeader />
       )}
 
-      <main className="qf-main qf-workspace-view flex-1">
+      <main className="qf-main qf-workspace-view qf-roadmap flex-1">
         <div className="qf-section-banner">
           <h1 className="qf-page-title">{t("timeline.title")}</h1>
         </div>
@@ -346,8 +351,8 @@ export function TimelinePage() {
           <TimelineMetric label={t("timeline.summary.overdue")} value={summary.overdue} tone="overdue" />
         </dl>
 
-        <div className="qf-view-toolbar">
-          <Segmented options={viewOptions} value={view} onChange={setView} ariaLabel={t("timeline.view")} />
+        <div className="qf-view-toolbar qf-timeline-toolbar">
+          <TimelineSelect options={viewOptions} value={view} onChange={setView} label={t("timeline.view")} />
 
           {view === "sprint" && sprintList.length > 0 && (
             <select
@@ -364,10 +369,7 @@ export function TimelinePage() {
             </select>
           )}
 
-          <div className="qf-timeline-scale">
-            <span>{t("timeline.scale")}</span>
-            <Segmented options={scaleOptions} value={mode} onChange={setMode} ariaLabel={t("timeline.scale")} />
-          </div>
+          <TimelineSelect options={scaleOptions} value={mode} onChange={setMode} label={t("timeline.scale")} calendar />
 
           <Button size="sm" className="qf-view-primary" onClick={() => setDialog("create")}>
             {t("sprint.new")}
@@ -464,7 +466,12 @@ export function TimelinePage() {
       </main>
 
       {/* Task detail drawer — opens on bar click */}
-      <TaskDetailDrawer taskId={selectedTaskId} onClose={() => setSelectedTaskId(null)} />
+      <TaskDetailDrawer taskId={selectedTaskId} onClose={() => setSelectedTaskId(null)}
+        onOpenTask={setSelectedTaskId} onOpenContext={selectedTaskId ? () => {
+          const params = new URLSearchParams({ task: selectedTaskId, context: "1" });
+          if (productId) params.set("product", productId);
+          navigate(`/board?${params}`);
+        } : undefined} />
 
       {/* Sprint create / edit / close */}
       {productId && (

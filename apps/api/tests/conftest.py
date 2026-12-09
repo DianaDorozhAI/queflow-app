@@ -13,15 +13,51 @@ from __future__ import annotations
 import os
 import tempfile
 import uuid
+from base64 import urlsafe_b64encode
 from collections.abc import AsyncGenerator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from sqlalchemy import event
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+
+@pytest.fixture
+def issue_github_license(monkeypatch):
+    from app.config import settings
+    from app.services.github_license import Claims
+
+    signing_key = Ed25519PrivateKey.generate()
+    monkeypatch.setattr(settings, "github_license_public_key", urlsafe_b64encode(
+        signing_key.public_key().public_bytes_raw()
+    ).decode())
+
+    def issue(workspace_id, email, expires_at=None):
+        payload = Claims(
+            plan="queflow-github", workspace_id=workspace_id, email=email,
+            expires_at=expires_at or datetime.now(UTC) + timedelta(days=30),
+        ).model_dump_json().encode()
+        return ".".join(urlsafe_b64encode(value).decode().rstrip("=") for value in (
+            payload, signing_key.sign(payload),
+        ))
+
+    return issue
+
+
+@pytest.fixture
+def activate_github(client, issue_github_license):
+    async def activate(headers, email="owner@acme.example"):
+        status = (await client.get("/github/connection", headers=headers)).raise_for_status().json()
+        code = issue_github_license(status["team_id"], email)
+        result = await client.post("/github/license", headers=headers, json={"email": email, "code": code})
+        assert result.raise_for_status().json()["licensed"] is True
+
+    return activate
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.pool import StaticPool
 
@@ -91,6 +127,13 @@ _TEST_TABLES = (
     "managed_agent",
     "ai_attempt",
     "ai_launch_template",
+    "project_rule",
+    "context_document",
+    "task_rule_link",
+    "github_connection",
+    "github_identity",
+    "task_github_branch",
+    "github_rule_delivery",
 )
 
 
@@ -113,6 +156,7 @@ async def engine():
     @event.listens_for(eng.sync_engine, "connect")
     def _register_gen_random_uuid(dbapi_conn, _record):  # noqa: ANN001
         dbapi_conn.create_function("gen_random_uuid", 0, lambda: uuid.uuid4().hex)
+        dbapi_conn.create_function("queflow_casefold", 1, str.casefold)
 
     # Import here so the @compiles hooks above are registered first.
     from app.models import Base

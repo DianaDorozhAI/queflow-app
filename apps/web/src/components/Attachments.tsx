@@ -61,7 +61,7 @@ function FileIcon() {
   );
 }
 
-export function Attachments({ taskId, items }: { taskId: string; items: AttachmentMeta[] }) {
+export function Attachments({ taskId, productId, items }: { taskId: string; productId: string; items: AttachmentMeta[] }) {
   const t = useT();
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -95,7 +95,11 @@ export function Attachments({ taskId, items }: { taskId: string; items: Attachme
       for (const file of list) {
         await attApi.upload(taskId, file);
       }
-      await queryClient.invalidateQueries({ queryKey: qk.taskDetail(taskId) });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: qk.taskDetail(taskId) }),
+        queryClient.invalidateQueries({ queryKey: qk.taskAttachments(taskId) }),
+        queryClient.invalidateQueries({ queryKey: qk.contextAttachments(productId) }),
+      ]);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t("common.uploadFailed"));
     } finally {

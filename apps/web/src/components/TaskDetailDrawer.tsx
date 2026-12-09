@@ -28,8 +28,9 @@ import {
 } from "../lib/api";
 import { qk } from "../lib/queryKeys";
 import { crmPath } from "../lib/crm";
+import { isEmbedded } from "../lib/embed";
 import { sprints as sprintsApi } from "../lib/api";
-import { flattenAreas } from "../lib/areaUtils";
+import { areaPathLabel, flattenAreas } from "../lib/areaUtils";
 import { sprintTone } from "../lib/sprints";
 import { statusLabel, taskTypeLabel } from "../lib/statusLabels";
 import { taskProject, taskProjects } from "../lib/projects";
@@ -48,6 +49,7 @@ import { CreateTaskModal } from "./CreateTaskModal";
 import { TaskEventRow } from "./TaskEventRow";
 import { TaskFieldRenderer } from "./TaskFieldRenderer";
 import { TaskAiWorkflow } from "./TaskAiWorkflow";
+import { TaskGitHub } from "./TaskGitHub";
 import { ProjectField } from "./ProjectField";
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
@@ -314,9 +316,10 @@ interface Props {
   /** Open another task in the drawer (used by the «Задачи процесса» child rows).
    *  Reuses the board's open mechanism (setSelectedTaskId). */
   onOpenTask?: (taskId: string) => void;
+  onOpenContext?: () => void;
 }
 
-export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
+export function TaskDetailDrawer({ taskId, onClose, onOpenTask, onOpenContext }: Props) {
   const isOpen = taskId !== null;
   const t = useT();
   const queryClient = useQueryClient();
@@ -407,7 +410,7 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
   const companiesQuery = useQuery({
     queryKey: qk.companies(),
     queryFn: () => companies.list(),
-    enabled: isOpen,
+    enabled: isOpen && isEmbedded(),
   });
 
   // All product tasks — to offer the «входит в процесс» picker for a normal
@@ -485,6 +488,7 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
   const processOptions = (allTasksQuery.data ?? []).filter(
     (tk) => tk.type_key === "process" && tk.id !== currentTask?.id,
   );
+  const resolvedParentName = processOptions.find((process) => process.id === currentTask?.parent_id)?.title;
 
   // Sprints of this task's product, for the "Sprint" picker.
   const sprintsQuery = useQuery({
@@ -532,7 +536,7 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
         assignee_id: editAssigneeId || null,
         area_id: editAreaId || null,
         // CRM client/company link — universal field. Null clears.
-        company_id: editCompanyId || null,
+        company_id: isEmbedded() ? editCompanyId || null : undefined,
         // Planning fields. Empty means "not set" and is sent as null — the
         // roadmap distinguishes that from a date, and capacity math counts an
         // unestimated task separately rather than as zero hours.
@@ -693,7 +697,7 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
               ? membersQuery.data?.find((m) => m.id === task.assignee_id)?.display_name ??
                 task.assignee_id
               : t("drawer.unassigned");
-            const flatAreas = flattenAreas(areasQuery.data ?? []);
+            const flatAreas = flattenAreas(areasQuery.data ?? [], t);
             // Id → name maps so the «История» log reads area/company changes as
             // names, not raw UUIDs.
             const areaNames = Object.fromEntries(flatAreas.map((a) => [a.id, a.label]));
@@ -701,7 +705,7 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
               (companiesQuery.data ?? []).map((c) => [c.id, c.name]),
             );
             const resolvedAreaName =
-              task.area_path ??
+              task.area_path ? areaPathLabel(task.area_path, t) :
               (task.area_id
                 ? flatAreas.find((a) => a.id === task.area_id)?.label ?? task.area_id
                 : t("drawer.noArea"));
@@ -799,7 +803,7 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
                       </Select>
 
                       {/* Client / DB — universal CRM company link. Null clears. */}
-                      <Select
+                      {isEmbedded() && <Select
                         label={t("task.client")}
                         value={editCompanyId}
                         onChange={(e) => setEditCompanyId(e.target.value)}
@@ -810,7 +814,7 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
                             {c.name}
                           </option>
                         ))}
-                      </Select>
+                      </Select>}
 
                       <ProjectField
                         value={typeof editCustomFields.project === "string" ? editCustomFields.project : ""}
@@ -954,14 +958,20 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
                       {!isProcess && task.parent_id && (
                         <div>
                           <dt>{t("process.inProcess")}</dt>
-                          <dd>{processOptions.find((process) => process.id === task.parent_id)?.title ?? task.parent_id}</dd>
+                          <dd>{onOpenTask && resolvedParentName ? <button type="button"
+                            className="qf-context-link text-left" onClick={() => onOpenTask(task.parent_id!)}>
+                            {resolvedParentName}
+                          </button> : resolvedParentName ?? "—"}</dd>
                         </div>
                       )}
                     </dl>
                   </section>
                 )}
 
-                {!editMode && <TaskAiWorkflow key={task.id} task={task} />}
+                {!editMode && <TaskGitHub key={`github-${task.id}`} taskId={task.id} productId={task.product_id}
+                  onOpenTask={onOpenTask} />}
+                {!editMode && <TaskAiWorkflow key={task.id} task={task} onOpenTask={onOpenTask}
+                  onOpenContext={onOpenContext} />}
 
                 {/* Process children — only for process ("epic") tasks. */}
                 {isProcess && (
@@ -980,7 +990,7 @@ export function TaskDetailDrawer({ taskId, onClose, onOpenTask }: Props) {
                 )}
 
                 {/* Attachments (screenshots agents can read via vision) */}
-                <Attachments taskId={task.id} items={attachmentItems} />
+                <Attachments taskId={task.id} productId={task.product_id} items={attachmentItems} />
 
                 {/* Comment thread — discussion lives here, not in the description */}
                 <div>

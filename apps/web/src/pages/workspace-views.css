@@ -102,16 +102,29 @@
 .qf-timeline-metric[data-tone="done"] dd { color: #176345; }
 .qf-timeline-metric[data-tone="overdue"] dd { color: #a33145; }
 
-.qf-timeline-scale {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  color: var(--qf-view-muted);
-  font-size: .82rem;
+.qf-roadmap {
+  --qf-view-accent: color-mix(in srgb, var(--qf-lime) 21%, white);
 }
 
-.qf-timeline-scale button { color: var(--qf-ink); }
+.qf-timeline-toolbar { gap: 8px; }
+.qf-timeline-control {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+
+.qf-timeline-control > svg {
+  position: absolute;
+  inset-inline-start: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  color: #fff;
+  pointer-events: none;
+}
+.qf-timeline-control .qf-timeline-select { min-width: 114px; }
+.qf-timeline-control[data-calendar="true"] .qf-timeline-select { padding-inline-start: 35px; }
+.qf-timeline-toolbar > select { max-width: min(100%, 290px); }
 
 .qf-sprint-card,
 .qf-timeline-chart {
@@ -131,6 +144,8 @@
   border: 1px solid var(--qf-view-line);
   border-radius: 16px;
   overscroll-behavior-inline: contain;
+  scrollbar-color: #9da391 var(--qf-paper);
+  scrollbar-width: thin;
 }
 
 .qf-gantt-scroll:focus-visible,
@@ -139,12 +154,20 @@
 
 .qf-gantt-axis {
   border-color: var(--qf-view-line);
-  background: var(--qf-view-accent);
+  background: var(--qf-muted-panel);
   color: var(--qf-ink);
 }
 
 .qf-gantt-axis-tick { border-color: var(--qf-view-line); }
-.qf-gantt-group { border-color: var(--qf-view-line); background: var(--qf-paper); }
+.qf-gantt-grid-line { border-color: color-mix(in srgb, var(--qf-line) 65%, white); }
+.qf-gantt-today-line { border-color: #829136; }
+.qf-gantt-today-tag { background: var(--qf-lime); color: var(--qf-ink); }
+.qf-gantt-sprint:not([data-state="closed"]) {
+  background: var(--qf-view-accent);
+  color: var(--qf-ink);
+  box-shadow: inset 0 0 0 1px #bcc98b;
+}
+.qf-gantt-group { border-color: var(--qf-line); background: var(--qf-paper); }
 button.qf-gantt-group:hover { background: var(--qf-view-accent); }
 .qf-gantt-count, .qf-crm-count {
   display: inline-grid;
@@ -162,11 +185,11 @@ button.qf-gantt-group:hover { background: var(--qf-view-accent); }
 
 .qf-gantt-task { border-color: var(--qf-view-line); background: #fff; }
 .group:hover > .qf-gantt-task { background: var(--qf-paper); }
-.qf-gantt-frame { background: var(--qf-view-accent); }
-.qf-gantt-progress { background: var(--qf-lilac); }
-.qf-gantt-inferred { border-color: #9c9dbc; background: var(--qf-view-accent); }
+.qf-gantt-frame { background: var(--qf-muted-panel); }
+.qf-gantt-progress { background: var(--qf-lime); }
+.qf-gantt-inferred { border-color: var(--qf-quiet-ink); background: var(--qf-paper); }
 .qf-gantt-bar-planned { background: #e9ebee; color: var(--qf-ink); box-shadow: inset 0 0 0 1px #cdd1d7; }
-.qf-gantt-bar-active { background: var(--qf-view-accent); color: var(--qf-ink); box-shadow: inset 0 0 0 1px #b0b1d6; }
+.qf-gantt-bar-active { background: var(--qf-view-accent); color: var(--qf-ink); box-shadow: inset 0 0 0 1px #acbe6a; }
 .qf-gantt-bar button:focus-visible { outline: 2px solid var(--qf-ink); outline-offset: -2px; }
 
 .qf-timeline-legend {
@@ -174,7 +197,10 @@ button.qf-gantt-group:hover { background: var(--qf-view-accent); }
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  padding: 13px 10px 7px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: transparent;
   color: var(--qf-view-muted);
   font-size: .78rem;
 }

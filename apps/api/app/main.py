@@ -10,17 +10,21 @@ from sqlalchemy import select, text
 
 from app import __version__
 from app.api import (
-    ai,
     agent_tasks,
     agents,
+    ai,
     auth,
     channels,
     companies,
     contacts,
     deals,
+    github,
+    github_signin,
+    github_webhooks,
     journal,
     members,
     products,
+    context_documents, project_rules,
     sprints,
     tasks,
     tokens,
@@ -30,6 +34,7 @@ from app.database import SessionLocal, engine
 from app.mcp_server import mcp
 from app.models import Workspace
 from app.services.ai_workflows import run_worker
+from app.services import github_rule_deliveries
 from app.services.config_loader import (
     ConfigError,
     load_config_file,
@@ -100,16 +105,18 @@ def create_app() -> FastAPI:
                         "boot with the default signing key."
                     )
                 await _reseed_stale_workspaces()
-            worker = None
+            workers = []
             if settings.model_encryption_key:
                 factory = getattr(app.state, "ai_session_factory", SessionLocal)
-                worker = asyncio.create_task(run_worker(factory))
+                workers.append(asyncio.create_task(run_worker(factory)))
+            if github_rule_deliveries.enabled():
+                workers.append(asyncio.create_task(github_rule_deliveries.run_worker(SessionLocal)))
             try:
                 yield
             finally:
-                if worker is not None:
+                for worker in workers:
                     worker.cancel()
-                    await asyncio.gather(worker, return_exceptions=True)
+                await asyncio.gather(*workers, return_exceptions=True)
         await engine.dispose()
 
     app = FastAPI(
@@ -142,6 +149,11 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(members.router)
     app.include_router(products.router)
+    app.include_router(project_rules.router)
+    app.include_router(context_documents.router)
+    app.include_router(github.router)
+    app.include_router(github_signin.router)
+    app.include_router(github_webhooks.router)
     app.include_router(tasks.router)
     app.include_router(sprints.router)
     app.include_router(journal.router)

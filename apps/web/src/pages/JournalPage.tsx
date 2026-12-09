@@ -59,7 +59,7 @@ export function JournalPage() {
     enabled: !!productId,
   });
   const areaNames: Record<string, string> = {};
-  for (const a of flattenAreas(areasQuery.data ?? [])) areaNames[a.id] = a.label;
+  for (const a of flattenAreas(areasQuery.data ?? [], t)) areaNames[a.id] = a.label;
 
   const companiesQuery = useQuery({
     queryKey: qk.companies(),

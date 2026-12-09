@@ -1,17 +1,71 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { taskGitHub } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { LangSwitcher, useT } from "../lib/i18n";
+import { LangSwitcher, useLang, useT } from "../lib/i18n";
+import { qk } from "../lib/queryKeys";
 import { Button } from "./ui/Button";
 import { WorkspaceBrand } from "./WorkspaceBrand";
 
 const pages = [
   ["/board", "nav.board"],
+  ["/context", "nav.context"],
   ["/timeline", "nav.timeline"],
   ["/journal", "nav.journal"],
   ["/agents", "nav.agents"],
-  ["/crm", "nav.crm"],
 ] as const;
+
+function WorkspacePlan({ memberId }: { memberId: string }) {
+  const { lang } = useLang();
+  const ru = lang === "ru";
+  const queryClient = useQueryClient();
+  const queryKey = qk.githubConnection(memberId);
+  const status = useQuery({ queryKey, queryFn: taskGitHub.connection, refetchInterval: 60_000 });
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const activation = useMutation({
+    mutationFn: () => taskGitHub.activate(email.trim(), code.trim()),
+    onSuccess: (plan) => {
+      queryClient.setQueryData(queryKey, plan);
+      void queryClient.invalidateQueries({ queryKey: ["github-project-repositories"] });
+      setCode("");
+    },
+  });
+  if (!status.data) return null;
+
+  const plan = status.data;
+  const endDate = plan.expires_at ? new Intl.DateTimeFormat(ru ? "ru-RU" : "en-GB", {
+    day: "numeric", month: "long", year: "numeric",
+  }).format(new Date(plan.expires_at)) : null;
+  const planName = plan.licensed ? "QueviFlow Plus" : "QueviFlow Free";
+
+  return (
+    <details className="flex shrink-0 items-center text-sm">
+      <summary aria-label={ru ? `Тариф ${planName}` : `${planName} plan`} className={`inline-flex h-6 cursor-pointer items-center whitespace-nowrap rounded-full px-2.5 text-xs font-semibold leading-none focus-visible:outline focus-visible:outline-2 ${plan.licensed ? "border border-[var(--qf-ink)] bg-white text-gray-900" : "bg-gray-100 text-gray-800"}`}>
+        {plan.licensed ? "Plus" : "Free"}
+      </summary>
+      <div className="absolute left-0 top-full z-[65] mt-2 w-72 max-w-[85vw] space-y-3 rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-lg">
+        <p className="font-semibold">{planName}</p>
+        {endDate && <p>{ru ? "Оплачен до\u00a0" : "Paid until "}{endDate}</p>}
+        {!plan.licensed && <a className="font-medium underline" href="/landing/index.html#pricing">{ru ? "Посмотреть тарифы" : "See pricing"}</a>}
+        <details>
+          <summary className="cursor-pointer font-medium">{ru ? "Активировать лицензию" : "Activate a license"}</summary>
+          <form className="mt-3 space-y-3" onSubmit={(event) => { event.preventDefault(); activation.mutate(); }}>
+            <label className="block text-xs font-medium">{ru ? "Почта, указанная при\u00a0оплате" : "Email used at checkout"}
+              <input className="mt-1 w-full rounded-md border border-gray-300 p-2" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            </label>
+            <label className="block text-xs font-medium">{ru ? "Код из\u00a0письма" : "License code from email"}
+              <input className="mt-1 w-full rounded-md border border-gray-300 p-2" type="text" maxLength={4000} autoComplete="off" required value={code} onChange={(event) => setCode(event.target.value)} />
+            </label>
+            {activation.isError && <p role="alert" className="text-xs text-red-700">{ru ? "Не\u00a0удалось активировать. Проверьте почту и\u00a0код лицензии." : "Activation failed. Check the email and license code."}</p>}
+            <Button type="submit" size="sm" loading={activation.isPending}>{ru ? "Активировать Plus" : "Activate Plus"}</Button>
+          </form>
+        </details>
+      </div>
+    </details>
+  );
+}
 
 export function WorkspaceHeader({ action }: { action?: ReactNode }) {
   const { member, logout } = useAuth();
@@ -20,9 +74,12 @@ export function WorkspaceHeader({ action }: { action?: ReactNode }) {
 
   return (
     <header className="qf-header">
-      <Link to="/board" className="rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">
-        <WorkspaceBrand />
-      </Link>
+      <div className="qf-brand-plan relative flex items-center gap-2">
+        <Link to="/board" className="flex items-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">
+          <WorkspaceBrand />
+        </Link>
+        {member?.kind === "human" && <WorkspacePlan key={member.id} memberId={member.id} />}
+      </div>
       <nav className="qf-navigation" aria-label={t("nav.workspaceNavigation")}>
         {pages.map(([href, label]) => <NavLink key={href} to={href} end>{t(label)}</NavLink>)}
       </nav>

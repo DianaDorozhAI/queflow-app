@@ -7,6 +7,7 @@
 import type { Field, Member, ProductArea } from "../lib/api";
 import { flattenAreas } from "../lib/areaUtils";
 import { useT } from "../lib/i18n";
+import type { TranslationKey } from "../locales/en";
 import { Input, Textarea } from "./ui/Input";
 import { Select } from "./ui/Select";
 
@@ -19,9 +20,40 @@ interface Props {
   members?: Member[];
 }
 
+const templateLabels = new Map<string, TranslationKey>([
+  ["Pick the exact place the bug occurred, attach a screenshot.", "field.template.bugHelp"],
+  ["What happened", "field.template.whatHappened"],
+  ["Severity", "field.template.severity"],
+  ["Screenshot", "field.template.screenshot"],
+  ["Steps to reproduce", "field.template.repro"],
+  ["Expected behavior", "field.template.expected"],
+  ["What to add", "field.template.whatToAdd"],
+  ["How it should work", "field.template.howItWorks"],
+  ["Target date", "field.template.targetDate"],
+  ["Proposed name", "field.template.proposedName"],
+  ["Why we need it", "field.template.rationale"],
+  ["What & why", "field.template.whatAndWhy"],
+  ["Risk areas touched", "field.template.risks"],
+  ["Set the due date — that is what places the milestone on the timeline.", "field.template.milestoneHelp"],
+  ["What has to be ready", "field.template.milestoneDescription"],
+  ["Definition of done", "field.template.criteria"],
+]);
+
+const templateOptions = new Map<string, TranslationKey>([
+  ["low", "priority.low"], ["medium", "priority.medium"], ["high", "priority.high"],
+  ["data migration", "field.template.dataMigration"], ["auth", "field.template.auth"],
+  ["public API", "field.template.publicApi"], ["performance", "field.template.performance"],
+]);
+
 export function TaskFieldRenderer({ field, value, onChange, areas = [], members = [] }: Props) {
-  const { type, key, label, description, required, options = [], multiple } = field;
+  const { type, key, description, required, options = [], multiple } = field;
   const t = useT();
+  const templateLabel = field.label && templateLabels.get(field.label);
+  const label = templateLabel ? t(templateLabel) : field.label;
+  const optionLabel = (option: string) => {
+    const translation = templateLabel && templateOptions.get(option);
+    return translation ? t(translation) : option;
+  };
 
   // area_picker and assignee_picker don't use a free-form key — they map to top-level task fields
   if (type === "instructions") {
@@ -33,7 +65,7 @@ export function TaskFieldRenderer({ field, value, onChange, areas = [], members 
   }
 
   if (type === "area_picker") {
-    const flat = flattenAreas(areas);
+    const flat = flattenAreas(areas, t);
     return (
       <Select
         label={label ?? t("field.area")}
@@ -121,7 +153,7 @@ export function TaskFieldRenderer({ field, value, onChange, areas = [], members 
                   }}
                   className="rounded border-gray-300 accent-brand-600"
                 />
-                {opt}
+                {optionLabel(opt)}
               </label>
             ))}
           </div>
@@ -138,7 +170,7 @@ export function TaskFieldRenderer({ field, value, onChange, areas = [], members 
       >
         {options.map((opt) => (
           <option key={opt} value={opt}>
-            {opt}
+            {optionLabel(opt)}
           </option>
         ))}
       </Select>
@@ -167,7 +199,7 @@ export function TaskFieldRenderer({ field, value, onChange, areas = [], members 
                 }}
                 className="rounded border-gray-300 accent-brand-600"
               />
-              {opt}
+            {optionLabel(opt)}
             </label>
           ))}
         </div>

@@ -256,3 +256,123 @@ async def test_solo_run_returns_to_the_human_after_rework(client, session_factor
     assert approved.status_code == 200
     assert approved.json()["attempts"][0]["reviewer"] is None
     assert (await client.get(task_path, headers=human)).json()["status"] == "done"
+
+
+@pytest.mark.asyncio
+async def test_project_rule_provenance_and_attempt_snapshot(client, session_factory, monkeypatch):
+    monkeypatch.setattr(settings, "model_encryption_key", Fernet.generate_key().decode())
+    contexts = []
+
+    async def fake_complete(*, context, max_tokens=1700, json_result=False, **_):
+        if max_tokens == 16:
+            return "OK"
+        contexts.append(json.loads(context))
+        if json_result:
+            return '{"verdict":"ready","findings":"Policy applied.","evidence":["Project rule"]}'
+        return "Use the restaurant time zone."
+
+    monkeypatch.setattr(model_provider, "complete", fake_complete)
+    owner = await _signup(client)
+    stranger = await _signup(client, slug="other-context", email="owner@other.example")
+    _, agent, source_id, product_id, area_id = await _bootstrap_agent_task(client, owner)
+    rule_path = f"/products/{product_id}/rules"
+    create_path = f"/tasks/{source_id}/project-rules"
+    source_url = "https://github.com/example/reporting/pull/42"
+    body = {"text": " Use the restaurant time zone for date filters. ", "source_url": source_url}
+    assert (await client.get(rule_path, headers=stranger)).status_code == 404
+    assert (await client.post(create_path, headers=stranger, json=body)).status_code == 404
+    assert (await client.post(create_path, headers=agent, json=body)).status_code == 401
+    unsafe_source = {**body, "source_url": "javascript:alert(1)"}
+    assert (await client.post(create_path, headers=owner, json=unsafe_source)).status_code == 422
+
+    response = await client.post(create_path, headers=owner, json=body)
+    assert response.status_code == 201
+    saved = response.json()
+    assert saved["source_task_id"] == source_id
+    assert saved["source_task_title"] == "Add CSV export"
+    assert saved["created_by_name"] == "Owner"
+    assert (await client.get(rule_path, headers=owner)).json() == [saved]
+
+    target = await client.post(
+        "/tasks",
+        headers=owner,
+        json={
+            "product_id": product_id,
+            "area_id": area_id,
+            "type_key": "feature",
+            "title": "Add date filters",
+            "custom_fields": {"what": "date filters"},
+        },
+    )
+    assert target.status_code == 201
+    target_id = target.json()["id"]
+    attached = await client.post(f"/tasks/{target_id}/attachments", headers=owner,
+        files={"file": ("notes.md", "# Example\nUse the agreed date boundary.", "text/markdown")})
+    assert attached.status_code == 201, attached.text
+    upload = await client.post(f"/tasks/{target_id}/attachments", headers=owner,
+        files={"file": ("example.pdf", b"%PDF-1.6", "application/pdf")})
+    assert upload.status_code == 201, upload.text
+    workflow = f"/ai/tasks/{target_id}"
+    connection = {"api_key": "test-provider-key", "model": "worker-model"}
+    assert (await client.put("/ai/connection", headers=owner, json=connection)).status_code == 200
+    profiles = []
+    for name in ("Worker", "Reviewer"):
+        profile = await client.post(
+            "/ai/profiles", headers=owner, json={"name": name, "instructions": "Check the task."}
+        )
+        assert profile.status_code == 201
+        profiles.append(profile.json()["id"])
+    run = {"worker_id": profiles[0], "reviewer_id": profiles[1], "project_rule_ids": [saved["id"]]}
+    response = await client.post(f"{workflow}/start", headers=owner, json=run)
+    assert response.status_code == 201, response.text
+    expected = [{
+        "id": saved["id"], "text": body["text"].strip(),
+        "source_task_id": source_id, "source_url": source_url,
+    }]
+    attempt = response.json()["attempts"][0]
+    assert attempt["project_rules"] == expected
+    assert {file["name"]: file["state"] for file in attempt["attachments"]} == {
+        "notes.md": "included", "example.pdf": "unsupported",
+    }
+    assert all("text" not in file for file in attempt["attachments"])
+
+    archive_path = f"{rule_path}/{saved['id']}"
+    archived = await client.patch(archive_path, headers=owner, json={"is_archived": True})
+    assert archived.status_code == 200 and archived.json()["is_archived"]
+    assert await ai_workflows.process_next(session_factory)
+    assert await ai_workflows.process_next(session_factory)
+    assert [context["project_rules"] for context in contexts] == [expected, expected]
+    assert [context["attachments"] for context in contexts] == [[{
+        "name": "notes.md", "state": "included", "text": "# Example\nUse the agreed date boundary.",
+    }]] * 2
+
+    decision = {"attempt_id": attempt["id"], "decision": "approve"}
+    approved = await client.post(f"{workflow}/decision", headers=owner, json=decision)
+    assert approved.status_code == 200
+    stale = await client.post(f"{workflow}/start", headers=owner, json=run)
+    assert stale.status_code == 409 and stale.json()["detail"] == "project_rule_unavailable"
+    previous = (await client.get(workflow, headers=owner)).json()["attempts"]
+    assert len(previous) == 1 and previous[0]["project_rules"] == expected
+
+    restored = await client.patch(archive_path, headers=owner, json={"is_archived": False})
+    assert restored.status_code == 200 and not restored.json()["is_archived"]
+    assert (await client.post(f"{workflow}/start", headers=owner, json=run)).status_code == 201
+
+
+@pytest.mark.asyncio
+async def test_import_rules_once_with_a_shared_source_and_journal_entry(client):
+    owner = await _signup(client)
+    _, _, task_id, product_id, _ = await _bootstrap_agent_task(client, owner)
+    path = f"/tasks/{task_id}/project-rules/import"
+    texts = [f"Requirement {number}" for number in range(40)]
+    source = "https://docs.google.com/document/d/sample/edit"
+    response = await client.post(path, headers=owner, json={"texts": texts, "source_url": source})
+    assert response.status_code == 201, response.text
+    assert [rule["text"] for rule in response.json()] == texts
+    repeat = await client.post(path, headers=owner, json={"texts": texts, "source_url": source})
+    assert repeat.status_code == 201 and repeat.json() == []
+    records = (await client.get(f"/products/{product_id}/rules", headers=owner)).json()
+    assert len(records) == 40
+    assert all(record["source_url"] == source and record["source_task_id"] == task_id for record in records)
+    events = (await client.get("/events?kind=project_rule_created", headers=owner)).json()
+    assert [event["task_id"] for event in events] == [task_id]

@@ -120,14 +120,15 @@ async def list_tasks(
 
 
 async def _assert_parent_process(
-    session: AsyncSession, parent_id: UUID, workspace_id: UUID
+    session: AsyncSession, parent_id: UUID, workspace_id: UUID, product_id: UUID
 ) -> None:
-    """A task may only be nested under a *process* task in the same workspace."""
+    """A task may only be nested under a process in the same product."""
     parent = (
         await session.execute(
             select(Task).where(
                 Task.id == parent_id,
                 Task.workspace_id == workspace_id,
+                Task.product_id == product_id,
                 Task.is_deleted.is_(False),
             )
         )
@@ -188,7 +189,7 @@ async def create_task(
     if body.deal_id is not None:
         await assert_deal_in_workspace(session, body.deal_id, current.workspace_id)
     if body.parent_id is not None:
-        await _assert_parent_process(session, body.parent_id, current.workspace_id)
+        await _assert_parent_process(session, body.parent_id, current.workspace_id, product.id)
     if body.company_id is not None:
         await assert_company_in_workspace(session, body.company_id, current.workspace_id)
     if body.sprint_id is not None:
@@ -316,7 +317,7 @@ async def update_task(
     if "parent_id" in fields_set and body.parent_id is not None:
         if body.parent_id == task.id:
             raise HTTPException(status_code=422, detail="A task cannot be its own process")
-        await _assert_parent_process(session, body.parent_id, current.workspace_id)
+        await _assert_parent_process(session, body.parent_id, current.workspace_id, product.id)
         await _assert_no_parent_cycle(
             session,
             task_id=task.id,

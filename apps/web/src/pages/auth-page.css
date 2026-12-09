@@ -93,13 +93,17 @@
   min-height: min(650px, 76dvh);
   overflow: hidden;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(24px, 5vh, 68px);
   padding: clamp(26px, 4vw, 64px);
   background: var(--qf-lilac);
 }
 
 .qf-auth-preview-title,
 .qf-auth-title {
-  font-family: "TikTok Sans", Geist, sans-serif;
+  font-family: var(--qf-font-heading);
   font-weight: 500;
   letter-spacing: -.06em;
 }
@@ -113,50 +117,78 @@
   text-wrap: balance;
 }
 
-.qf-auth-preview-art {
-  position: absolute;
-  inset-inline-end: -27%;
-  inset-block-end: -18%;
-  display: grid;
-  inline-size: max(115%, 30rem);
-  aspect-ratio: 3 / 2;
-  place-items: center;
-  background: radial-gradient(ellipse at center,
-    color-mix(in srgb, var(--qf-lilac) 82%, var(--qf-paper)),
-    transparent 68%);
+.qf-auth-flow {
+  position: relative;
+  inline-size: min(100%, 35rem);
+  margin-inline: auto;
+  margin-block-end: 4px;
 }
 
-.qf-auth-preview-mark {
+.qf-auth-flow > svg {
   display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-size: 100% auto;
-  background: linear-gradient(115deg,
-    var(--qf-lime) 28%,
-    color-mix(in srgb, var(--qf-lime) 65%, var(--qf-paper)) 44%,
-    var(--qf-lime) 61%);
-  background-size: 220% 100%;
-  background-position: 100% 50%;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .qf-auth-preview-mark {
-    animation: qf-auth-mark-arrive 3.2s cubic-bezier(.22, 1, .36, 1);
-    transition: transform 650ms cubic-bezier(.22, 1, .36, 1), background-position 900ms ease;
-  }
-
-  .qf-auth-preview-art:hover .qf-auth-preview-mark {
-    transform: translateY(-5px) rotate(3deg);
-    background-position: 0 50%;
-  }
+.qf-auth-flow-frame {
+  fill: color-mix(in srgb, var(--qf-lilac) 91%, var(--qf-ink));
+  stroke: color-mix(in srgb, var(--qf-lilac) 58%, var(--qf-ink));
+  stroke-width: .7;
 }
 
-@keyframes qf-auth-mark-arrive {
-  0% { opacity: 0; transform: translateY(15px) rotate(-8deg) scale(.93); background-position: 0 50%; }
-  42% { opacity: 1; transform: translateY(-5px) rotate(3deg) scale(1.015); }
-  100% { opacity: 1; transform: none; background-position: 100% 50%; }
+.qf-auth-flow-dot { fill: color-mix(in srgb, var(--qf-ink) 24%, transparent); }
+.qf-auth-flow-track { stroke: color-mix(in srgb, var(--qf-ink) 60%, var(--qf-lilac)); }
+.qf-auth-flow-node {
+  fill: var(--qf-ink);
+  stroke: color-mix(in srgb, var(--qf-lilac) 36%, var(--qf-ink));
+  stroke-width: 1;
+}
+.qf-auth-flow-glyph { stroke: var(--qf-paper); }
+.qf-auth-flow-result { fill: var(--qf-lime); }
+.qf-auth-flow-check { stroke: var(--qf-ink); }
+
+.qf-auth-flow-wave {
+  stroke: var(--qf-lime);
+  pointer-events: none;
+}
+
+.qf-auth-flow-wave path {
+  stroke-dasharray: 14 100;
+  stroke-dashoffset: 14;
+  opacity: 0;
+  animation: qf-auth-pass 1.15s ease-in-out 110ms both;
+}
+
+.qf-auth-flow-wave path:nth-child(even) { animation-delay: 235ms; }
+.qf-auth-flow-wave path:nth-child(3) { animation-delay: 1.06s; }
+.qf-auth-flow-wave path:nth-child(4) { animation-delay: 1.18s; }
+
+@keyframes qf-auth-pass {
+  0% { opacity: 0; stroke-dashoffset: 14; }
+  12%, 83% { opacity: 1; }
+  100% { opacity: 0; stroke-dashoffset: -100; }
+}
+
+.qf-auth-flow-replay {
+  position: absolute;
+  inset-inline-end: 6px;
+  inset-block-end: 6px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--qf-ink);
+}
+
+.qf-auth-flow-replay:hover { background: color-mix(in srgb, var(--qf-paper) 35%, transparent); }
+.qf-auth-flow-replay:focus-visible { outline: 2px solid var(--qf-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .qf-auth-flow-wave,
+  .qf-auth-flow-replay { display: none; }
+  .qf-auth-flow-wave path { animation: none; }
 }
 
 .qf-auth-panel {
@@ -269,4 +301,29 @@
 
 @media (prefers-reduced-motion: reduce) {
   .qf-auth-submit .animate-spin { animation: none; }
+}
+.qf-auth-github {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.qf-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: color-mix(in srgb, var(--qf-ink) 72%, var(--qf-paper));
+  font-size: .75rem;
+}
+
+.qf-auth-divider::before,
+.qf-auth-divider::after {
+  flex: 1;
+  border-top: 1px solid color-mix(in srgb, var(--qf-ink) 14%, var(--qf-paper));
+  content: "";
+}
+
+.qf-auth-github-button {
+  width: 100%;
+  min-height: 48px;
 }

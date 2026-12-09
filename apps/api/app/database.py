@@ -49,6 +49,7 @@ if settings.env == "desktop":
     def _configure_sqlite(connection, _record):
         connection.isolation_level = None
         connection.create_function("gen_random_uuid", 0, lambda: uuid.uuid4().hex)
+        connection.create_function("queflow_casefold", 1, str.casefold)
         cursor = connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.execute("PRAGMA busy_timeout=10000")

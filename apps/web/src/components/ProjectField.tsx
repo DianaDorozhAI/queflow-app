@@ -1,6 +1,7 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useT } from "../lib/i18n";
 import { Input } from "./ui/Input";
+import { Select } from "./ui/Select";
 
 export function ProjectField({ value, options, onChange }: {
   value: string;
@@ -9,22 +10,24 @@ export function ProjectField({ value, options, onChange }: {
 }) {
   const id = useId();
   const t = useT();
+  const [adding, setAdding] = useState(false);
+  const projects = value && !adding && !options.includes(value) ? [...options, value] : options;
+
   return (
-    <>
-      <Input
-        id={id}
-        label={t("board.filterProject")}
-        placeholder={t("board.noProject")}
-        list={options.length > 0 ? `${id}-options` : undefined}
-        value={value}
-        maxLength={120}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      {options.length > 0 && (
-        <datalist id={`${id}-options`}>
-          {options.map((project) => <option key={project} value={project} />)}
-        </datalist>
-      )}
-    </>
+    <div className="space-y-2">
+      <Select id={id} label={t("board.filterProject")}
+        value={adding ? "new" : value ? `project:${value}` : ""}
+        onChange={(event) => {
+          const option = event.target.value;
+          setAdding(option === "new");
+          onChange(option.startsWith("project:") ? option.slice("project:".length) : "");
+        }}>
+        <option value="">{t(options.length ? "project.unselected" : "project.noExisting")}</option>
+        {projects.map((name) => <option key={name} value={`project:${name}`}>{name}</option>)}
+        <option value="new">{t("project.new")}</option>
+      </Select>
+      {adding && <Input id={id + "-name"} label={t("project.name")}
+        value={value} maxLength={120} onChange={(event) => onChange(event.target.value)} />}
+    </div>
   );
 }

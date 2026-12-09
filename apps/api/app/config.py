@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -56,6 +57,13 @@ class Settings(BaseSettings):
     model_encryption_key: str | None = None
     local_codex_executable: str | None = None
     local_codex_pairing_code: str | None = None
+
+    github_client_id: str | None = None
+    github_encryption_key: str | None = None
+    github_license_public_key: str | None = None
+    github_webhook_secret: SecretStr | None = None
+    github_webhook_read_token: SecretStr | None = None
+    github_webhook_repository: str | None = None
 
     @property
     def cors_origins(self) -> list[str]:

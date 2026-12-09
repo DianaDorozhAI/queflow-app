@@ -8,6 +8,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { sprints as sprintsApi, companies, ApiError, type Sprint, type SprintState } from "../lib/api";
 import { crmCopy } from "../lib/crmCopy";
+import { isEmbedded } from "../lib/embed";
 import { qk } from "../lib/queryKeys";
 import { useLang, useT } from "../lib/i18n";
 import { carryOverTargets } from "../lib/sprints";
@@ -39,7 +40,7 @@ export function SprintModal({ open, mode, productId, sprint, initialCompanyId, a
   const { lang } = useLang();
   const copy = crmCopy[lang];
   const queryClient = useQueryClient();
-  const companyQuery = useQuery({ queryKey: qk.companies(), queryFn: companies.list, enabled: open && mode !== "close" });
+  const companyQuery = useQuery({ queryKey: qk.companies(), queryFn: companies.list, enabled: isEmbedded() && open && mode !== "close" });
 
   const [name, setName] = useState("");
   const [goal, setGoal] = useState("");
@@ -214,11 +215,11 @@ export function SprintModal({ open, mode, productId, sprint, initialCompanyId, a
               placeholder="S-32"
               required
             />
-            <Select label={copy.company} value={companyId} disabled={!companyQuery.isSuccess}
+            {isEmbedded() && <Select label={copy.company} value={companyId} disabled={!companyQuery.isSuccess}
               onChange={(event) => setCompanyId(event.target.value)}>
               <option value="">{copy.noCompany}</option>
               {companyQuery.data?.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}
-            </Select>
+            </Select>}
             <Textarea
               label={t("sprint.goal")}
               value={goal}

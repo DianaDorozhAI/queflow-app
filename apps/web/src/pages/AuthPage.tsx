@@ -4,6 +4,8 @@ import { auth, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { isEmbedded } from "../lib/embed";
 import { LangSwitcher, useLang, useT } from "../lib/i18n";
+import { AuthFlowGraphic } from "../components/AuthFlowGraphic";
+import { GitHubSignIn } from "../components/GitHubSignIn";
 import { WorkspaceBrand } from "../components/WorkspaceBrand";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
@@ -125,12 +127,9 @@ export function AuthPage() {
         {!embedded && (
           <aside className="qf-auth-preview">
             <p className="qf-auth-preview-title">
-              {ru ? "Рабочее пространство для людей и ИИ-агентов" : "A workspace for people and AI agents"}
+              {ru ? "Рабочее пространство для людей и ИИ‑агентов" : "A workspace for people and AI agents"}
             </p>
-            <div className="qf-auth-preview-art" aria-hidden="true">
-              <span className="qf-auth-preview-mark"
-                style={{ maskImage: `url("${import.meta.env.BASE_URL}landing/queflow-mark-footer.svg")` }} />
-            </div>
+            <AuthFlowGraphic replayLabel={ru ? "Повторить анимацию" : "Replay animation"} />
           </aside>
         )}
 
@@ -230,6 +229,10 @@ export function AuthPage() {
             </Button>
           </div>
         </form>
+        <GitHubSignIn disabled={submitting} onLogin={async (token) => {
+          await login(token);
+          navigate("/board");
+        }} />
           </div>
         </section>
       </main>

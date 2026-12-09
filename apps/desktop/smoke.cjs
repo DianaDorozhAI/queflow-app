@@ -94,6 +94,20 @@ async function verify() {
     const download = await request(page, `/tasks/${task.id}/attachments/${file.id}/download`);
     assert.equal(download, attachmentBody);
     console.log(`Verified ${expectedVersion}: login, language, task, CRM and attached file.`);
+    if (stage === "verify") {
+      const library = `/products/${task.product_id}/context-documents`;
+      const document = await request(page, library, null, attachmentBody);
+      const documents = await request(page, library);
+      assert.ok(documents.some(entry => entry.id === document.id));
+      assert.equal(await request(page, `${library}/${document.id}/download`), attachmentBody);
+      const plan = await request(page, "/github/connection");
+      assert.equal(plan.licensed, false);
+      assert.equal(plan.login, null);
+      await page.goto("queflow://app/context");
+      await page.waitForURL("**/context");
+      await page.getByText("desktop-smoke.txt", { exact: true }).waitFor();
+      console.log("Verified project context, document upload and download, and GitHub plan state.");
+    }
   });
 }
 
