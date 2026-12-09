@@ -6,7 +6,7 @@ import shutil
 import sys
 
 
-DESKTOP_VERSION = "0.4.0"
+DESKTOP_VERSION = "0.4.1"
 
 
 def replace_section(html: str, name: str, markup: str) -> str:
@@ -23,7 +23,7 @@ def build(destination: Path, repository_url: str) -> None:
     landing = public / "landing"
 
     html = (landing / "index.html").read_text(encoding="utf-8")
-    installer = f"{repository_url}/releases/download/v{DESKTOP_VERSION}/Queflow-{DESKTOP_VERSION}"
+    installer = f"{repository_url}/releases/download/v{DESKTOP_VERSION}/QueviFlow-{DESKTOP_VERSION}"
     html = replace_section(html, "public-install", f"""
     <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Install">Установите</span><br><span data-en="QueviFlow">QueviFlow</span></h2></div>
     <div class="ct-body l-panel__body ct-downloads">
