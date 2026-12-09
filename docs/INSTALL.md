@@ -1,14 +1,14 @@
-# Install Queflow
+# Install QueviFlow
 
 [Русский](INSTALL.ru.md) · [Install with an AI agent](INSTALL-AGENT.md)
 
 ## Desktop app
 
-1. Download the installer from [GitHub Releases](https://github.com/DianaDorozhAI/queflow-app/releases/latest).
-2. On Windows x64, run the `.exe`. Open **Queflow** from the Start menu or the desktop shortcut. On macOS 13 or later, choose the `.dmg` for Apple Silicon (arm64) or Intel (x64), open it, and drag **Queflow** to **Applications**.
-3. Open Queflow and select **Create workspace**. The installer contains the desktop UI, API and SQLite. You can use tasks and CRM offline. Cloud models require an internet connection and your own API key. To connect an OpenAI API key, start at step 3 under [Connect a model](#connect-a-model). Use the server installation for external REST or MCP clients.
+1. Download the installer from [GitHub Releases](https://github.com/DianaDorozhAI/queviflow-app/releases/latest).
+2. On Windows x64, run the `.exe`. Open **QueviFlow** from the Start menu or the desktop shortcut. On macOS 13 or later, choose the `.dmg` for Apple Silicon (arm64) or Intel (x64), open it, and drag **QueviFlow** to **Applications**.
+3. Open QueviFlow and select **Create workspace**. The installer contains the desktop UI, API and SQLite. You can use tasks and CRM offline. Cloud models require an internet connection and your own API key. To connect an OpenAI API key, start at step 3 under [Connect a model](#connect-a-model). Use the server installation for external REST or MCP clients.
 
-To update, quit Queflow and install the new version over the existing one. The workspace database, attachments, login session and interface preferences are in the system user profile. Queflow uses `%APPDATA%\queflow-desktop` on Windows, including when the app is installed on another drive. On macOS, look for the app's profile under `~/Library/Application Support`. For a backup, quit the app and copy the whole folder.
+To update, quit QueviFlow and install the new version over the existing one. The workspace database, attachments, login session and interface preferences are in the system user profile. QueviFlow uses `%APPDATA%\queflow-desktop` on Windows, including when the app is installed on another drive. On macOS, look for the app's profile under `~/Library/Application Support`. For a backup, quit the app and copy the whole folder.
 
 The Windows installer is unsigned and SmartScreen may show a prompt. The macOS installers use an ad-hoc signature and have no Apple notarization. A download may require [approval in Privacy & Security](https://support.apple.com/en-us/102445).
 

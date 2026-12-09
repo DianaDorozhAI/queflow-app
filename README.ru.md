@@ -1,12 +1,12 @@
-# Queflow
+# QueviFlow
 
 [English](README.md) · **Русский**
 
-Queflow — рабочее пространство для людей и ИИ-агентов. Запустите агента, при желании добавьте ИИ-проверку, затем примите результат или верните его на доработку.
+QueviFlow — рабочее пространство для людей и ИИ-агентов. Запустите агента, при желании добавьте ИИ-проверку, затем примите результат или верните его на доработку.
 
-**[Открыть сайт](https://dianadorozhai.github.io/queflow-app/)** · **[Скачать Queflow](https://github.com/DianaDorozhAI/queflow-app/releases/latest)** · [Установить локально](#установка) · [Как устроен продукт](docs/PRODUCT-OVERVIEW.md)
+**[Открыть сайт](https://dianadorozhai.github.io/queviflow-app/)** · **[Скачать QueviFlow](https://github.com/DianaDorozhAI/queviflow-app/releases/latest)** · [Установить локально](#установка) · [Как устроен продукт](docs/PRODUCT-OVERVIEW.md)
 
-![Сборка и тесты](https://github.com/DianaDorozhAI/queflow-app/actions/workflows/checks.yml/badge.svg)
+![Сборка и тесты](https://github.com/DianaDorozhAI/queviflow-app/actions/workflows/checks.yml/badge.svg)
 
 ![Раздел «Задачи» с демонстрационными данными](apps/web/public/landing/board.webp)
 
@@ -20,15 +20,15 @@ Queflow — рабочее пространство для людей и ИИ-
 
 ## Настольное приложение
 
-Скачайте установщик со [страницы релизов GitHub](https://github.com/DianaDorozhAI/queflow-app/releases/latest). В Windows Queflow открывается из меню «Пуск» или с рабочего стола, на macOS — из папки «Программы». Приложение само запускает локальный API и хранит данные в SQLite. Системные требования, порядок обновления и сведения о подписи есть в [инструкции по установке](docs/INSTALL.ru.md#настольное-приложение).
+Скачайте установщик со [страницы релизов GitHub](https://github.com/DianaDorozhAI/queviflow-app/releases/latest). В Windows QueviFlow открывается из меню «Пуск» или с рабочего стола, на macOS — из папки «Программы». Приложение само запускает локальный API и хранит данные в SQLite. Системные требования, порядок обновления и сведения о подписи есть в [инструкции по установке](docs/INSTALL.ru.md#настольное-приложение).
 
 ## Установка
 
-Понадобится Docker с поддержкой Compose. Для клонирования репозитория также нужен Git. Если вы [скачали ZIP](https://github.com/DianaDorozhAI/queflow-app/releases/latest), распакуйте его и начните с копирования файла настроек.
+Понадобится Docker с поддержкой Compose. Для клонирования репозитория также нужен Git. Если вы [скачали ZIP](https://github.com/DianaDorozhAI/queviflow-app/releases/latest), распакуйте его и начните с копирования файла настроек.
 
 ```bash
-git clone https://github.com/DianaDorozhAI/queflow-app.git
-cd queflow-app
+git clone https://github.com/DianaDorozhAI/queviflow-app.git
+cd queviflow-app
 cp .env.example .env
 docker compose up --build
 ```
@@ -42,7 +42,7 @@ docker compose up --build
 - [Установка и разработка](docs/INSTALL.ru.md)
 - [Установка с помощью ИИ-агента](docs/INSTALL-AGENT.ru.md)
 - [Устройство продукта и сценарий проверки](docs/PRODUCT-OVERVIEW.md)
-- [Релиз и контрольные суммы](https://github.com/DianaDorozhAI/queflow-app/releases/latest)
+- [Релиз и контрольные суммы](https://github.com/DianaDorozhAI/queviflow-app/releases/latest)
 - [Лицензии сторонних материалов](THIRD_PARTY_NOTICES.md)
 
 Ранняя версия. Автор — [Diana / DianaDorozhAI](https://github.com/DianaDorozhAI). [Лицензия MIT](LICENSE).

@@ -25,12 +25,13 @@ protocol.registerSchemesAsPrivileged([{
 }]);
 
 const profileOption = app.commandLine.getSwitchValue("user-data-dir");
-if (profileOption) {
-  const profile = path.resolve(profileOption);
-  fs.mkdirSync(profile, { recursive: true, mode: 0o700 });
-  app.setPath("userData", profile);
-  app.setPath("sessionData", profile);
-}
+// Use the original desktop storage directory so upgrades keep local data and sign-in.
+const profile = profileOption
+  ? path.resolve(profileOption)
+  : path.join(app.getPath("appData"), "queflow-desktop");
+fs.mkdirSync(profile, { recursive: true, mode: 0o700 });
+app.setPath("userData", profile);
+app.setPath("sessionData", profile);
 
 let window;
 let backend;
@@ -88,7 +89,7 @@ function startBackend(transportKey) {
       clearTimeout(timer);
       reject(new Error(`Local API stopped (${code})`));
       if (window && !quitting) {
-        dialog.showErrorBox("Queflow", "The local Queflow service stopped. Open Queflow again.");
+        dialog.showErrorBox("QueviFlow", "The local QueviFlow service stopped. Open QueviFlow again.");
         app.quit();
       }
     });
@@ -133,7 +134,7 @@ function installProtocol(api, transportKey) {
         outputHeaders.set("X-Content-Type-Options", "nosniff");
         return new Response(response.body, { status: response.status, headers: outputHeaders });
       } catch {
-        return new Response(JSON.stringify({ detail: "Queflow's local service is unavailable" }), {
+        return new Response(JSON.stringify({ detail: "QueviFlow's local service is unavailable" }), {
           status: 503,
           headers: { "Content-Type": "application/json" },
         });
@@ -166,7 +167,7 @@ function installProtocol(api, transportKey) {
 
 function openWorkspace() {
   window = new BrowserWindow({
-    title: "Queflow",
+    title: "QueviFlow",
     width: 1360,
     height: 900,
     minWidth: 700,
@@ -215,7 +216,7 @@ async function start() {
 function showStartError(error) {
   console.error(error);
   const log = path.join(app.getPath("userData"), "backend.log");
-  dialog.showErrorBox("Queflow", `Queflow could not start. Local service log:\n${log}`);
+  dialog.showErrorBox("QueviFlow", `QueviFlow could not start. Local service log:\n${log}`);
   app.quit();
 }
 

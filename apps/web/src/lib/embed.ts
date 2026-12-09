@@ -1,8 +1,8 @@
-// Embed support — lets another product (e.g. RIQ's "CRM" section) host Queflow
-// inside an <iframe> with no second login and no Queflow chrome.
+// Embed support — lets another product (e.g. RIQ's "CRM" section) host QueviFlow
+// inside an <iframe> with no second login and no QueviFlow chrome.
 //
 // The host renders `<iframe src=".../crm?embed=1&qf_token=<JWT>">`. The token is
-// a normal Queflow access token the host already obtained (e.g. its backend logs
+// a normal QueviFlow access token the host already obtained (e.g. its backend logs
 // in once against a service workspace and proxies it). We store it as the session
 // token and strip it from the URL so it doesn't linger in history. `?embed=1`
 // tells pages to hide their own top nav (the host provides the outer shell).

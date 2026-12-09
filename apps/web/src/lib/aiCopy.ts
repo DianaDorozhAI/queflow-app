@@ -3,7 +3,7 @@ export const aiCopy = {
     ai: "Модель ИИ", provider: "Подключение", model: "Модель", modelOverride: "Модель для агента",
     connected: "Подключение проверено", disconnected: "Модель ещё не подключена",
     connect: "Проверить и сохранить", apiKey: "Ключ OpenAI API", pairing: "Код подключения Codex",
-    unavailable: "Подключение моделей отключено на сервере QuickFlow.",
+    unavailable: "Подключение моделей отключено на сервере QueviFlow.",
     profiles: "Профили агентов", empty: "Создайте первый профиль, чтобы запускать агента из карточки задачи.",
     create: "Добавить агента", edit: "Редактировать", save: "Сохранить", cancel: "Отмена",
     newProfile: "Новый профиль агента", editProfile: "Редактировать профиль агента",

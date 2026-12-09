@@ -21,7 +21,7 @@ class LoginRequest(BaseModel):
 
 
 class EmbedSsoRequest(BaseModel):
-    """Trusted-host SSO: a host that already authenticated the user asks Queflow
+    """Trusted-host SSO: a host that already authenticated the user asks QueviFlow
     to provision/return a session for that identity (no password)."""
 
     workspace_name: str = Field(min_length=1, max_length=200)

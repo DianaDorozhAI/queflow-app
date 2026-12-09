@@ -1,4 +1,4 @@
-"""DEV-ONLY launcher: run the Queflow API on a local SQLite file — zero infra.
+"""DEV-ONLY launcher: run the QueviFlow API on a local SQLite file — zero infra.
 
 No Docker, no Postgres, no Redis. Reuses the exact SQLite-compat shims the test
 suite relies on (JSONB->JSON, postgresql.UUID->CHAR(36), a gen_random_uuid() UDF)
@@ -122,7 +122,7 @@ def main() -> None:
     # the SAME SQLite engine. Without this the MCP tools would fall back to
     # SessionLocal (Postgres) and fail in this no-Postgres dev mode.
     set_session_factory(session_factory)
-    print(f"Queflow DEV API (SQLite: apps/api/{_DB_FILE.lstrip('./')}) on http://localhost:8000")
+    print(f"QueviFlow DEV API (SQLite: apps/api/{_DB_FILE.lstrip('./')}) on http://localhost:8000")
     print("  REST + OpenAPI at /docs   |   MCP (Streamable HTTP) at /mcp/")
     uvicorn.run(app, host="127.0.0.1", port=8000, log_level="warning")
 

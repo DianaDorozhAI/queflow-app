@@ -1,12 +1,12 @@
-# Queflow
+# QueviFlow
 
 **English** · [Русский](README.ru.md)
 
 A self-hosted workspace for tasks shared by people and AI agents. Run an agent with an optional AI review, then accept the result or request changes.
 
-**[Open the website](https://dianadorozhai.github.io/queflow-app/)** · **[Download Queflow](https://github.com/DianaDorozhAI/queflow-app/releases/latest)** · [Install locally](#install-locally) · [Product Overview](docs/PRODUCT-OVERVIEW.md)
+**[Open the website](https://dianadorozhai.github.io/queviflow-app/)** · **[Download QueviFlow](https://github.com/DianaDorozhAI/queviflow-app/releases/latest)** · [Install locally](#install-locally) · [Product Overview](docs/PRODUCT-OVERVIEW.md)
 
-![Build and tests](https://github.com/DianaDorozhAI/queflow-app/actions/workflows/checks.yml/badge.svg)
+![Build and tests](https://github.com/DianaDorozhAI/queviflow-app/actions/workflows/checks.yml/badge.svg)
 
 ![Tasks view with fictional data](apps/web/public/landing/board.webp)
 
@@ -20,15 +20,15 @@ A self-hosted workspace for tasks shared by people and AI agents. Run an agent w
 
 ## Desktop app
 
-Download an installer from [GitHub Releases](https://github.com/DianaDorozhAI/queflow-app/releases/latest). Open Queflow from the Start menu or desktop shortcut on Windows, or from Applications on macOS. The desktop app starts its own local API and uses SQLite. See the [desktop installation guide](docs/INSTALL.md#desktop-app) for updates, platform requirements, and signing status.
+Download an installer from [GitHub Releases](https://github.com/DianaDorozhAI/queviflow-app/releases/latest). Open QueviFlow from the Start menu or desktop shortcut on Windows, or from Applications on macOS. The desktop app starts its own local API and uses SQLite. See the [desktop installation guide](docs/INSTALL.md#desktop-app) for updates, platform requirements, and signing status.
 
 ## Install locally
 
-Use Docker with the Compose plugin. Cloning the repository also requires Git. If you [download the release ZIP](https://github.com/DianaDorozhAI/queflow-app/releases/latest), extract it and start with the copy command.
+Use Docker with the Compose plugin. Cloning the repository also requires Git. If you [download the release ZIP](https://github.com/DianaDorozhAI/queviflow-app/releases/latest), extract it and start with the copy command.
 
 ```bash
-git clone https://github.com/DianaDorozhAI/queflow-app.git
-cd queflow-app
+git clone https://github.com/DianaDorozhAI/queviflow-app.git
+cd queviflow-app
 cp .env.example .env
 docker compose up --build
 ```
@@ -42,7 +42,7 @@ You can manage tasks without a model key. See the [install guide](docs/INSTALL.m
 - [Installation and development](docs/INSTALL.md)
 - [Install with an AI agent](docs/INSTALL-AGENT.md)
 - [Product Overview](docs/PRODUCT-OVERVIEW.md)
-- [Release notes and checksums](https://github.com/DianaDorozhAI/queflow-app/releases/latest)
+- [Release notes and checksums](https://github.com/DianaDorozhAI/queviflow-app/releases/latest)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 Early release. Created by [Diana / DianaDorozhAI](https://github.com/DianaDorozhAI). [MIT License](LICENSE).

@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Queflow Agent Runner — the official "agent side" for Queflow.
+"""QueviFlow Agent Runner — the official "agent side" for QueviFlow.
 
-Config-driven. Point it at a Queflow server and one or more **agent profiles**
+Config-driven. Point it at a QueviFlow server and one or more **agent profiles**
 (name, API key from env, a persona prompt, a working directory). For each agent
 it polls the agent's assigned tasks, claims one, does the work with a real
 Claude Code brain (`claude -p` + its tools), optionally runs an independent
-verification command, and reports progress/result back to Queflow.
+verification command, and reports progress/result back to QueviFlow.
 
     python queflow_agent.py --config agents.yaml --once   # one pass, then exit
     python queflow_agent.py --config agents.yaml          # poll forever
 
-Bring your own agent runtime (Claude Code on PATH) and your Queflow API keys
+Bring your own agent runtime (Claude Code on PATH) and your QueviFlow API keys
 (one per agent, supplied via environment variables named in the config). The
-agent's *skills and personality* live in the profile here — Queflow only holds
+agent's *skills and personality* live in the profile here — QueviFlow only holds
 the tasks, identity and activity log.
 
 Dependencies: PyYAML (+ standard library). Cross-platform (Windows/macOS/Linux).
@@ -60,7 +60,7 @@ def _call(url, method, path, *, api_key=None, body=None):
         except json.JSONDecodeError:
             return e.code, {"detail": raw}
     except (urllib.error.URLError, TimeoutError):
-        return 0, {"detail": "Queflow is unreachable"}
+        return 0, {"detail": "QueviFlow is unreachable"}
 
 
 def run_claude(prompt: str, workdir: Path, timeout: int = 1200) -> str:
@@ -171,7 +171,7 @@ def load_agents(config: dict) -> list[dict]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Queflow agent runner")
+    ap = argparse.ArgumentParser(description="QueviFlow agent runner")
     ap.add_argument("--config", default="agents.yaml")
     ap.add_argument("--once", action="store_true", help="process one pass then exit")
     args = ap.parse_args()
@@ -183,7 +183,7 @@ def main() -> None:
     if not agents:
         print("No runnable agents (missing keys). Exiting.")
         sys.exit(1)
-    print(f"Queflow agent runner → {url}  | agents: {[a['name'] for a in agents]}  | once={args.once}")
+    print(f"QueviFlow agent runner → {url}  | agents: {[a['name'] for a in agents]}  | once={args.once}")
 
     while True:
         for agent in agents:

@@ -1,5 +1,5 @@
 /**
- * Lightweight i18n for Queflow — no external i18n library.
+ * Lightweight i18n for QueviFlow — no external i18n library.
  *
  * Exports:
  *  - LanguageProvider  — wraps the app; reads/persists locale from localStorage

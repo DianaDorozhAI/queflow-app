@@ -3,7 +3,7 @@ export function WorkspaceBrand({ light = false }: { light?: boolean }) {
   return (
     <span className="qf-wordmark">
       <img src={`${import.meta.env.BASE_URL}${mark}`} width="27" height="27" alt="" />
-      Queflow
+      QueviFlow
     </span>
   );
 }

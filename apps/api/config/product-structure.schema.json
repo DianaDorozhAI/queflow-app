@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://queflow.dev/schemas/product-structure.schema.json",
-  "title": "Queflow Product Structure",
-  "description": "Declarative configuration that makes Queflow product-aware: a named area tree plus typed task-type forms. One file per product. Field values are stored as typed attributes, not free text.",
+  "title": "QueviFlow Product Structure",
+  "description": "Declarative configuration that makes QueviFlow product-aware: a named area tree plus typed task-type forms. One file per product. Field values are stored as typed attributes, not free text.",
   "type": "object",
   "required": ["product", "task_types"],
   "additionalProperties": false,

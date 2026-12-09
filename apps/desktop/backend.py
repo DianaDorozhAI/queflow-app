@@ -23,7 +23,7 @@ def migrate(database: Path) -> None:
     with closing(sqlite3.connect(database)) as conn:
         version = conn.execute("PRAGMA user_version").fetchone()[0]
         if version > len(MIGRATIONS):
-            raise RuntimeError("This workspace requires a newer version of Queflow.")
+            raise RuntimeError("This workspace requires a newer version of QueviFlow.")
         conn.execute("PRAGMA foreign_keys=ON")
         conn.execute("PRAGMA journal_mode=WAL")
         for number, filename in enumerate(MIGRATIONS[version:], start=version + 1):

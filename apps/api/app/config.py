@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     access_token_ttl_minutes: int = 60 * 24
 
     # Embed SSO — shared secret that lets a trusted host (e.g. RIQ) mint a
-    # Queflow session for one of its already-authenticated users, with no
+    # QueviFlow session for one of its already-authenticated users, with no
     # password. Unset -> the /auth/embed-sso endpoint is disabled (503).
     # Env: QUEFLOW_EMBED_SECRET. Never sent to the browser; the host proxies it.
     embed_secret: str | None = None

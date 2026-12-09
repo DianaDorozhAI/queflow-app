@@ -90,14 +90,14 @@ jobs:
           $install = Join-Path $env:LOCALAPPDATA 'Programs\Queflow'
           $exe = Join-Path $install 'Queflow.exe'
           function Install-Queflow($folder) {
-            $setup = Get-ChildItem $folder -Filter 'Queflow-*.exe'
+            $setup = Get-ChildItem $folder -Filter 'QueviFlow-*.exe'
             $result = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
             if ($result.ExitCode -ne 0) { throw "Installer exit code $($result.ExitCode)" }
           }
           Install-Queflow 'dist/upgrade-from'
           $startMenu = [Environment]::GetFolderPath('Programs')
           $desktop = [Environment]::GetFolderPath('DesktopDirectory')
-          $links = @((Join-Path $startMenu 'Queflow.lnk'), (Join-Path $desktop 'Queflow.lnk'))
+          $links = @((Join-Path $startMenu 'QueviFlow.lnk'), (Join-Path $desktop 'QueviFlow.lnk'))
           $shell = New-Object -ComObject WScript.Shell
           foreach ($link in $links) {
             if (!(Test-Path $link) -or $shell.CreateShortcut($link).TargetPath -ne $exe) {
@@ -115,26 +115,26 @@ jobs:
         working-directory: apps/desktop
         run: |
           mount="$RUNNER_TEMP/Queflow disk"
-          install="$RUNNER_TEMP/Applications/Queflow.app"
+          install="$RUNNER_TEMP/Applications/QueviFlow.app"
           profile="$RUNNER_TEMP/Queflow smoke profile"
-          exe="$install/Contents/MacOS/Queflow"
+          exe="$install/Contents/MacOS/QueviFlow"
           mkdir -p "$mount" "$(dirname "$install")"
           install_from_dmg() {
             local dmg="$1"
             hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
             if [[ -d "$install" ]]; then mv "$install" "$install.previous"; fi
-            ditto "$mount/Queflow.app" "$install"
+            ditto "$mount/QueviFlow.app" "$install"
             hdiutil detach "$mount"
             codesign --verify --deep --strict "$install"
             file "$exe" "$install/Contents/Resources/backend/queflow-api"
           }
-          install_from_dmg dist/upgrade-from/Queflow-*.dmg
+          install_from_dmg dist/upgrade-from/QueviFlow-*.dmg
           DEBUG=pw:browser node smoke.cjs "$exe" "$profile" "$QUEFLOW_SMOKE_PREVIOUS" seed
-          install_from_dmg dist/installers/Queflow-*.dmg
+          install_from_dmg dist/installers/QueviFlow-*.dmg
           DEBUG=pw:browser node smoke.cjs "$exe" "$profile" "$QUEFLOW_SMOKE_CURRENT" verify
       - uses: actions/upload-artifact@v4
         with:
           name: queflow-${{ matrix.target }}-${{ matrix.architecture }}
-          path: apps/desktop/dist/installers/Queflow-*.${{ matrix.extension }}
+          path: apps/desktop/dist/installers/QueviFlow-*.${{ matrix.extension }}
           if-no-files-found: error
           compression-level: 0

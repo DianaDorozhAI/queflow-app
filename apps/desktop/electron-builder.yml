@@ -1,6 +1,6 @@
 appId: io.github.dianadorozhai.queflow
-productName: Queflow
-artifactName: Queflow-${version}-${os}-${arch}.${ext}
+productName: QueviFlow
+artifactName: QueviFlow-${version}-${os}-${arch}.${ext}
 files:
   - main.cjs
 extraResources:
@@ -15,10 +15,13 @@ extraResources:
 directories:
   output: dist/installers
 win:
+  # Keep the existing install directory and executable for Windows upgrades.
+  executableName: Queflow
   target: nsis
   icon: build/icon.ico
   signAndEditExecutable: true
 nsis:
+  shortcutName: QueviFlow
   oneClick: false
   perMachine: false
   allowElevation: false
@@ -35,4 +38,4 @@ mac:
   hardenedRuntime: false
   notarize: false
   extendInfo:
-    NSMicrophoneUsageDescription: Queflow uses the microphone to record voice comments.
+    NSMicrophoneUsageDescription: QueviFlow uses the microphone to record voice comments.

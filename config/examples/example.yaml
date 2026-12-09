@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../product-structure.schema.json
 #
-# Queflow product-structure example — a fictional SaaS analytics product.
+# QueviFlow product-structure example — a fictional SaaS analytics product.
 # Copy this, rename your levels, list your areas, and tailor the task types.
 # This is what makes task creation "product-aware": pick a type, pick the area,
 # and the right structured fields appear. Adapt freely for any product.

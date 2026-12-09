@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          stem="Queflow-${VERSION_TAG#v}"
+          stem="QueviFlow-${VERSION_TAG#v}"
           git archive --prefix="$stem/" --format=zip -o "release/$stem.zip" HEAD
           cd release
           test "$(find . -maxdepth 1 -name '*.exe' | wc -l)" = '1'

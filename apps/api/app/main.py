@@ -1,4 +1,4 @@
-"""Queflow API entrypoint."""
+"""QueviFlow API entrypoint."""
 
 import asyncio
 import logging
@@ -65,7 +65,7 @@ async def _reseed_stale_workspaces() -> None:
 
 
 def create_app() -> FastAPI:
-    """Build the Queflow ASGI app: REST routers + the MCP server, one process.
+    """Build the QueviFlow ASGI app: REST routers + the MCP server, one process.
 
     A factory (rather than module-level wiring) because the MCP Streamable-HTTP
     sub-app owns a session manager whose ``.run()`` may fire only once per
@@ -113,7 +113,7 @@ def create_app() -> FastAPI:
         await engine.dispose()
 
     app = FastAPI(
-        title="Queflow API",
+        title="QueviFlow API",
         version=__version__,
         summary="Agent-native task & CRM platform",
         lifespan=lifespan,

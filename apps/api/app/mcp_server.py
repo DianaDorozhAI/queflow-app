@@ -1,10 +1,10 @@
-"""Queflow MCP server — the agent task lifecycle exposed as MCP tools.
+"""QueviFlow MCP server — the agent task lifecycle exposed as MCP tools.
 
 MCP-native agents (Claude Code / the Claude Agent SDK) connect here directly and
-see their Queflow work as tools, with no runner glue. This module is a **thin
+see their QueviFlow work as tools, with no runner glue. This module is a **thin
 wrapper** over the existing service layer (``app.services.agent_dispatch`` +
 ``app.services.agent_keys``) — it must not duplicate domain logic. Every tool is
-scoped to the calling agent, resolved from its Queflow API key, with the *same*
+scoped to the calling agent, resolved from its QueviFlow API key, with the *same*
 authorization as the REST agent API (an agent may only see/act on tasks assigned
 to it within its own workspace).
 
@@ -86,7 +86,7 @@ async def _open_session() -> AsyncIterator[AsyncSession]:
 
 # --- Auth: resolve the calling agent from the request headers ---------------
 def _extract_raw_key() -> str | None:
-    """Pull the Queflow API key from the active HTTP request.
+    """Pull the QueviFlow API key from the active HTTP request.
 
     Accepts ``X-API-Key: qf_...`` (preferred) or ``Authorization: Bearer qf_...``.
     ``get_http_headers`` lower-cases names and returns ``{}`` when there is no
@@ -114,7 +114,7 @@ async def _current_agent(session: AsyncSession) -> Member:
     raw_key = _extract_raw_key()
     if not raw_key:
         raise ToolError(
-            "Missing API key. Send your Queflow agent key as the 'X-API-Key' "
+            "Missing API key. Send your QueviFlow agent key as the 'X-API-Key' "
             "header (or 'Authorization: Bearer qf_...')."
         )
     agent = await authenticate_key(session, raw_key)
@@ -132,9 +132,9 @@ def _as_tool_error(exc: HTTPException) -> ToolError:
 
 # --- The MCP server + tools -------------------------------------------------
 mcp: FastMCP = FastMCP(
-    name="Queflow",
+    name="QueviFlow",
     instructions=(
-        "Queflow task queue for the authenticated agent. Start with "
+        "QueviFlow task queue for the authenticated agent. Start with "
         "`list_my_tasks` to see assigned work, `get_task` for full context, then "
         "`claim_task` before reporting any progress. Use `post_progress` for "
         "updates, `ask_question` when you need a human decision, `report_blocker` "

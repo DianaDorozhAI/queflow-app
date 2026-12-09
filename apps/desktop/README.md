@@ -1,4 +1,4 @@
-# Queflow desktop builds
+# QueviFlow desktop builds
 
 Use a native Windows x64, macOS Apple Silicon, or macOS Intel environment with Python 3.13 and Node.js 24.
 

@@ -1,4 +1,4 @@
-"""Build the public Queflow walkthrough from the app's landing assets."""
+"""Build the public QueviFlow walkthrough from the app's landing assets."""
 
 from pathlib import Path
 import re
@@ -25,9 +25,9 @@ def build(destination: Path, repository_url: str) -> None:
     html = (landing / "index.html").read_text(encoding="utf-8")
     installer = f"{repository_url}/releases/download/v{DESKTOP_VERSION}/Queflow-{DESKTOP_VERSION}"
     html = replace_section(html, "public-install", f"""
-    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Install">Установите</span><br><span data-en="Queflow">Queflow</span></h2></div>
+    <div class="m-notch"><h2 class="m-text-2" data-8b-motion="stretch"><span data-en="Install">Установите</span><br><span data-en="QueviFlow">QueviFlow</span></h2></div>
     <div class="ct-body l-panel__body ct-downloads">
-      <p class="ct-lead m-text-5" data-en="Choose an installer for your computer. Queflow opens in its own window, and tasks and CRM work offline.">Выберите установщик для&nbsp;своего компьютера. Queflow открывается в&nbsp;отдельном окне, задачи и&nbsp;CRM работают без&nbsp;интернета.</p>
+      <p class="ct-lead m-text-5" data-en="Choose an installer for your computer. QueviFlow opens in its own window, and tasks and CRM work offline.">Выберите установщик для&nbsp;своего компьютера. QueviFlow открывается в&nbsp;отдельном окне, задачи и&nbsp;CRM работают без&nbsp;интернета.</p>
       <div class="ct-actions">
         <a class="m-btn" href="{installer}-win-x64.exe"><span class="m-btn__label" data-en="Download for Windows (x64)">Скачать для&nbsp;Windows (x64)</span></a>
         <a class="m-btn" href="{installer}-mac-arm64.dmg"><span class="m-btn__label" data-en="Download for macOS (Apple Silicon)">Скачать для&nbsp;macOS (Apple Silicon)</span></a>
@@ -41,9 +41,9 @@ def build(destination: Path, repository_url: str) -> None:
     <nav aria-label="Нижняя навигация" data-en-label="Footer navigation">
       <a href="#coaches" data-en="Example task with review">Пример задачи с&nbsp;проверкой</a>
       <a href="#disciplines" data-en="Tools for your team">Рабочие инструменты</a>
-      <a href="#app" data-en="Inside Queflow">Загляните в&nbsp;Queflow</a>
+      <a href="#app" data-en="Inside QueviFlow">Загляните в&nbsp;QueviFlow</a>
       <a href="#faq" data-en="Before you start">Перед стартом</a>
-      <a href="#contact" data-en="Install Queflow">Установите Queflow</a>
+      <a href="#contact" data-en="Install QueviFlow">Установите QueviFlow</a>
     </nav>
     """)
     html = html.replace("</head>", """<style>

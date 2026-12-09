@@ -133,7 +133,7 @@ async def login(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is disabled")
 
     # Self-heal: apply the current product config to this member's workspace when
-    # stale, so a DIRECT Queflow login (not just the RIQ embed) also picks up the
+    # stale, so a DIRECT QueviFlow login (not just the RIQ embed) also picks up the
     # RU structure / config changes.
     await _ensure_workspace_config(session, member.workspace_id, created=False)
 
@@ -149,7 +149,7 @@ async def embed_sso(
 ) -> TokenResponse:
     """Trusted-host single sign-on. A host (e.g. RIQ) that has already
     authenticated the user calls this server-to-server with the shared
-    ``QUEFLOW_EMBED_SECRET`` to obtain a Queflow session — find-or-create the
+    ``QUEFLOW_EMBED_SECRET`` to obtain a QueviFlow session — find-or-create the
     workspace and an active, passwordless member for that identity. Designed so
     the host can drop the token into ``<iframe src=...?qf_token=>`` with no
     second login. NEVER call from the browser (it would leak the secret)."""

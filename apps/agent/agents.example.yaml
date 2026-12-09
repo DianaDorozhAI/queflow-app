@@ -1,9 +1,9 @@
-# Queflow agent runner — example profiles. Copy to `agents.yaml` and edit.
+# QueviFlow agent runner — example profiles. Copy to `agents.yaml` and edit.
 #
-# Each agent's IDENTITY in Queflow is its API key (issued in the Agents UI),
+# Each agent's IDENTITY in QueviFlow is its API key (issued in the Agents UI),
 # supplied here via an environment variable name — NEVER hardcode the key.
 # The agent's SKILLS and PERSONALITY live in `persona` below (this is the
-# "runtime", not Queflow). Bring your own Claude Code on PATH.
+# "runtime", not QueviFlow). Bring your own Claude Code on PATH.
 
 queflow_url: http://localhost:8000
 poll_interval_seconds: 15
@@ -18,7 +18,7 @@ agents:
       Python (FastAPI / SQLAlchemy / asyncio) с тестами. Действуешь автономно и
       аккуратно: не трогаешь то, о чём не просили; добиваешься зелёных тестов.
 
-  # Add more agents — each with its own Queflow key, workdir and persona:
+  # Add more agents — each with its own QueviFlow key, workdir and persona:
   # - name: "Ника"
   #   api_key_env: NIKA_QUEFLOW_KEY
   #   workdir: ./agent-workspace/nika

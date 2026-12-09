@@ -1,8 +1,8 @@
 {
   "name": "queflow-desktop",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
-  "description": "Queflow desktop workspace",
+  "description": "QueviFlow desktop workspace",
   "author": "DianaDorozhAI",
   "main": "main.cjs",
   "scripts": {

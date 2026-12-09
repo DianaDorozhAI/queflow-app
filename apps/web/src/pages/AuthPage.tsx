@@ -91,7 +91,7 @@ export function AuthPage() {
       } else if (err instanceof ApiError) {
         setError(err.message);
       } else if (err instanceof TypeError) {
-        setError(ru ? "Сервер Queflow недоступен. Попробуйте ещё раз." : "Queflow is unreachable. Try again.");
+        setError(ru ? "Сервер QueviFlow недоступен. Попробуйте ещё раз." : "QueviFlow is unreachable. Try again.");
       } else {
         setError(t("auth.unexpectedError"));
       }
@@ -107,14 +107,14 @@ export function AuthPage() {
           <Link
             to={desktop ? "/auth" : "/landing"}
             className="qf-auth-brand"
-            aria-label={desktop ? "Queflow" : ru ? "На главную Queflow" : "Queflow home"}
+            aria-label={desktop ? "QueviFlow" : ru ? "На главную QueviFlow" : "QueviFlow home"}
           >
             <WorkspaceBrand light />
           </Link>
           <div className="qf-auth-header-actions">
             {!desktop && (
               <Link to="/landing" className="qf-auth-back">
-                {ru ? "О продукте" : "About Queflow"}<span aria-hidden="true">↗</span>
+                {ru ? "О продукте" : "About QueviFlow"}<span aria-hidden="true">↗</span>
               </Link>
             )}
             <LangSwitcher />
@@ -152,7 +152,7 @@ export function AuthPage() {
 
         <form onSubmit={handleSubmit} aria-busy={submitting}>
           <h1 id="queflow-auth-title" className="qf-auth-title">
-            {signingUp ? (ru ? "Новое рабочее пространство" : "New workspace") : (ru ? "Вход в Queflow" : "Sign in to Queflow")}
+            {signingUp ? (ru ? "Новое рабочее пространство" : "New workspace") : (ru ? "Вход в QueviFlow" : "Sign in to QueviFlow")}
           </h1>
           <div className="qf-auth-fields">
             {signingUp && (

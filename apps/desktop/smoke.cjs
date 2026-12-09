@@ -7,7 +7,7 @@ const { _electron } = require("playwright-core");
 const [, , executablePath, profile, expectedVersion, stage] = process.argv;
 const taskTitle = "Verify retained desktop task";
 const companyName = "Desktop smoke company";
-const attachmentBody = "Queflow desktop attachment\n\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430";
+const attachmentBody = "QueviFlow desktop attachment\n\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430";
 
 async function request(page, route, payload, attachment) {
   const result = await page.evaluate(async ({ route, payload, attachment }) => {
