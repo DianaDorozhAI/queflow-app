@@ -306,8 +306,8 @@
   #contact .ct-shade { position: absolute; inset: -2px; background: var(--color-6); clip-path: inset(0% 100% 100% 0% round 26px); }
   #contact > .m-notch, #contact .ct-body { position: relative; z-index: 1; }
   #contact .ct-body {
-    display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center;
-    max-width: 68rem; margin: clamp(24px, 3.2vw, 42px) auto 0;
+    display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); align-items: center;
+    margin-top: clamp(24px, 3.2vw, 42px);
     gap: clamp(22px, 3.3vw, 48px); padding-bottom: clamp(18px, 2.6vw, 34px);
   }
   #contact .ct-lead { max-width: 34ch; }
@@ -316,7 +316,7 @@
   #contact .ct-social { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 24px; }
   #contact .ct-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
   #contact .ct-tab { z-index: 1; --m-notch-h: 76px; width: clamp(240px, 24vw, 320px); }
-  #contact .ct-flow { width: min(100%, 29rem); justify-self: center; }
+  #contact .ct-flow { width: min(100%, clamp(24rem, 39vw, 34rem)); justify-self: center; }
   #contact .ct-flow > svg { display: block; width: 100%; height: auto; }
   #contact .ct-flow-frame { fill: var(--color-5); stroke: color-mix(in srgb, var(--color-1) 28%, transparent); }
   #contact .ct-flow-dot { fill: color-mix(in srgb, var(--color-1) 22%, transparent); }
