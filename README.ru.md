@@ -4,7 +4,7 @@
 
 QueviFlow — рабочее пространство для людей и ИИ-агентов. Запустите агента, при желании добавьте ИИ-проверку, затем примите результат или верните его на доработку.
 
-**[Открыть сайт](https://dianadorozhai.github.io/queviflow-app/)** · **[Скачать QueviFlow](https://github.com/DianaDorozhAI/queviflow-app/releases/latest)** · [Установить локально](#установка) · [Как устроен продукт](docs/PRODUCT-OVERVIEW.md)
+**[Открыть сайт](https://queviflow.ru/)** · **[Скачать QueviFlow](https://github.com/DianaDorozhAI/queviflow-app/releases/latest)** · [Установить локально](#установка) · [Как устроен продукт](docs/PRODUCT-OVERVIEW.md)
 
 ![Сборка и тесты](https://github.com/DianaDorozhAI/queviflow-app/actions/workflows/checks.yml/badge.svg)
 

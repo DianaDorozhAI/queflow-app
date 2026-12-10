@@ -4,7 +4,7 @@
 
 A self-hosted workspace for tasks shared by people and AI agents. Run an agent with an optional AI review, then accept the result or request changes.
 
-**[Open the website](https://dianadorozhai.github.io/queviflow-app/)** · **[Download QueviFlow](https://github.com/DianaDorozhAI/queviflow-app/releases/latest)** · [Install locally](#install-locally) · [Product Overview](docs/PRODUCT-OVERVIEW.md)
+**[Open the website](https://queviflow.ru/)** · **[Download QueviFlow](https://github.com/DianaDorozhAI/queviflow-app/releases/latest)** · [Install locally](#install-locally) · [Product Overview](docs/PRODUCT-OVERVIEW.md)
 
 ![Build and tests](https://github.com/DianaDorozhAI/queviflow-app/actions/workflows/checks.yml/badge.svg)
 
