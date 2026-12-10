@@ -22,6 +22,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - run: python3 scripts/build_pages.py "${RUNNER_TEMP}/queflow-site" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+        env:
+          QUEVIFLOW_PUBLIC_SELLER_CONTACTS: ${{ secrets.QUEVIFLOW_PUBLIC_SELLER_CONTACTS }}
       - uses: actions/upload-pages-artifact@v3
         id: upload
         with:

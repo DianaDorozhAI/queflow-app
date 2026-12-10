@@ -1,10 +1,12 @@
 """Build the public QueviFlow walkthrough from the app's landing assets."""
 
 from html import escape
+import json
 import os
 from pathlib import Path
 import re
 import shutil
+from string import Template
 import sys
 from urllib.parse import urlsplit
 
@@ -25,6 +27,19 @@ def build(destination: Path, repository_url: str) -> None:
     public = root / "apps" / "web" / "public"
     landing = public / "landing"
 
+    offer_html = None
+    offer_link = ""
+    seller_json = os.getenv("QUEVIFLOW_PUBLIC_SELLER_CONTACTS", "").strip()
+    if seller_json:
+        seller = json.loads(seller_json)
+        fields = ("full_name", "inn", "email", "phone", "mailing_address")
+        contacts = {field: seller[field].strip() for field in fields}
+        if not all(contacts.values()):
+            raise ValueError("All seller contact fields are required for the public offer")
+        template = Template((root / "scripts" / "queviflow_offer.html").read_text(encoding="utf-8"))
+        offer_html = template.substitute({key: escape(value) for key, value in contacts.items()})
+        offer_link = '<a href="offer.html" data-en="Terms and seller details (RU)">Оферта и&nbsp;реквизиты</a>'
+
     html = (landing / "index.html").read_text(encoding="utf-8")
     has_checkout = False
     for period in ("month", "year"):
@@ -42,6 +57,8 @@ def build(destination: Path, repository_url: str) -> None:
         html = replace_section(html, "public-plus-action", """
         <button type="button" class="m-btn" id="pr-order-open" aria-haspopup="dialog"><span class="m-btn__label" data-en="Buy Plus">Оплатить тариф</span></button>
         """)
+        if offer_link:
+            html = html.replace('<a id="pr-order-pay"', f'<p>{offer_link}</p>\n      <a id="pr-order-pay"', 1)
     installer = f"{repository_url}/releases/download/v{DESKTOP_VERSION}/QueviFlow-{DESKTOP_VERSION}"
     html = replace_section(html, "public-install-heading", """
     <div class="m-notch"><h2 class="m-text-2"><span data-en="Install">Установите</span><br><span data-en="QueviFlow">QueviFlow</span></h2></div>
@@ -64,11 +81,12 @@ def build(destination: Path, repository_url: str) -> None:
       <a href="{installer}.zip"><span data-en="Docker Compose bundle">Архив для&nbsp;Docker Compose</span><span aria-hidden="true">↓</span></a>
     </nav>
     """)
-    html = replace_section(html, "public-footer", """
+    html = replace_section(html, "public-footer", f"""
     <nav aria-label="Нижняя навигация" data-en-label="Footer navigation">
       <a href="#main" data-en="Back to top">Наверх</a>
       <a href="#pricing" data-en="Pricing">Тарифы</a>
       <a href="#contact" data-en="Install QueviFlow">Установите QueviFlow</a>
+      {offer_link}
     </nav>
     """)
     html = html.replace("</head>", """<style>
@@ -107,6 +125,8 @@ def build(destination: Path, repository_url: str) -> None:
     shutil.copyfile(public / "queflow-mark.png", destination / "queflow-mark.png")
     shutil.copyfile(root / "LICENSE", destination / "LICENSE.txt")
     (destination / "index.html").write_text(html, encoding="utf-8")
+    if offer_html is not None:
+        (destination / "offer.html").write_text(offer_html, encoding="utf-8")
     (destination / ".nojekyll").touch()
 
 
