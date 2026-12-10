@@ -1,0 +1,23 @@
+[Unit]
+Description=QueviFlow Plus checkout
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=queviflow-billing
+StateDirectoryMode=0700
+UMask=0077
+EnvironmentFile=/etc/queviflow/billing.env
+Environment=QUEVIFLOW_BILLING_DATABASE=/var/lib/queviflow-billing/orders.sqlite3
+ExecStart=/opt/queviflow/billing-venv/bin/uvicorn app.billing:from_env --factory --host 127.0.0.1 --port 8493 --no-access-log
+Restart=on-failure
+RestartSec=5s
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

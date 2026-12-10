@@ -1,9 +1,8 @@
 """Standalone QueviFlow Plus checkout.
 
-Run with `uvicorn app.billing:from_env --factory --no-access-log` behind HTTPS.
-Keep QUEVIFLOW_BILLING_DATABASE on a private persistent volume. Order paths are
-private lookup links, so the proxy must also omit them from request logs.
-Only the license verification public key goes into distributable app builds.
+The deployment files in config/billing keep the checkout and order database
+separate from customer installations. Order paths are private lookup links,
+so both the checkout and the proxy omit them from access logs.
 """
 
 import os
