@@ -82,10 +82,21 @@ jobs:
           TARGET: ${{ matrix.target }}
           ARCH: ${{ matrix.architecture }}
           EXT: ${{ matrix.extension }}
+          GITHUB_APP_CLIENT_ID: ${{ vars.QUEFLOW_GITHUB_CLIENT_ID }}
+          LICENSE_PUBLIC_KEY: ${{ vars.QUEFLOW_GITHUB_LICENSE_PUBLIC_KEY }}
         run: |
           set -euo pipefail
           current="$(node -p "require('./package.json').version")"
-          npm run dist -- --"$TARGET" --"$ARCH"
+          metadata=()
+          if [[ -n "$GITHUB_APP_CLIENT_ID" ]]; then
+            [[ "$GITHUB_APP_CLIENT_ID" =~ ^[a-zA-Z0-9]+$ ]]
+            metadata+=("--config.extraMetadata.githubClientId=$GITHUB_APP_CLIENT_ID")
+          fi
+          if [[ -n "$LICENSE_PUBLIC_KEY" ]]; then
+            [[ "$LICENSE_PUBLIC_KEY" =~ ^[a-zA-Z0-9_-]{43}$ ]]
+            metadata+=("--config.extraMetadata.githubLicensePublicKey=$LICENSE_PUBLIC_KEY")
+          fi
+          npm run dist -- --"$TARGET" --"$ARCH" "${metadata[@]}"
           if [[ -n "$UPGRADE_FROM" ]]; then
             [[ "$UPGRADE_FROM" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
             [[ "$UPGRADE_FROM" != "$current" ]]
@@ -112,7 +123,7 @@ jobs:
           else
             previous="${current}-test.1"
             npm version "$previous" --no-git-tag-version --ignore-scripts >/dev/null
-            npm run dist -- --"$TARGET" --"$ARCH" --config.directories.output=dist/upgrade-from
+            npm run dist -- --"$TARGET" --"$ARCH" "${metadata[@]}" --config.directories.output=dist/upgrade-from
             git restore -- package.json package-lock.json
           fi
           echo "QUEFLOW_SMOKE_CURRENT=$current" >> "$GITHUB_ENV"

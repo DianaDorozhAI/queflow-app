@@ -742,7 +742,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         <label><input type="radio" name="billing-period" value="month" checked><span data-en="One month">Месяц</span><strong data-en="490 RUB">490&nbsp;₽</strong></label>
         <label><input type="radio" name="billing-period" value="year"><span data-en="One year">Год</span><strong data-en="4,900 RUB">4&nbsp;900&nbsp;₽</strong><small data-en="One payment. Save 980 RUB.">Один платёж. Экономия 980&nbsp;₽.</small></label>
       </fieldset>
-      <p id="pr-order-note"><span id="pr-order-unavailable" data-en="Payments for this period are not available yet.">Оплата за&nbsp;этот период пока недоступна.</span><span id="pr-order-live" hidden data-en="Pay on YooKassa. Use your payment email and the license code to activate your team's Plus plan.">Оплатите тариф на&nbsp;странице ЮKassa. Для&nbsp;активации укажите почту, с&nbsp;которой оплатили тариф, и&nbsp;код лицензии.</span></p>
+      <p id="pr-order-note"><span id="pr-order-unavailable" data-en="Payments for this period are not available yet.">Оплата за&nbsp;этот период пока недоступна.</span><span id="pr-order-live" hidden data-en="Have your team ID ready. You can find it in the plan menu in QueviFlow.">Подготовьте код команды. Он находится в&nbsp;меню тарифа в&nbsp;QueviFlow.</span></p>
       <a id="pr-order-pay" class="m-btn pr-pay" hidden><span class="m-btn__label" data-en="Continue to payment">Перейти к&nbsp;оплате</span></a>
       <form method="dialog"><button class="m-link" autofocus><span class="m-link__label" data-en="Back to pricing">К&nbsp;тарифам</span></button></form>
     </dialog>
@@ -885,8 +885,13 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   const live = document.getElementById('pr-order-live');
   const selectPeriod = () => {
     const url = order.querySelector('input:checked').dataset.checkout;
-    if (url) pay.href = url;
-    else pay.removeAttribute('href');
+    if (url) {
+      const checkout = new URL(url);
+      checkout.searchParams.set('lang', document.documentElement.lang === 'en' ? 'en' : 'ru');
+      pay.href = checkout;
+    } else {
+      pay.removeAttribute('href');
+    }
     pay.hidden = live.hidden = !url;
     unavailable.hidden = Boolean(url);
   };

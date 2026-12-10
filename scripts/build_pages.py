@@ -8,7 +8,7 @@ import re
 import shutil
 from string import Template
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 
 DESKTOP_VERSION = "0.5.0"
@@ -41,24 +41,23 @@ def build(destination: Path, repository_url: str) -> None:
         offer_link = '<a href="offer.html" data-en="Terms and seller details (RU)">Оферта и&nbsp;реквизиты</a>'
 
     html = (landing / "index.html").read_text(encoding="utf-8")
-    has_checkout = False
-    for period in ("month", "year"):
-        link = os.getenv(f"QUEFLOW_YOOKASSA_{period.upper()}_URL", "").strip()
-        if not link:
-            continue
-        parsed = urlsplit(link)
-        if (parsed.scheme != "https" or parsed.hostname not in {"yookassa.ru", "yoomoney.ru"}
-                or parsed.username or parsed.password or parsed.port not in (443, None) or parsed.path in ("", "/")):
-            raise ValueError(f"Expected a hosted YooKassa checkout URL for the {period} plan")
-        marker = f'name="billing-period" value="{period}"'
-        html = html.replace(marker, f'{marker} data-checkout="{escape(link, quote=True)}"', 1)
-        has_checkout = True
-    if has_checkout:
+    checkout_origin = os.getenv("QUEVIFLOW_BILLING_ORIGIN", "").strip().rstrip("/")
+    if checkout_origin:
+        parsed = urlsplit(checkout_origin)
+        if (parsed.scheme != "https" or not parsed.hostname
+                or not parsed.hostname.endswith(".queviflow.ru")
+                or checkout_origin != f"https://{parsed.hostname}"):
+            raise ValueError("The checkout must use a dedicated HTTPS subdomain of queviflow.ru")
+        if offer_html is None:
+            raise ValueError("The public offer is required before enabling checkout")
+        for period in ("month", "year"):
+            link = f"{checkout_origin}/buy?{urlencode({'period': period})}"
+            marker = f'name="billing-period" value="{period}"'
+            html = html.replace(marker, f'{marker} data-checkout="{escape(link, quote=True)}"', 1)
         html = replace_section(html, "public-plus-action", """
         <button type="button" class="m-btn" id="pr-order-open" aria-haspopup="dialog"><span class="m-btn__label" data-en="Buy Plus">Оплатить тариф</span></button>
         """)
-        if offer_link:
-            html = html.replace('<a id="pr-order-pay"', f'<p>{offer_link}</p>\n      <a id="pr-order-pay"', 1)
+        html = html.replace('<a id="pr-order-pay"', f'<p>{offer_link}</p>\n      <a id="pr-order-pay"', 1)
     installer = f"{repository_url}/releases/download/v{DESKTOP_VERSION}/QueviFlow-{DESKTOP_VERSION}"
     html = replace_section(html, "public-install-heading", """
     <div class="m-notch"><h2 class="m-text-2"><span data-en="Install">Установите</span><br><span data-en="QueviFlow">QueviFlow</span></h2></div>

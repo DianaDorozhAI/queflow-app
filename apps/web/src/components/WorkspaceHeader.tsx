@@ -48,14 +48,17 @@ function WorkspacePlan({ memberId }: { memberId: string }) {
       <div className="absolute left-0 top-full z-[65] mt-2 w-72 max-w-[85vw] space-y-3 rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-lg">
         <p className="font-semibold">{planName}</p>
         {endDate && <p>{ru ? "Оплачен до\u00a0" : "Paid until "}{endDate}</p>}
-        {!plan.licensed && <a className="font-medium underline" href="/landing/index.html#pricing">{ru ? "Посмотреть тарифы" : "See pricing"}</a>}
+        {!plan.licensed && <a className="font-medium underline" href="https://queviflow.ru/#pricing" target="_blank" rel="noreferrer">{ru ? "Посмотреть тарифы" : "See pricing"}</a>}
+        <label className="block text-xs font-medium">{ru ? "Код команды" : "Team ID"}
+          <input className="mt-1 w-full rounded-md border border-gray-300 p-2" value={plan.team_id} readOnly onFocus={(event) => event.currentTarget.select()} />
+        </label>
         <details>
           <summary className="cursor-pointer font-medium">{ru ? "Активировать лицензию" : "Activate a license"}</summary>
           <form className="mt-3 space-y-3" onSubmit={(event) => { event.preventDefault(); activation.mutate(); }}>
             <label className="block text-xs font-medium">{ru ? "Почта, указанная при\u00a0оплате" : "Email used at checkout"}
               <input className="mt-1 w-full rounded-md border border-gray-300 p-2" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
             </label>
-            <label className="block text-xs font-medium">{ru ? "Код из\u00a0письма" : "License code from email"}
+            <label className="block text-xs font-medium">{ru ? "Код лицензии" : "License code"}
               <input className="mt-1 w-full rounded-md border border-gray-300 p-2" type="text" maxLength={4000} autoComplete="off" required value={code} onChange={(event) => setCode(event.target.value)} />
             </label>
             {activation.isError && <p role="alert" className="text-xs text-red-700">{ru ? "Не\u00a0удалось активировать. Проверьте почту и\u00a0код лицензии." : "Activation failed. Check the email and license code."}</p>}
