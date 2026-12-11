@@ -49,6 +49,9 @@ function WorkspacePlan({ memberId }: { memberId: string }) {
         <p className="font-semibold">{planName}</p>
         {endDate && <p>{ru ? "Оплачен до\u00a0" : "Paid until "}{endDate}</p>}
         {!plan.licensed && <a className="font-medium underline" href="https://queviflow.ru/#pricing" target="_blank" rel="noreferrer">{ru ? "Посмотреть тарифы" : "See pricing"}</a>}
+        <a className="block text-xs underline" href="https://queviflow.ru/#international-payment" target="_blank" rel="noreferrer">
+          {ru ? "Оплата из-за рубежа" : "International payments"}
+        </a>
         <label className="block text-xs font-medium">{ru ? "Код команды" : "Team ID"}
           <input className="mt-1 w-full rounded-md border border-gray-300 p-2" value={plan.team_id} readOnly onFocus={(event) => event.currentTarget.select()} />
         </label>
