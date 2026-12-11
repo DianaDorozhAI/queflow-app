@@ -176,9 +176,14 @@ async def test_robokassa_checkout_uses_signed_notification_and_hides_refunded_li
         assert payment["OutSum"] == "4900.00"
         assert payment["Email"] == EMAIL
         assert payment["IsTest"] == "0"
-        item = json.loads(unquote(payment["Receipt"]))["items"][0]
-        assert item["name"] == "Доступ к QueviFlow Plus на год"
-        assert item["sum"] == 4900
+        assert json.loads(unquote(payment["Receipt"])) == {"items": [{
+            "name": "Доступ к QueviFlow Plus на год",
+            "quantity": 1,
+            "sum": 4900,
+            "tax": "none",
+            "payment_method": "full_payment",
+            "payment_object": "intellectual_activity",
+        }]}
         assert payment["SuccessUrl2"] == ORIGIN + location
         base = (
             f'{payment["MerchantLogin"]}:4900.00:{payment["InvId"]}:{payment["Receipt"]}:'
