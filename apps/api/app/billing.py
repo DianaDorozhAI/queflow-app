@@ -194,6 +194,7 @@ def create_app(
         workspace_label = "Team ID" if en else "Код команды"
         email_label = "Email for activation" if en else "Почта для&nbsp;активации"
         terms_label = "Terms and seller details (RU)" if en else "Оферта и&nbsp;реквизиты"
+        privacy_label = "Privacy policy (RU)" if en else "Политика конфиденциальности"
         action_label = "Continue to YooKassa" if en else "Перейти к&nbsp;оплате в&nbsp;ЮKassa"
         card_notice = (
             "Payments are in RUB. YooKassa accepts cards issued in Russia and some cards "
@@ -213,7 +214,8 @@ def create_app(
             f'pattern="{TEAM_ID_PATTERN}" autocomplete="off" spellcheck="false"></label>'
             f'<label>{email_label}<input type="email" name="email" required maxlength="254" '
             'autocomplete="email"></label>'
-            f'<p><a href="{OFFER}">{terms_label}</a></p>'
+            f'<p><a href="{OFFER}">{terms_label}</a> · '
+            f'<a href="{OFFER}#privacy">{privacy_label}</a></p>'
             f'<button type="submit">{action_label}</button></form>'
         ))
 

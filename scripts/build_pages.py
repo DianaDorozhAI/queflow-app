@@ -11,7 +11,7 @@ import sys
 from urllib.parse import urlencode, urlsplit
 
 
-DESKTOP_VERSION = "0.5.0"
+DESKTOP_VERSION = "0.5.1"
 
 
 def replace_section(html: str, name: str, markup: str) -> str:
@@ -29,6 +29,7 @@ def build(destination: Path, repository_url: str) -> None:
 
     offer_html = None
     offer_link = ""
+    privacy_link = ""
     seller_json = os.getenv("QUEVIFLOW_PUBLIC_SELLER_CONTACTS", "").strip()
     if seller_json:
         seller = json.loads(seller_json)
@@ -39,6 +40,7 @@ def build(destination: Path, repository_url: str) -> None:
         template = Template((root / "scripts" / "queviflow_offer.html").read_text(encoding="utf-8"))
         offer_html = template.substitute({key: escape(value) for key, value in contacts.items()})
         offer_link = '<a href="offer.html" data-en="Terms and seller details (RU)">Оферта и&nbsp;реквизиты</a>'
+        privacy_link = '<a href="offer.html#privacy" data-en="Privacy policy (RU)">Политика конфиденциальности</a>'
 
     html = (landing / "index.html").read_text(encoding="utf-8")
     checkout_origin = os.getenv("QUEVIFLOW_BILLING_ORIGIN", "").strip().rstrip("/")
@@ -57,7 +59,11 @@ def build(destination: Path, repository_url: str) -> None:
         html = replace_section(html, "public-plus-action", """
         <button type="button" class="m-btn" id="pr-order-open" aria-haspopup="dialog"><span class="m-btn__label" data-en="Buy Plus">Оплатить тариф</span></button>
         """)
-        html = html.replace('<a id="pr-order-pay"', f'<p>{offer_link}</p>\n      <a id="pr-order-pay"', 1)
+        html = html.replace(
+            '<a id="pr-order-pay"',
+            f'<p>{offer_link} · {privacy_link}</p>\n      <a id="pr-order-pay"',
+            1,
+        )
     installer = f"{repository_url}/releases/download/v{DESKTOP_VERSION}/QueviFlow-{DESKTOP_VERSION}"
     html = replace_section(html, "public-install-heading", """
     <div class="m-notch"><h2 class="m-text-2"><span data-en="Install">Установите</span><br><span data-en="QueviFlow">QueviFlow</span></h2></div>
@@ -86,6 +92,7 @@ def build(destination: Path, repository_url: str) -> None:
       <a href="#pricing" data-en="Pricing">Тарифы</a>
       <a href="#contact" data-en="Install QueviFlow">Установите QueviFlow</a>
       {offer_link}
+      {privacy_link}
     </nav>
     """)
     html = html.replace("</head>", """<style>
