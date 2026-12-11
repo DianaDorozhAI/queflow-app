@@ -68,6 +68,7 @@ async def test_payment_issues_only_a_matching_plus_license(
     headers = {"Origin": ORIGIN}
     async with billing() as checkout:
         page = (await checkout.get(f"/buy?period={period}&lang=en")).raise_for_status()
+        assert page.headers["Referrer-Policy"] == "same-origin"
         order_id = re.search(r'name="order_id" value="([^"]+)"', page.text)[1]
         fields = {
             "order_id": order_id, "workspace": workspace["team_id"], "email": EMAIL,

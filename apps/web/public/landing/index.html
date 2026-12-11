@@ -846,8 +846,11 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     node, name, ru: node.getAttribute(name), en: node.getAttribute(marker),
   })));
   const readLanguage = () => {
-    try { return localStorage.getItem(key) === 'en' ? 'en' : 'ru'; }
-    catch { return 'ru'; }
+    try {
+      const selected = localStorage.getItem(key);
+      if (selected === 'en' || selected === 'ru') return selected;
+    } catch { /* Use the browser preference when storage is unavailable. */ }
+    return /^ru(?:-|$)/i.test(navigator.language) ? 'ru' : 'en';
   };
   const showLanguage = language => {
     document.documentElement.lang = language;

@@ -89,7 +89,8 @@ def _page(language: Language, body: str, status: int = 200) -> HTMLResponse:
         status_code=status,
         headers={
             "Cache-Control": "no-store",
-            "Referrer-Policy": "no-referrer",
+            # Keep Origin on the checkout form POST without sending order URLs off-site.
+            "Referrer-Policy": "same-origin",
             "X-Content-Type-Options": "nosniff",
             "X-Robots-Tag": "noindex, nofollow",
             "Content-Security-Policy": (
@@ -194,9 +195,16 @@ def create_app(
         email_label = "Email for activation" if en else "Почта для&nbsp;активации"
         terms_label = "Terms and seller details (RU)" if en else "Оферта и&nbsp;реквизиты"
         action_label = "Continue to YooKassa" if en else "Перейти к&nbsp;оплате в&nbsp;ЮKassa"
+        card_notice = (
+            "Payments are in RUB. YooKassa accepts cards issued in Russia and some cards "
+            "issued abroad."
+            if en else "Оплата в&nbsp;рублях. ЮKassa принимает российские карты и&nbsp;некоторые "
+            "карты, выпущенные за&nbsp;рубежом."
+        )
         notice = ("<p>Test payment</p>" if en else "<p>Тестовая оплата</p>") if test else ""
         return _page(lang, (
             f'{notice}<p><strong>{price}</strong> · {duration}</p><p>{instruction}</p>'
+            f'<p>{card_notice}</p>'
             '<form method="post" action="/orders">'
             f'<input type="hidden" name="order_id" value="{token_urlsafe(32)}">'
             f'<input type="hidden" name="period" value="{period}">'
