@@ -41,9 +41,7 @@ const LS_KEY = "queflow_lang";
 function detectLocale(): Locale {
   const stored = localStorage.getItem(LS_KEY);
   if (stored === "ru" || stored === "en") return stored;
-  // RIQ is a Russian-first product → default to RU (not EN) for new sessions.
-  // The EN option stays available via the header toggle (persists in LS_KEY).
-  return "ru";
+  return /^ru(?:-|$)/i.test(navigator.language) ? "ru" : "en";
 }
 
 // ---------------------------------------------------------------------------

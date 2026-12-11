@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const readline = require("node:readline");
 const { pathToFileURL } = require("node:url");
+const desktopPackage = require("./package.json");
 
 const scheme = "queflow";
 const workspaceUrl = "queflow://app";
@@ -77,8 +78,10 @@ function startBackend(transportKey) {
   // backend if the desktop process exits unexpectedly.
   backend.stdin.on("error", () => {});
   backend.stdin.write(JSON.stringify({
-    ...keys, transportKey, githubClientId: process.env.QUEFLOW_GITHUB_CLIENT_ID,
-    githubLicensePublicKey: process.env.QUEFLOW_GITHUB_LICENSE_PUBLIC_KEY,
+    ...keys, transportKey,
+    githubClientId: process.env.QUEFLOW_GITHUB_CLIENT_ID || desktopPackage.githubClientId,
+    githubLicensePublicKey:
+      process.env.QUEFLOW_GITHUB_LICENSE_PUBLIC_KEY || desktopPackage.githubLicensePublicKey,
   }) + "\n");
 
   return new Promise((resolve, reject) => {
@@ -181,10 +184,13 @@ function openWorkspace() {
   });
   window.webContents.setWindowOpenHandler(({ url }) => {
     const target = new URL(url);
-    if (target.origin === "https://github.com" && (
+    const github = target.origin === "https://github.com" && (
       target.pathname === "/login/device"
       || /^\/[a-z\d_.-]+\/[a-z\d_.-]+\/(?:pull\/\d+|tree\/queflow\/[a-f0-9]{32})$/i.test(target.pathname)
-    )) void shell.openExternal(target.href).catch(() => {});
+    );
+    if (github || target.href === "https://queviflow.ru/#pricing") {
+      void shell.openExternal(target.href).catch(() => {});
+    }
     return { action: "deny" };
   });
   window.webContents.on("will-frame-navigate", details => {
