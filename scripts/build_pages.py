@@ -33,7 +33,7 @@ def build(destination: Path, repository_url: str) -> None:
     seller_json = os.getenv("QUEVIFLOW_PUBLIC_SELLER_CONTACTS", "").strip()
     if seller_json:
         seller = json.loads(seller_json)
-        fields = ("full_name", "inn", "email", "phone", "mailing_address")
+        fields = ("full_name", "inn", "email")
         contacts = {field: seller[field].strip() for field in fields}
         if not all(contacts.values()):
             raise ValueError("All seller contact fields are required for the public offer")
