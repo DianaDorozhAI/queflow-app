@@ -117,13 +117,13 @@
   #nav.is-hidden { translate: 0 calc(-100% - 2 * var(--space-1)); }
   #nav .nav-logo { gap: 10px; text-decoration: none; min-height: 70px; padding-right: 26px; }
   #nav .nav-logo::before { border-top-left-radius: calc(var(--radius-1) + 2px); }
-  #nav .nav-mark {
+  .nav-mark {
     width: 27px;
     height: 27px;
     flex: none;
   }
   #nav .nav-word { font-family: var(--font-1); font-size: 22px; font-weight: 600; font-stretch: 130%; letter-spacing: .01em; line-height: 1; }
-  #nav .nav-word-initial { color: var(--color-2); }
+  .nav-word-initial { color: var(--color-2); }
   #nav .nav-links { position: absolute; left: 50%; top: 11px; translate: -50% 0; display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-2); color: var(--color-1); background: transparent; transition: background-color .35s, color .35s; }
   #nav.is-solid .nav-links { background: var(--color-1); color: var(--color-3); }
   #nav .nav-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: var(--radius-2); text-decoration: none; }
@@ -138,12 +138,20 @@
     #nav .nav-menu { display: inline-grid; }
     #nav .nav-logo { min-height: 62px; }
   }
-  #nav .menu { pointer-events: auto; position: fixed; inset: 0; z-index: 60; display: grid; align-content: space-between; gap: 32px; padding: calc(var(--space-1) + 20px); background: var(--color-1); color: var(--color-3); }
-  #nav .menu[hidden] { display: none; }
-  #nav .menu__top { display: flex; justify-content: space-between; align-items: center; }
-  #nav .menu__brand { display: flex; align-items: center; gap: 6px; font-family: var(--font-1); font-size: 22px; font-weight: 600; font-stretch: 130%; }
-  #nav .menu__links { display: grid; gap: 6px; }
-  #nav .menu__links a { font-size: clamp(34px, 11vw, 64px); text-decoration: none; }
+  #menu {
+    position: fixed; inset: 0; margin: 0; border: 0;
+    width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none;
+    align-content: space-between; gap: clamp(16px, 4dvh, 32px);
+    padding: calc(var(--space-1) + 20px);
+    overflow: auto; overscroll-behavior: contain;
+    background: var(--color-1); color: var(--color-3);
+  }
+  #menu[open] { display: grid; }
+  html:has(#menu[open]) { overflow: hidden; }
+  #menu .menu__top { display: flex; justify-content: space-between; align-items: center; }
+  #menu .menu__brand { display: flex; align-items: center; gap: 6px; font-family: var(--font-1); font-size: 22px; font-weight: 600; font-stretch: 130%; }
+  #menu .menu__links { display: grid; gap: 6px; }
+  #menu .menu__links a { font-size: clamp(34px, 11vw, 64px); text-decoration: none; }
 }
 </style>
 <style data-8b-part="layout">
@@ -399,15 +407,14 @@
 <style data-8b-part="queflow">
 @layer sections {
   [id] { scroll-margin-top: 12px; }
-  #nav .menu__links .m-text-2 { font-stretch: 116%; }
-  #nav:focus-within, #nav:has(.menu:not([hidden])) { translate: 0; }
+  #menu .menu__links .m-text-2 { font-stretch: 116%; }
+  #nav:focus-within { translate: 0; }
   #nav .nav-actions { display: flex; align-items: center; gap: 8px; margin: 11px 11px 0 0; }
   #nav .nav-actions .nav-cta, #nav .nav-actions .nav-menu { margin: 0; }
   .qf-lang { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--color-7); border-radius: var(--radius-2); background: var(--color-3); color: var(--color-1); }
   .qf-lang button { display: grid; place-items: center; width: 35px; min-height: 36px; border-radius: var(--radius-2); font: 500 12px / 1 var(--font-2); }
   .qf-lang button[aria-pressed="true"] { background: var(--color-1); color: var(--color-3); }
   .qf-lang button:focus-visible { outline-color: var(--color-7); outline-offset: -2px; }
-  body.menu-is-open { overflow: hidden; }
   #curve .cv-title {
     font-size: clamp(31px, 5.25vw, 76px);
     font-stretch: min(calc(var(--m-wd) * 1%), 120%);
@@ -506,7 +513,7 @@
   }
 
   @media (max-width: 767.98px) {
-    #nav .menu__links .m-text-2 { font-size: clamp(26px, 8.5vw, 48px); }
+    #menu .menu__links .m-text-2 { font-size: clamp(26px, 8.5vw, 48px); }
     #coaches .qf-role-list { grid-template-columns: 1fr; gap: 28px; }
     #coaches .qf-role { grid-template-columns: 56px minmax(0, 1fr); row-gap: 8px; }
     #coaches .qf-role-mark { grid-area: 1 / 1 / span 3; align-self: start; width: 56px; font-size: 26px; }
@@ -553,20 +560,20 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
     </div>
     <a class="m-btn nav-cta" href="../auth"><span class="m-btn__label" data-en="Sign in">Войти</span></a>
-    <button class="m-icon-btn nav-menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Открыть меню" data-en-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
-  </div>
-  <div id="menu" class="menu" role="dialog" aria-modal="true" aria-label="Меню QueviFlow" data-en-label="QueviFlow menu" hidden>
-    <div class="menu__top"><span class="menu__brand"><span class="nav-mark m-signal-mark" aria-hidden="true"></span><span><span class="nav-word-initial">Q</span>Flow</span></span><button class="m-icon-btn menu__close" type="button" aria-label="Закрыть меню" data-en-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <nav class="menu__links" aria-label="Мобильная навигация" data-en-label="Mobile navigation">
-      <a class="m-text-2" href="#coaches" data-en="Get started">Как начать</a>
-      <a class="m-text-2" href="#disciplines" data-en="Features">Возможности</a>
-      <a class="m-text-2" href="#app" data-en="Demo">Демо</a>
-      <a class="m-text-2" href="#pricing" data-en="Pricing">Тарифы</a>
-      <a class="m-text-2" href="#faq">FAQ</a>
-    </nav>
-    <a class="m-btn-2" href="../auth"><span class="m-btn__label" data-en="Sign in">Войти</span></a>
+    <button class="m-icon-btn nav-menu" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu" aria-label="Открыть меню" data-en-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
   </div>
 </header>
+<dialog id="menu" aria-label="Меню QueviFlow" data-en-label="QueviFlow menu">
+  <div class="menu__top"><span class="menu__brand"><span class="nav-mark m-signal-mark" aria-hidden="true"></span><span><span class="nav-word-initial">Q</span>Flow</span></span><button class="m-icon-btn menu__close" type="button" aria-label="Закрыть меню" data-en-label="Close menu" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <nav class="menu__links" aria-label="Мобильная навигация" data-en-label="Mobile navigation">
+    <a class="m-text-2" href="#coaches" data-en="Get started">Как начать</a>
+    <a class="m-text-2" href="#disciplines" data-en="Features">Возможности</a>
+    <a class="m-text-2" href="#app" data-en="Demo">Демо</a>
+    <a class="m-text-2" href="#pricing" data-en="Pricing">Тарифы</a>
+    <a class="m-text-2" href="#faq">FAQ</a>
+  </nav>
+  <a class="m-btn-2" href="../auth"><span class="m-btn__label" data-en="Sign in">Войти</span></a>
+</dialog>
 
 <main id="main">
   <section id="curve" class="l-panel m-surface-2" data-8b-section="adaptive-plan">
@@ -975,35 +982,18 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
   const narrow = matchMedia('(max-width: 900px)');
-  const menuControls = Array.from(menu.querySelectorAll('button, a'));
-  const setMenu = (open, restoreFocus = true) => {
-    menu.hidden = !open;
-    openBtn.setAttribute('aria-expanded', String(open));
-    document.body.classList.toggle('menu-is-open', open);
-    if (open) {
-      window.motionKit?.wheel?.stop();
-      closeBtn.focus();
-    } else {
-      window.motionKit?.wheel?.start();
-      if (restoreFocus) openBtn.focus();
-    }
-  };
-  openBtn.addEventListener('click', () => setMenu(true));
-  closeBtn.addEventListener('click', () => setMenu(false));
-  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false, false)));
-  narrow.addEventListener('change', () => { if (!narrow.matches && !menu.hidden) setMenu(false, false); });
-  addEventListener('keydown', event => {
-    if (menu.hidden) return;
-    if (event.key === 'Escape') setMenu(false);
-    if (event.key !== 'Tab') return;
-    const first = menuControls[0], last = menuControls[menuControls.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+  openBtn.addEventListener('click', () => {
+    menu.showModal();
+    openBtn.setAttribute('aria-expanded', 'true');
+    window.motionKit?.wheel?.stop();
+  });
+  closeBtn.addEventListener('click', () => menu.close());
+  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => menu.close()));
+  narrow.addEventListener('change', () => { if (!narrow.matches && menu.open) menu.close(); });
+  menu.addEventListener('close', () => {
+    if (menu.open) return;
+    openBtn.setAttribute('aria-expanded', 'false');
+    window.motionKit?.wheel?.start();
   });
 })();
 </script>
